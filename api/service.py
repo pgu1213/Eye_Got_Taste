@@ -7,7 +7,7 @@ from collections import OrderedDict
 from dataclasses import dataclass
 from typing import Any
 
-from sqlalchemy import select
+from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
 from api.errors import ApiError
@@ -19,6 +19,7 @@ from api.models import (
     ResponseRow,
     TasteCluster,
     TasteSession,
+    new_id,
     now,
 )
 from engine.config import EngineConfig
@@ -256,11 +257,16 @@ class AppState:
         old = list(
             db.execute(select(TasteCluster).where(TasteCluster.profile_version_id == version.id)).scalars()
         )
+        # 같은 묶음 키는 같은 식별자를 유지한다(승인 뒤에도 화면 주소가 깨지지 않게)
+        keep_ids = {c.key: c.id for c in old}
+        if old:
+            db.execute(delete(ClusterEvidence).where(ClusterEvidence.cluster_id.in_([c.id for c in old])))
         for c in old:
             db.delete(c)
         db.flush()
         for block in list(version.snapshot.get("clusters", [])) + list(version.snapshot.get("avoid", [])):
             tc = TasteCluster(
+                id=keep_ids.get(block["key"]) or new_id(),
                 profile_version_id=version.id,
                 key=block["key"],
                 title=block["title"],
