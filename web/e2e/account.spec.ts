@@ -22,9 +22,9 @@ test("계정: 가입, 로그아웃, 로그인, 이어하기, 초안 승인과 �
       await page.waitForURL(/\/rate$/);
       continue;
     }
-    const idEl = page.locator(".rate__under .mono");
-    await expect(idEl).toHaveText(/\S+/);
-    const refId = (await idEl.textContent())?.trim() ?? "";
+    const frame = page.locator(".rate__frame");
+    await expect(frame).toHaveAttribute("data-ref-id", /\S+/);
+    const refId = (await frame.getAttribute("data-ref-id")) ?? "";
     await page.keyboard.press(String(rate(refId) + 3));
     await page.keyboard.press("Enter");
     await expect(page.locator(".progress__text strong")).toHaveText(`${i + 1}장 평가`);

@@ -59,10 +59,10 @@ test("주 경로: 랜딩에서 요청서 복사까지 키보드로", async ({ pa
       );
       continue;
     }
-    const idEl = page.locator(".rate__under .mono");
-    await expect(idEl).toHaveText(/\S+/);
+    const frame = page.locator(".rate__frame");
+    await expect(frame).toHaveAttribute("data-ref-id", /\S+/);
     await expect(page.locator(".rate__frame .ref-img[data-state='loaded']")).toBeVisible();
-    const refId = (await idEl.textContent())?.trim() ?? "";
+    const refId = (await frame.getAttribute("data-ref-id")) ?? "";
     if (!checkedNeutral) {
       const { max, worst } = await maxNeutralChroma(page);
       expect(max, `S03 중립 채도 최댓값 (${worst})`).toBeLessThanOrEqual(0.02);
@@ -83,7 +83,7 @@ test("주 경로: 랜딩에서 요청서 복사까지 키보드로", async ({ pa
     await page.waitForFunction(
       ({ prev, n }) => {
         if (location.pathname.endsWith("/compare")) return true;
-        const cur = document.querySelector(".rate__under .mono")?.textContent?.trim();
+        const cur = document.querySelector(".rate__frame")?.getAttribute("data-ref-id");
         const prog = document.querySelector(".progress__text strong")?.textContent ?? "";
         return (cur && cur !== prev) || prog.startsWith(`${n}장`) || !!document.querySelector(".rate-done");
       },
@@ -94,7 +94,7 @@ test("주 경로: 랜딩에서 요청서 복사까지 키보드로", async ({ pa
 
   // ← 로 직전 답 고치기 화면이 열리고 닫히는지
   if (page.url().endsWith("/rate")) {
-    await expect(page.locator(".rate__under .mono")).toHaveText(/\S+/);
+    await expect(page.locator(".rate__frame")).toHaveAttribute("data-ref-id", /\S+/);
     await page.keyboard.press("ArrowLeft");
     const editing = page.getByText("이전 답을 고치는 중이에요");
     const pairNote = page.getByText("직전 답이 비교 선택이에요");

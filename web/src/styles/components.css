@@ -315,11 +315,16 @@
   width: 10px;
   height: 10px;
   background: var(--ink);
-  transform: scale(0);
-  transition: transform var(--dur-fast) var(--ease-out);
+  /* 0에서 커지면 없던 것이 튀어나오는 느낌이라 절반 크기와 투명에서 시작한다 */
+  opacity: 0;
+  transform: scale(0.5);
+  transition:
+    transform var(--dur-fast) var(--ease-out),
+    opacity var(--dur-fast) var(--ease-out);
 }
 
 .choice input:checked::before {
+  opacity: 1;
   transform: scale(1);
 }
 

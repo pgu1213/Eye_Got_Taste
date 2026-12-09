@@ -423,7 +423,7 @@ export function RateScreen({
 
   const stage = (
     <div className="rate__stage">
-      <div className="rate__frame">
+      <div className="rate__frame" data-ref-id={image?.id}>
         {image ? (
           <RefImage
             key={image.id}

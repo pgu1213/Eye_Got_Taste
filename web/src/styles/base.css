@@ -181,13 +181,51 @@ table {
   margin-top: var(--stack, var(--s-4));
 }
 
+/* 움직임 줄이기: 위치와 크기 움직임은 없애고, 이해를 돕는 투명도와 색 변화는 남긴다 */
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 1ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 1ms !important;
-    scroll-behavior: auto !important;
+  html {
+    scroll-behavior: auto;
+  }
+
+  .btn:active:not(:disabled),
+  .scale__btn:active,
+  .chip:active,
+  .compare__side:active {
+    transform: none;
+  }
+
+  .mark--draw {
+    animation: none;
+  }
+
+  .toast {
+    animation-name: fade-in;
+  }
+
+  .loading__bar::after {
+    left: 0;
+    width: 100%;
+    transform: none;
+    animation: loading-pulse 1.6s ease-in-out infinite;
+  }
+
+  .choice input::before {
+    transform: none;
+  }
+
+  .guide-full summary::after {
+    transition: none;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes loading-pulse {
+  50% {
+    opacity: 0.35;
   }
 }

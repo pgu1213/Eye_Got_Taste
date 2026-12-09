@@ -184,10 +184,8 @@ body:has(.eval-zone) {
   font-size: var(--t-small);
   line-height: 1.25;
   text-align: center;
-  transition:
-    background-color var(--dur-fast) var(--ease-out),
-    color var(--dur-fast) var(--ease-out),
-    transform var(--dur-press) var(--ease-out);
+  /* 1~5 키로 수십 번 고르는 버튼이라 색 바뀜은 즉시, 누르는 느낌만 짧게 준다 */
+  transition: transform var(--dur-press) var(--ease-out);
 }
 
 .scale__btn:last-child {
@@ -273,10 +271,8 @@ body:has(.eval-zone) {
   color: var(--n-ink);
   font-size: var(--t-small);
   font-weight: 550;
-  transition:
-    background-color var(--dur-fast) var(--ease-out),
-    color var(--dur-fast) var(--ease-out),
-    transform var(--dur-press) var(--ease-out);
+  /* 평가마다 누를 수 있는 이유 칩: 상태는 즉시, 누름만 짧게 */
+  transition: transform var(--dur-press) var(--ease-out);
 }
 
 .chip:active {
@@ -1199,7 +1195,8 @@ body:has(.eval-zone) {
 .pv {
   display: grid;
   gap: var(--egt-space-gap, 24px);
-  padding: clamp(20px, 4vw, var(--egt-space-section, 64px)) clamp(20px, 4vw, 48px);
+  padding: clamp(20px, 4vw, var(--egt-space-section, 64px))
+    clamp(20px, 4vw, 48px);
   background: var(--egt-color-background);
   color: var(--egt-color-text);
   font-family: var(--egt-type-body-font-family);
@@ -2011,4 +2008,9 @@ body:has(.eval-zone) {
 .rate__credit .icon {
   width: 12px;
   height: 12px;
+}
+
+/* 평가 화면은 이미지가 수십 번 바뀐다. 불러올 때 튀는 것만 가릴 만큼 짧게 나타낸다 */
+.rate__stage .ref-img img {
+  transition-duration: var(--dur-fast);
 }
