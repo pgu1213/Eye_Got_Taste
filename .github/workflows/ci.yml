@@ -18,5 +18,8 @@ jobs:
       - run: uv run python -m pipeline kb-lint
       - run: uv run python -m pipeline fixture
       - run: uv run pytest -q
+      - run: uv run python -m api.openapi --check
+      - run: uv run python -m api.demo
+      - run: uv run python -m pipeline vlm --dry-run
       - run: uv run python -m eval.checks all data/release/fixture --skip-rebuild
       - run: uv run python -m eval.preregistered_guard
