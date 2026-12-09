@@ -1,0 +1,70 @@
+{
+ "base": 1387,
+ "by_group": {
+  "carbon": 5,
+  "govuk": 5,
+  "material": 5,
+  "uswds": 5,
+  "websight": 20
+ },
+ "by_stratum_total": {
+  "architecture": 121,
+  "design": 243,
+  "drawing": 169,
+  "interface": 40,
+  "painting": 219,
+  "photograph": 144,
+  "poster_book": 142,
+  "print": 163,
+  "textile": 186
+ },
+ "candidates": {
+  "design_system": 24,
+  "websight_rows": 320,
+  "websight_usable": 147
+ },
+ "checks": {
+  "caps": {
+   "century": 499,
+   "creator": 5,
+   "stratum": 285
+  },
+  "century_max": 436,
+  "century_over": {},
+  "creator_max": 5,
+  "creator_over": {},
+  "duplicate_pairs": 0,
+  "n": 1427,
+  "ok": true,
+  "stratum_max": 243,
+  "stratum_over": {}
+ },
+ "duplicates_dropped": [],
+ "licenses": {
+  "Apache-2.0": 10,
+  "CC BY 4.0": 20,
+  "CC0": 5,
+  "MIT": 5
+ },
+ "rejected": {
+  "design_system": {},
+  "websight": {
+   "color_blocks": 28,
+   "external_resource": 1,
+   "missing_asset": 52,
+   "mostly_blank": 33,
+   "sparse": 59
+  }
+ },
+ "review": {
+  "approved": 40,
+  "excluded": 22
+ },
+ "seed": 20261210,
+ "shortfall": {},
+ "skipped": {
+  "review_excluded": 21
+ },
+ "total": 1427,
+ "ui": 40
+}
