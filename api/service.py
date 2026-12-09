@@ -48,13 +48,18 @@ SHOWCASE_IDS = (
     "aic:66406",
     "cleveland:124763",
     "aic:236531",
-    # 17번부터: 석고 아틀리에 컨셉의 소묘와 석고 장식 (컨셉 비교용)
-    "aic:82950",
-    "cleveland:149875",
-    "aic:27318",
-    "aic:72088",
-    "aic:147877",
 )
+
+
+def _era(year: int | None) -> int:
+    """랜딩에서 시대를 고르게 섞기 위한 구간 번호."""
+    if year is None:
+        return 0
+    for i, edge in enumerate((1600, 1700, 1800, 1850, 1900)):
+        if year < edge:
+            return i
+    return 5
+
 
 # 출처 표시용 기관 이름 (PRD: 모든 이미지에 출처 표시)
 SOURCE_NAMES = {
@@ -178,22 +183,34 @@ class AppState:
         return v, rows, ctx
 
     # ---- 화면용 변환 -----------------------------------------------------
-    def showcase(self, n: int = 21) -> list[dict[str, Any]]:
-        """랜딩에 보여줄 이미지. 고른 목록 중 릴리스에 있는 것을 먼저, 모자라면 갈래마다 돌아가며 채운다."""
+    def showcase(self, n: int = 64) -> list[dict[str, Any]]:
+        """랜딩 이미지 후보. 고른 목록을 먼저 넣고, 갈래(분야)와 시대를 돌아가며 고르게 채운다.
+
+        화면이 새로고침마다 이 안에서 무작위로 뽑으므로, 후보는 넉넉하고 고르게 둔다.
+        """
         if self._showcase is not None:
             return self._showcase
         rel = self.release
         info = rel.attribute_info
         ids = [i for i in SHOWCASE_IDS if rel.reference(i) is not None]
-        by_stratum: dict[str, list[str]] = {}
+        # 갈래마다 시대 구간별 줄을 만들고, 특징 설명이 두 개 이상인 것을 앞에 둔다
+        lanes: dict[str, dict[int, list[str]]] = {}
         for r in sorted(rel.references, key=lambda r: hashlib.sha1(r.id.encode()).hexdigest()):
-            by_stratum.setdefault(r.stratum, []).append(r.id)
-        while len(ids) < n and any(by_stratum.values()):
-            for k in sorted(by_stratum):
-                if by_stratum[k] and len(ids) < n:
-                    rid = by_stratum[k].pop(0)
-                    if rid not in ids:
-                        ids.append(rid)
+            if r.id in ids:
+                continue
+            lanes.setdefault(r.stratum, {}).setdefault(_era(r.date_start), []).append(r.id)
+        for eras in lanes.values():
+            for k in eras:
+                eras[k].sort(key=lambda rid: len(rel.chips.get(rid, ())) < 2)
+        turn = 0
+        while len(ids) < n and any(any(v) for v in lanes.values()):
+            for stratum in sorted(lanes):
+                eras = lanes[stratum]
+                keys = [k for k in sorted(eras) if eras[k]]
+                if not keys or len(ids) >= n:
+                    continue
+                ids.append(eras[keys[turn % len(keys)]].pop(0))
+            turn += 1
         out = []
         for rid in ids[:n]:
             ref = rel.reference(rid)
@@ -218,7 +235,14 @@ class AppState:
                         "tier_label": tier_label(tier),
                     }
                 )
-            out.append({"image": self.image(rid), "stratum": ref.stratum if ref else "", "notes": notes})
+            out.append(
+                {
+                    "image": self.image(rid),
+                    "stratum": ref.stratum if ref else "",
+                    "year": ref.date_start if ref else None,
+                    "notes": notes,
+                }
+            )
         self._showcase = out
         return out
 

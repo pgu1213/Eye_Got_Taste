@@ -209,7 +209,6 @@ export function StartScreen({
             {busy ? t("start.starting") : submitLabel}
             <Icon name="arrowRight" />
           </button>
-          {data.data.current.profile_id ? null : <p className="muted start__note">{t("start.anonNote")}</p>}
           <InlineError error={err} />
         </div>
       </form>

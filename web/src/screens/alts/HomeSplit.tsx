@@ -6,15 +6,25 @@
  * 목록에 포인터나 포커스를 두면 오른쪽 이미지가 바뀌고, 로고의 눈이 그 이미지를 본다.
  */
 
-import { useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { useAppData } from "@/components/AppData";
 import { QuickGuide, StartCta } from "@/components/StartCta";
 import { Wordmark, lookAt } from "@/components/Wordmark";
+import { spread } from "@/screens/HomeScreen";
 import { t } from "@/lib/i18n";
 
 export function HomeSplit() {
   const { meta } = useAppData();
-  const show = (meta?.showcase ?? []).filter((s) => s.notes.length >= 2).slice(0, 6);
+  const pool = meta?.showcase;
+  // 새로고침마다 다른 분야의 이미지 여섯 장
+  const show = useMemo(
+    () =>
+      spread(
+        (pool ?? []).filter((s) => s.notes.length >= 2),
+        6,
+      ),
+    [pool],
+  );
   const [cur, setCur] = useState(0);
   const stage = useRef<HTMLDivElement>(null);
   const current = show[cur];

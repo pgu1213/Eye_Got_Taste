@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { type ApiFailure, api, type Schemas, toFailure, unwrap } from "@/api/client";
-import { Progress } from "@/components/EvalShell";
+import { Progress, useEvalHeader } from "@/components/EvalShell";
 import { Icon } from "@/components/Icon";
 import { RefImage } from "@/components/RefImage";
 import { EmptyState, ErrorState, InlineError, Loading } from "@/components/States";
@@ -27,13 +27,12 @@ function isTyping(el: EventTarget | null): boolean {
   return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || el.isContentEditable;
 }
 
-export function RateScreen({
-  sessionId,
-  layout = "panel",
-}: {
-  sessionId: string;
-  layout?: "panel" | "stage" | "ledger";
-}) {
+/*
+ * S03 평가 (베르니 시안, 2026-12-09): 큰 이미지 한 장, 그 아래 5단계와 건너뛰기를 한 줄로,
+ * 이미지마다 다른 이유 칩, 아래에 이전 이미지 고치기와 다음. 흰색과 회색만 쓴다.
+ * 첫 평가 전에는 몇 장, 몇 분이면 첫 결과가 나오는지 따로 알린다 (시작 버튼 안에서 뺀 안내).
+ */
+export function RateScreen({ sessionId }: { sessionId: string }) {
   const router = useRouter();
   const toast = useToast();
   const [session, setSession] = useState<Session | null>(null);
@@ -49,13 +48,16 @@ export function RateScreen({
   const [flagReason, setFlagReason] = useState<(typeof FLAG_REASONS)[number]>("flagInappropriate");
   const [edit, setEdit] = useState<{ list: Resp[]; index: number } | null>(null);
   const [finishing, setFinishing] = useState(false);
-  const [ledger, setLedger] = useState<Resp[]>([]);
+  const [writing, setWriting] = useState(false);
+  const [intro, setIntro] = useState(false);
   const headingRef = useRef<HTMLHeadingElement>(null);
+  const introRef = useRef<HTMLButtonElement>(null);
 
   const resetAnswer = useCallback(() => {
     setRating(null);
     setPicked(new Set());
     setFreeText("");
+    setWriting(false);
     setFlagOpen(false);
     setInline(null);
   }, []);
@@ -72,16 +74,11 @@ export function RateScreen({
     }
     setSession(s);
     setItem(n);
-    if (layout === "ledger") {
-      unwrap(
-        api.GET("/api/v1/sessions/{session_id}/history", {
-          params: { path: { session_id: sessionId }, query: { limit: 8 } },
-        }),
-      )
-        .then((h) => setLedger(h.items))
-        .catch(() => setLedger([]));
+    // 첫 평가 전 안내: 이 세션에서 한 번만
+    if (s.counts.ratings === 0 && s.counts.skips === 0 && !sessionStorage.getItem(`egt-intro-${sessionId}`)) {
+      setIntro(true);
     }
-  }, [layout, router, sessionId]);
+  }, [router, sessionId]);
 
   useEffect(() => {
     loadCurrent().catch((e: unknown) => setFatal(toFailure(e)));
@@ -208,32 +205,6 @@ export function RateScreen({
     }
   }, [busy, edit, sessionId]);
 
-  const openEditAt = useCallback(
-    async (index: number) => {
-      if (busy) return;
-      setInline(null);
-      try {
-        const list = (
-          await unwrap(
-            api.GET("/api/v1/sessions/{session_id}/history", {
-              params: { path: { session_id: sessionId }, query: { limit: 20 } },
-            }),
-          )
-        ).items;
-        const target = list[index];
-        if (!target || target.kind === "pair") return;
-        setEdit({ list, index });
-        setRating(target.rating ?? null);
-        setPicked(new Set(target.reasons.map(chipKey)));
-        setFreeText(target.free_text ?? "");
-        setFlagOpen(false);
-      } catch (e) {
-        setInline(toFailure(e));
-      }
-    },
-    [busy, sessionId],
-  );
-
   const cancelEdit = useCallback(() => {
     setEdit(null);
     resetAnswer();
@@ -273,12 +244,42 @@ export function RateScreen({
     }
   }, [router, sessionId]);
 
+  const closeIntro = useCallback(() => {
+    sessionStorage.setItem(`egt-intro-${sessionId}`, "1");
+    setIntro(false);
+  }, [sessionId]);
+
+  useEffect(() => {
+    if (intro) introRef.current?.focus({ preventScroll: true });
+  }, [intro]);
+
+  const pick = useCallback(
+    (v: number) => {
+      if (intro) closeIntro();
+      setRating(v);
+    },
+    [closeIntro, intro],
+  );
+
+  useEvalHeader(
+    session ? (
+      <>
+        <span className="eval-pill eval-pill--static">{t("rate.purpose", { domain: t("rate.domainWeb") })}</span>
+        <Link className="eval-pill" href={`/s/${sessionId}/interim`}>
+          {t("rate.resultsSoFar")}
+        </Link>
+      </>
+    ) : null,
+    session ? "ready" : "loading",
+  );
+
   // 키보드: 1~5 평가, Enter 다음, S 건너뛰기, ← 이전 답, Esc 닫기
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       if (e.key === "Escape") {
-        if (flagOpen) setFlagOpen(false);
+        if (intro) closeIntro();
+        else if (flagOpen) setFlagOpen(false);
         else if (edit) cancelEdit();
         return;
       }
@@ -286,7 +287,7 @@ export function RateScreen({
       const target = e.target instanceof HTMLElement ? e.target : null;
       if (/^[1-5]$/.test(e.key)) {
         e.preventDefault();
-        setRating(Number(e.key) - 3);
+        pick(Number(e.key) - 3);
         return;
       }
       if (e.key === "Enter") {
@@ -308,7 +309,7 @@ export function RateScreen({
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [cancelEdit, edit, flagOpen, openEdit, skip, submit]);
+  }, [cancelEdit, closeIntro, edit, flagOpen, intro, openEdit, pick, skip, submit]);
 
   const onSubmit = (e: FormEvent) => {
     e.preventDefault();
@@ -375,9 +376,7 @@ export function RateScreen({
     );
   }
 
-  const progress = (
-    <Progress ratings={session.counts.ratings} min={session.finish_min_ratings} limit={session.rating_limit} />
-  );
+  const progress = <Progress ratings={session.counts.ratings} min={session.finish_min_ratings} />;
 
   const endActions = (
     <div className="actions">
@@ -410,323 +409,230 @@ export function RateScreen({
     );
   }
 
-  const credit = image ? (
-    image.source_url ? (
-      <a className="rate__credit" href={image.source_url} target="_blank" rel="noreferrer">
-        {t("rate.source", { name: image.source ?? image.id })}
-        <Icon name="external" />
-      </a>
-    ) : (
-      <span className="rate__credit">{t("rate.source", { name: image.source ?? image.id })}</span>
-    )
-  ) : null;
-
-  const stage = (
-    <div className="rate__stage">
-      <div className="rate__frame" data-ref-id={image?.id}>
-        {image ? (
-          <RefImage
-            key={image.id}
-            image={image}
-            alt={t("rate.imageAlt")}
-            fit="contain"
-            eager
-            sizes="(min-width: 960px) 60vw, 100vw"
-            showMessages
-            onState={setImgState}
-          />
-        ) : null}
-      </div>
-      <div className="rate__under">
-        {credit}
-        <button
-          type="button"
-          className="btn btn--quiet btn--sm"
-          aria-expanded={flagOpen}
-          aria-controls="flag-form"
-          onClick={() => setFlagOpen((v) => !v)}
-        >
-          <Icon name="flag" />
-          {t("rate.flag")}
-        </button>
-      </div>
-      {flagOpen ? (
-        <div className="flag-form" id="flag-form">
-          <fieldset>
-            <legend>{t("rate.flagLegend")}</legend>
-            {FLAG_REASONS.map((r) => (
-              <label key={r}>
-                <input
-                  type="radio"
-                  name="flag"
-                  value={r}
-                  checked={flagReason === r}
-                  onChange={() => setFlagReason(r)}
-                />
-                {t(`rate.${r}`)}
-              </label>
-            ))}
-          </fieldset>
-          <div className="actions">
-            <button type="button" className="btn btn--sm" onClick={sendFlag} disabled={busy}>
-              {t("rate.flagSend")}
-            </button>
-            <button type="button" className="btn btn--ghost btn--sm" onClick={() => setFlagOpen(false)}>
-              {t("rate.flagCancel")}
-            </button>
-          </div>
-        </div>
-      ) : null}
-    </div>
-  );
-
-  const editNote = edit ? (
-    <div className="eval-note" role="status">
-      <strong>{t("rate.editing")}</strong>
-      <span>{current?.kind === "skip" ? t("rate.editSkipped") : t("rate.editingBody")}</span>
-    </div>
-  ) : null;
-
-  const question = (
-    <h1 className="rate__question" ref={headingRef} tabIndex={-1}>
-      {t("rate.question")}
-    </h1>
-  );
-
-  const scale = (
-    <fieldset className="scale">
-      <legend className="sr-only">{t("rate.scaleLegend")}</legend>
-      <div className="scale__row">
-        {SCALE.map((v, i) => (
-          <button
-            key={v}
-            type="button"
-            className="scale__btn"
-            aria-pressed={rating === v}
-            onClick={() => setRating(v)}
-            disabled={imgState === "error" && !edit}
-          >
-            <span className="scale__value">{v > 0 ? `+${v}` : v < 0 ? `−${-v}` : "0"}</span>
-            <span className="scale__label">{t(`rate.s${v}` as MsgKey)}</span>
-            <span className="scale__key" aria-hidden="true">
-              {i + 1}
-            </span>
-          </button>
-        ))}
-      </div>
-    </fieldset>
-  );
-
-  const reasons =
-    rating !== null ? (
-      <fieldset className="reasons">
-        <legend>
-          {t("rate.reasonsTitle")}
-          <span>{t("rate.reasonsOptional")}</span>
-        </legend>
-        <ul className="chips">
-          {chips.map((c) => {
-            const k = chipKey(c);
-            const on = picked.has(k);
-            return (
-              <li key={k}>
-                <button
-                  type="button"
-                  className="chip"
-                  aria-pressed={on}
-                  onClick={() =>
-                    setPicked((prev) => {
-                      const n = new Set(prev);
-                      if (n.has(k)) n.delete(k);
-                      else n.add(k);
-                      return n;
-                    })
-                  }
-                >
-                  {c.text.ko}
-                </button>
-              </li>
-            );
-          })}
-        </ul>
-        <div className="field">
-          <label htmlFor="free-text">{t("rate.freeText")}</label>
-          <input
-            id="free-text"
-            className="input"
-            type="text"
-            maxLength={2000}
-            value={freeText}
-            placeholder={t("rate.freeTextPlaceholder")}
-            onChange={(e) => setFreeText(e.target.value)}
-          />
-        </div>
-      </fieldset>
-    ) : null;
-
-  const actions = (
-    <div className="rate__actions">
-      <button type="submit" className="btn btn--block" disabled={rating === null || busy}>
-        {edit
-          ? t("rate.editSave")
-          : rating !== null && picked.size === 0 && !freeText.trim()
-            ? t("rate.nextNoReason")
-            : t("rate.next")}
-        {ratingLabel ? <span className="sr-only">: {ratingLabel}</span> : null}
-        <kbd aria-hidden="true">Enter</kbd>
-      </button>
-      <div className="rate__secondary">
-        {edit ? (
-          <>
-            <button type="button" className="btn btn--ghost btn--sm" onClick={cancelEdit}>
-              {t("rate.editCancel")}
-            </button>
-            <button type="button" className="btn btn--quiet btn--sm" onClick={openEdit} disabled={busy}>
-              <Icon name="arrowLeft" />
-              {t("rate.back")}
-            </button>
-          </>
-        ) : (
-          <>
-            <button
-              type="button"
-              className={`btn btn--sm ${imgState === "error" ? "" : "btn--ghost"}`}
-              onClick={skip}
-              disabled={busy}
-            >
-              {t("rate.skip")}
-              <kbd aria-hidden="true">S</kbd>
-            </button>
-            <button type="button" className="btn btn--quiet btn--sm" onClick={openEdit} disabled={busy}>
-              <Icon name="arrowLeft" />
-              {t("rate.back")}
-            </button>
-          </>
-        )}
-      </div>
-      <InlineError error={inline} />
-    </div>
-  );
-
-  const guide =
-    !edit && guidance?.finish_recommended ? (
-      <div className="eval-note">
-        <span>{t("rate.finishHint")}</span>
-        {endActions}
-      </div>
-    ) : !edit && guidance?.interim_recommended ? (
-      <div className="eval-note">
-        <span>{t("rate.interimHint")}</span>
-        {endActions}
-      </div>
-    ) : null;
-
-  const keys = <p className="keys">{t("rate.keys")}</p>;
-
-  if (layout === "stage") {
-    return (
-      <div className="wrap">
-        <div className="rate__progress-row">{progress}</div>
-        <form className="rate rate--stage" onSubmit={onSubmit} aria-busy={busy}>
-          {editNote}
-          {question}
-          {stage}
-          {scale}
-          {reasons}
-          {actions}
-          {guide}
-          {keys}
-        </form>
-      </div>
-    );
-  }
-
-  if (layout === "ledger") {
-    return (
-      <div className="wrap">
-        <div className="rate__progress-row">{progress}</div>
-        <form className="rate rate--ledger" onSubmit={onSubmit} aria-busy={busy}>
-          <Ledger items={ledger} activeId={current?.id ?? null} onPick={(i) => void openEditAt(i)} />
-          {stage}
-          <div className="rate__panel">
-            {editNote}
-            {question}
-            {scale}
-            {reasons}
-            {actions}
-            {guide}
-            {keys}
-          </div>
-        </form>
-      </div>
-    );
-  }
+  const sourceName = image ? (image.source ?? image.id) : "";
+  const reasonsTitle =
+    rating === null || rating === 0
+      ? t("rate.reasonsAny")
+      : rating > 0
+        ? t("rate.reasonsLike")
+        : t("rate.reasonsDislike");
 
   return (
     <div className="wrap">
       <div className="rate__progress-row">{progress}</div>
       <form className="rate" onSubmit={onSubmit} aria-busy={busy}>
-        {stage}
-        <div className="rate__panel">
-          {editNote}
-          {question}
-          {scale}
-          {reasons}
-          {actions}
-          {guide}
-          {keys}
+        <h1 className="rate__question sr-only" ref={headingRef} tabIndex={-1}>
+          {t("rate.question")}
+        </h1>
+        {edit ? (
+          <div className="eval-note" role="status">
+            <strong>{t("rate.editing")}</strong>
+            <span>{current?.kind === "skip" ? t("rate.editSkipped") : t("rate.editingBody")}</span>
+          </div>
+        ) : null}
+
+        <div className="rate__frame" data-ref-id={image?.id}>
+          {image ? (
+            <RefImage
+              key={image.id}
+              image={image}
+              alt={t("rate.imageAlt")}
+              fit="contain"
+              eager
+              sizes="(min-width: 1200px) 1100px, 100vw"
+              showMessages
+              onState={setImgState}
+            />
+          ) : null}
+          {image ? (
+            image.source_url ? (
+              <a className="rate__credit" href={image.source_url} target="_blank" rel="noreferrer">
+                {t("rate.source", { name: sourceName })}
+                <Icon name="external" />
+              </a>
+            ) : (
+              <span className="rate__credit">{t("rate.source", { name: sourceName })}</span>
+            )
+          ) : null}
+          <button
+            type="button"
+            className="rate__flag"
+            aria-expanded={flagOpen}
+            aria-controls="flag-form"
+            onClick={() => setFlagOpen((v) => !v)}
+          >
+            <Icon name="flag" />
+            {t("rate.flag")}
+          </button>
+          {intro ? (
+            <section className="rate-intro" aria-labelledby="rate-intro-title">
+              <h2 id="rate-intro-title">{t("rate.introTitle")}</h2>
+              <p>{t("rate.introBody")}</p>
+              <button type="button" className="btn" ref={introRef} onClick={closeIntro}>
+                {t("rate.introGo")}
+                <Icon name="arrowRight" />
+              </button>
+            </section>
+          ) : null}
         </div>
+
+        {flagOpen ? (
+          <div className="flag-form" id="flag-form">
+            <fieldset>
+              <legend>{t("rate.flagLegend")}</legend>
+              {FLAG_REASONS.map((r) => (
+                <label key={r}>
+                  <input
+                    type="radio"
+                    name="flag"
+                    value={r}
+                    checked={flagReason === r}
+                    onChange={() => setFlagReason(r)}
+                  />
+                  {t(`rate.${r}`)}
+                </label>
+              ))}
+            </fieldset>
+            <div className="actions">
+              <button type="button" className="btn btn--sm" onClick={sendFlag} disabled={busy}>
+                {t("rate.flagSend")}
+              </button>
+              <button type="button" className="btn btn--ghost btn--sm" onClick={() => setFlagOpen(false)}>
+                {t("rate.flagCancel")}
+              </button>
+            </div>
+          </div>
+        ) : null}
+
+        <fieldset className="scale">
+          <legend className="sr-only">{t("rate.scaleLegend")}</legend>
+          <div className="scale__row">
+            {SCALE.map((v, i) => (
+              <button
+                key={v}
+                type="button"
+                className="scale__btn"
+                aria-pressed={rating === v}
+                aria-keyshortcuts={String(i + 1)}
+                onClick={() => pick(v)}
+                disabled={imgState === "error" && !edit}
+              >
+                {t(`rate.s${v}` as MsgKey)}
+              </button>
+            ))}
+            {edit ? null : (
+              <button
+                type="button"
+                className="scale__btn scale__skip"
+                aria-keyshortcuts="S"
+                onClick={skip}
+                disabled={busy}
+              >
+                {t("rate.skip")}
+              </button>
+            )}
+          </div>
+        </fieldset>
+
+        <fieldset className="reasons">
+          <legend>
+            {reasonsTitle}
+            <span>{t("rate.reasonsOptional")}</span>
+          </legend>
+          <ul className="chips">
+            {chips.map((c) => {
+              const k = chipKey(c);
+              const on = picked.has(k);
+              return (
+                <li key={k}>
+                  <button
+                    type="button"
+                    className="chip"
+                    aria-pressed={on}
+                    onClick={() =>
+                      setPicked((prev) => {
+                        const n = new Set(prev);
+                        if (n.has(k)) n.delete(k);
+                        else n.add(k);
+                        return n;
+                      })
+                    }
+                  >
+                    {on ? <Icon name="check" /> : null}
+                    {c.text.ko}
+                  </button>
+                </li>
+              );
+            })}
+            <li>
+              <button
+                type="button"
+                className="chip chip--write"
+                aria-expanded={writing || !!freeText}
+                aria-controls="free-text-field"
+                onClick={() => setWriting((w) => !w)}
+              >
+                <Icon name="plus" />
+                {t("rate.freeText")}
+              </button>
+            </li>
+          </ul>
+          {writing || freeText ? (
+            <div className="field" id="free-text-field">
+              <label htmlFor="free-text" className="sr-only">
+                {t("rate.freeText")}
+              </label>
+              <input
+                id="free-text"
+                className="input"
+                type="text"
+                maxLength={2000}
+                value={freeText}
+                placeholder={t("rate.freeTextPlaceholder")}
+                onChange={(e) => setFreeText(e.target.value)}
+                autoFocus={writing && !freeText}
+              />
+            </div>
+          ) : null}
+        </fieldset>
+
+        {!edit && guidance?.finish_recommended ? (
+          <div className="eval-note">
+            <span>{t("rate.finishHint")}</span>
+            {endActions}
+          </div>
+        ) : !edit && guidance?.interim_recommended ? (
+          <div className="eval-note">
+            <span>{t("rate.interimHint")}</span>
+            {endActions}
+          </div>
+        ) : null}
+
+        <div className="rate__nav">
+          <div className="rate__nav-back">
+            <button type="button" className="pill" onClick={openEdit} disabled={busy} aria-keyshortcuts="ArrowLeft">
+              <Icon name="arrowLeft" />
+              {edit ? t("rate.backMore") : t("rate.back")}
+            </button>
+            {edit ? (
+              <button type="button" className="pill pill--quiet" onClick={cancelEdit}>
+                {t("rate.editCancel")}
+              </button>
+            ) : null}
+          </div>
+          <button
+            type="submit"
+            className="pill pill--solid"
+            disabled={rating === null || busy}
+            aria-keyshortcuts="Enter"
+          >
+            {edit ? t("rate.editSave") : t("rate.next")}
+            {ratingLabel ? <span className="sr-only">: {ratingLabel}</span> : null}
+            <Icon name="arrowRight" />
+          </button>
+        </div>
+        <InlineError error={inline} />
       </form>
     </div>
-  );
-}
-
-/** 최근에 답한 이미지 기록 (대안 R-A). 누르면 그 답을 고친다. */
-function Ledger({
-  items,
-  activeId,
-  onPick,
-}: {
-  items: Resp[];
-  activeId: string | null;
-  onPick: (index: number) => void;
-}) {
-  return (
-    <nav className="ledger" aria-label={t("rate.ledgerTitle")}>
-      <p className="ledger__title">{t("rate.ledgerTitle")}</p>
-      {items.length === 0 ? (
-        <p className="ledger__empty">{t("rate.ledgerEmpty")}</p>
-      ) : (
-        <ol className="ledger__list">
-          {items.map((r, i) =>
-            r.kind === "pair" || !r.image ? null : (
-              <li key={r.id}>
-                <button
-                  type="button"
-                  className="ledger__item"
-                  aria-current={activeId === r.id ? "true" : undefined}
-                  onClick={() => onPick(i)}
-                >
-                  <img src={r.image.url_480} alt="" width={48} height={48} loading="lazy" />
-                  <span className="ledger__seq">{String(r.seq).padStart(3, "0")}</span>
-                  <span className="ledger__val">
-                    {r.kind === "skip"
-                      ? t("rate.ledgerSkip")
-                      : r.rating !== null && r.rating !== undefined
-                        ? r.rating > 0
-                          ? `+${r.rating}`
-                          : r.rating < 0
-                            ? `−${-r.rating}`
-                            : "0"
-                        : ""}
-                  </span>
-                  <span className="sr-only">{t("rate.ledgerEdit")}</span>
-                </button>
-              </li>
-            ),
-          )}
-        </ol>
-      )}
-    </nav>
   );
 }

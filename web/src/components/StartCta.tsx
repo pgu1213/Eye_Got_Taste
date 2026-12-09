@@ -54,7 +54,6 @@ export function StartCta({ links = true, sub = true }: { links?: boolean; sub?: 
     <>
       <span className="cta__text">
         <span className="cta__label">{busy ? t("start.starting") : t("home.start")}</span>
-        {sub ? <span className="cta__sub">{t("home.startSub")}</span> : null}
       </span>
       <Arrow />
     </>
@@ -93,7 +92,6 @@ export function StartCta({ links = true, sub = true }: { links?: boolean; sub?: 
         </button>
       )}
       <InlineError error={err} />
-      {me && !me.user && !active ? <p className="cta__note">{t("home.anonShort")}</p> : null}
       {links && (draft || approved || (me && !me.user)) ? (
         <p className="cta__links">
           {draft ? <Link href={`/p/${draft.id}/review`}>{t("home.review")}</Link> : null}

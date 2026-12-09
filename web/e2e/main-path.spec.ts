@@ -83,7 +83,7 @@ test("주 경로: 랜딩에서 요청서 복사까지 키보드로", async ({ pa
         if (location.pathname.endsWith("/compare")) return true;
         const cur = document.querySelector(".rate__frame")?.getAttribute("data-ref-id");
         const prog = document.querySelector(".progress__text strong")?.textContent ?? "";
-        return (cur && cur !== prev) || prog.startsWith(`${n}장`) || !!document.querySelector(".rate-done");
+        return (cur && cur !== prev) || prog === String(n) || !!document.querySelector(".rate-done");
       },
       { prev: refId, n: rated },
     );

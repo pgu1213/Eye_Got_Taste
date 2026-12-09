@@ -50,27 +50,124 @@ body:has(.eval-zone) {
   align-items: center;
 }
 
+.eval-header__mark {
+  font-size: 1.25rem;
+}
+
+.wm--neutral .eye {
+  background: transparent;
+}
+
+.eval-header__right {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+
+.eval-count {
+  font-size: var(--t-small);
+  color: var(--n-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- 평가 구역의 둥근 버튼 (베르니 시안): 이유 칩, 이전·다음, 비교 선택 ---- */
+.pill,
+.eval-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-2);
+  min-height: 44px;
+  padding: 0 var(--s-5);
+  border: 1px solid var(--n-rule-strong);
+  border-radius: 999px;
+  background: var(--n-surface);
+  color: var(--n-ink);
+  font-size: var(--t-small);
+  font-weight: 650;
+  line-height: 1.2;
+  white-space: nowrap;
+  text-decoration: none;
+  transition:
+    transform var(--dur-press) var(--ease-out),
+    background-color var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out);
+}
+
+.eval-pill {
+  min-height: 40px;
+  padding: 0 var(--s-4);
+}
+
+.eval-pill--static {
+  border-color: var(--n-rule);
+  color: var(--n-muted);
+  font-weight: 550;
+}
+
+.pill:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.pill:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.pill--solid,
+.pill[aria-pressed="true"] {
+  background: var(--n-ink);
+  border-color: var(--n-ink);
+  color: #fff;
+}
+
+.pill--quiet {
+  border-color: var(--n-rule);
+}
+
+.pill--dashed {
+  border-style: dashed;
+  color: var(--n-muted);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .pill:hover:not(:disabled):not(.pill--solid):not([aria-pressed="true"]),
+  a.eval-pill:hover {
+    border-color: var(--n-ink);
+  }
+
+  .pill--solid:hover:not(:disabled) {
+    background: #3a3a3a;
+  }
+}
+
+/* ---- 진행 줄: 14 / 약 30장 ━━━━━━━━━━━━━ 언제든 그만둘 수 있어요 ---- */
+.rate__progress-row {
+  padding-top: var(--s-5);
+}
+
 .progress {
   display: grid;
-  gap: var(--s-2);
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--s-4);
 }
 
 .progress__text {
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--s-1) var(--s-3);
+  gap: 0.4em;
   align-items: baseline;
   font-size: var(--t-small);
   color: var(--n-muted);
+  white-space: nowrap;
 }
 
 .progress__text strong {
   color: var(--n-ink);
+  font-family: var(--font-mono);
   font-weight: 500;
-}
-
-.progress__max {
-  margin-left: auto;
 }
 
 .progress__bar {
@@ -86,36 +183,32 @@ body:has(.eval-zone) {
   transition: width var(--dur) var(--ease-out);
 }
 
-.progress__min {
-  position: absolute;
-  top: -4px;
-  bottom: -4px;
-  width: 1px;
-  background: var(--n-muted);
+.progress__quit {
+  font-size: var(--t-small);
+  color: var(--n-muted);
+  white-space: nowrap;
 }
 
-.rate {
-  display: grid;
-  gap: var(--s-5);
-  padding-block: var(--s-5) var(--s-8);
-}
+@media (max-width: 560px) {
+  .progress {
+    grid-template-columns: auto 1fr;
+  }
 
-@media (min-width: 960px) {
-  .rate {
-    grid-template-columns: minmax(0, 1.45fr) minmax(320px, 1fr);
-    gap: var(--s-7);
-    align-items: start;
-    padding-top: var(--s-6);
+  .progress__quit {
+    display: none;
   }
 }
 
-.rate__stage {
+/* ---- S03 평가: 큰 이미지 → 5단계와 건너뛰기 한 줄 → 이유 칩 → 이전·다음 ---- */
+.rate {
   display: grid;
-  gap: var(--s-3);
+  gap: var(--s-5);
+  padding-block: var(--s-4) var(--s-8);
 }
 
 .rate__frame {
-  height: clamp(260px, 52vh, 680px);
+  position: relative;
+  height: clamp(280px, calc(100dvh - 400px), 640px);
   background: var(--n-surface);
   border: 1px solid var(--n-rule);
 }
@@ -126,35 +219,70 @@ body:has(.eval-zone) {
   background: var(--n-surface);
 }
 
-@media (min-width: 960px) {
-  .rate__frame {
-    height: clamp(420px, calc(100dvh - 200px), 760px);
-  }
+.rate__credit,
+.rate__flag {
+  position: absolute;
+  bottom: var(--s-3);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+  min-height: 32px;
+  padding: 0 var(--s-3);
+  border: 1px solid var(--n-rule);
+  background: rgb(255 255 255 / 0.94);
+  color: var(--n-muted);
+  font-size: var(--t-meta);
+  text-decoration: none;
+}
 
-  .rate__panel {
-    position: sticky;
-    top: var(--s-5);
+.rate__credit {
+  left: var(--s-3);
+}
+
+.rate__flag {
+  right: var(--s-3);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  a.rate__credit:hover,
+  .rate__flag:hover {
+    color: var(--n-ink);
+    border-color: var(--n-rule-strong);
   }
 }
 
-.rate__under {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: var(--s-2);
-  font-size: var(--t-small);
+/* 첫 평가 전 안내: 이미지 위에 한 번만 */
+.rate-intro {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: var(--s-4);
+  padding: var(--s-6);
+  background: rgb(255 255 255 / 0.96);
+  text-align: center;
+}
+
+.rate-intro h2 {
+  font-size: clamp(1.375rem, 1.1rem + 1vw, 1.875rem);
+  letter-spacing: -0.02em;
+}
+
+.rate-intro p {
+  max-width: 34ch;
   color: var(--n-muted);
 }
 
-.rate__panel {
-  display: grid;
-  gap: var(--s-5);
-  align-content: start;
+.rate-intro {
+  animation: intro-in 260ms var(--ease-out) both;
 }
 
-.rate__question {
-  font-size: clamp(1.375rem, 1.1rem + 1vw, 1.75rem);
+@keyframes intro-in {
+  from {
+    opacity: 0;
+  }
 }
 
 .scale {
@@ -166,86 +294,70 @@ body:has(.eval-zone) {
 
 .scale__row {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  border: 1px solid var(--n-ink);
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: var(--s-3);
 }
 
 .scale__btn {
-  display: grid;
-  gap: 2px;
-  justify-items: center;
-  align-content: center;
-  min-height: 76px;
-  padding: var(--s-2) var(--s-1);
-  border: 0;
-  border-right: 1px solid var(--n-ink);
+  min-height: 52px;
+  padding: var(--s-2);
+  border: 1px solid var(--n-rule-strong);
+  border-radius: 4px;
   background: var(--n-surface);
   color: var(--n-ink);
   font-size: var(--t-small);
+  font-weight: 650;
   line-height: 1.25;
   text-align: center;
   /* 1~5 키로 수십 번 고르는 버튼이라 색 바뀜은 즉시, 누르는 느낌만 짧게 준다 */
   transition: transform var(--dur-press) var(--ease-out);
 }
 
-.scale__btn:last-child {
-  border-right: 0;
-}
-
-.scale__btn:active {
+.scale__btn:active:not(:disabled) {
   transform: scale(0.97);
-}
-
-.scale__value {
-  font-family: var(--font-mono);
-  font-size: 1.125rem;
-  font-weight: 500;
-}
-
-.scale__key {
-  font-family: var(--font-mono);
-  font-size: var(--t-meta);
-  color: var(--n-muted);
 }
 
 .scale__btn[aria-pressed="true"] {
   background: var(--n-ink);
+  border-color: var(--n-ink);
   color: #fff;
 }
 
-.scale__btn[aria-pressed="true"] .scale__key {
-  color: #d6d6d6;
+.scale__skip {
+  border-style: dashed;
+  color: var(--n-muted);
+  font-weight: 550;
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .scale__btn:hover:not([aria-pressed="true"]) {
-    background: #ececec;
+  .scale__btn:hover:not([aria-pressed="true"]):not(:disabled) {
+    border-color: var(--n-ink);
   }
 }
 
-@media (max-width: 420px) {
-  .scale__label {
-    font-size: 0.72rem;
-  }
-
-  .scale__btn {
-    min-height: 84px;
+@media (max-width: 720px) {
+  .scale__row {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--s-2);
   }
 }
 
 .reasons {
   border: 0;
+  border-top: 1px solid var(--n-rule);
   margin: 0;
-  padding: 0;
+  padding: var(--s-5) 0 0;
   min-width: 0;
   display: grid;
   gap: var(--s-3);
 }
 
 .reasons legend {
+  float: left;
+  width: 100%;
   padding: 0;
   font-weight: 700;
-  margin-bottom: var(--s-1);
+  font-size: 1.0625rem;
 }
 
 .reasons legend span {
@@ -256,6 +368,7 @@ body:has(.eval-zone) {
 }
 
 .chips {
+  clear: both;
   display: flex;
   flex-wrap: wrap;
   gap: var(--s-2);
@@ -263,16 +376,24 @@ body:has(.eval-zone) {
 }
 
 .chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
   min-height: 40px;
-  padding: 0 var(--s-3);
+  padding: 0 var(--s-4);
   border: 1px solid var(--n-rule-strong);
-  border-radius: 0;
+  border-radius: 999px;
   background: var(--n-surface);
   color: var(--n-ink);
   font-size: var(--t-small);
   font-weight: 550;
   /* 평가마다 누를 수 있는 이유 칩: 상태는 즉시, 누름만 짧게 */
   transition: transform var(--dur-press) var(--ease-out);
+}
+
+.chip .icon {
+  width: 16px;
+  height: 16px;
 }
 
 .chip:active {
@@ -283,6 +404,11 @@ body:has(.eval-zone) {
   background: var(--n-ink);
   border-color: var(--n-ink);
   color: #fff;
+}
+
+.chip--write {
+  border-style: dashed;
+  color: var(--n-muted);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -297,21 +423,22 @@ body:has(.eval-zone) {
   border-color: var(--n-rule-strong);
 }
 
-.rate__actions {
-  display: grid;
+.rate__nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
   gap: var(--s-3);
 }
 
-.rate__secondary {
+.rate__nav-back {
   display: flex;
   flex-wrap: wrap;
   gap: var(--s-2);
 }
 
-.keys {
-  font-size: var(--t-meta);
-  color: var(--n-muted);
-  line-height: 1.6;
+.rate__nav .pill--solid {
+  min-width: 128px;
 }
 
 .eval-note {
@@ -362,17 +489,22 @@ body:has(.eval-zone) {
   height: 18px;
 }
 
-/* 비교 */
+/* ---- S04 비교: 두 이미지를 나란히, 각각 아래에 '이쪽이 좋아요'와 출처, 가운데에 나머지 답 ---- */
 .compare {
   display: grid;
   gap: var(--s-5);
-  padding-block: var(--s-5) var(--s-8);
+  padding-block: var(--s-6) var(--s-8);
+}
+
+.compare__question {
+  font-size: clamp(1.25rem, 1.05rem + 0.8vw, 1.625rem);
+  letter-spacing: -0.015em;
 }
 
 .compare__pair {
   display: grid;
   grid-template-columns: 1fr;
-  gap: var(--s-3);
+  gap: var(--s-5);
 }
 
 @media (min-width: 720px) {
@@ -384,58 +516,55 @@ body:has(.eval-zone) {
 
 .compare__side {
   display: grid;
-  gap: 0;
-  padding: 0;
+  gap: var(--s-3);
+}
+
+.compare__frame {
   border: 1px solid var(--n-rule);
   background: var(--n-surface);
-  color: var(--n-ink);
-  text-align: left;
-  transition:
-    border-color var(--dur-fast) var(--ease-out),
-    transform var(--dur-press) var(--ease-out);
 }
 
-.compare__side:active {
-  transform: scale(0.985);
-}
-
-.compare__side .ref-img {
-  height: clamp(200px, 34vh, 560px);
+.compare__frame .ref-img {
+  width: 100%;
+  height: clamp(220px, 36vh, 520px);
   background: var(--n-surface);
 }
 
 @media (min-width: 720px) {
-  .compare__side .ref-img {
-    height: clamp(280px, calc(100dvh - 330px), 620px);
+  .compare__frame .ref-img {
+    height: clamp(300px, calc(100dvh - 360px), 560px);
   }
 }
 
-.compare__label {
+.compare__row {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--s-2);
-  padding: var(--s-3) var(--s-4);
-  border-top: 1px solid var(--n-rule);
-  font-weight: 650;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .compare__side:hover {
-    border-color: var(--n-ink);
-  }
-}
-
-.compare__foot {
-  display: flex;
-  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
   gap: var(--s-3);
 }
 
-.rate__progress-row {
-  padding-top: var(--s-5);
+.compare__src {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+  min-height: 40px;
+  font-size: var(--t-small);
+  color: var(--n-muted);
+  text-decoration: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .compare__src:hover {
+    color: var(--n-ink);
+    text-decoration: underline;
+  }
+}
+
+.compare__more {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--s-2);
 }
 
 .rate-done {

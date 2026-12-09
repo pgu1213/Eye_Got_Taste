@@ -18,7 +18,8 @@ ConceptStatus = Literal["draft", "reviewed", "held"]
 Pole = Literal["low", "high"]
 Slot = Literal["seed", "fit", "info", "novel", "diverse", "pair", "focus"]
 ResponseKind = Literal["rating", "skip", "pair"]
-PairChoice = Literal["a", "b", "neither"]
+# both(둘 다 좋아요), neither(둘 다 별로예요), unsure(잘 모르겠어요)는 방향 정보가 없어 선호 계산에 쓰지 않는다
+PairChoice = Literal["a", "b", "both", "neither", "unsure"]
 EntryPath = Literal["new", "transfer", "deepen"]
 
 STRATA: tuple[str, ...] = (

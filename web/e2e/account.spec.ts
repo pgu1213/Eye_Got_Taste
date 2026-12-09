@@ -27,7 +27,7 @@ test("계정: 가입, 로그아웃, 로그인, 이어하기, 초안 승인과 �
     const refId = (await frame.getAttribute("data-ref-id")) ?? "";
     await page.keyboard.press(String(rate(refId) + 3));
     await page.keyboard.press("Enter");
-    await expect(page.locator(".progress__text strong")).toHaveText(`${i + 1}장 평가`);
+    await expect(page.locator(".progress__text strong")).toHaveText(`${i + 1}`);
   }
 
   // 가입: 임시 세션이 계정으로 옮겨진다
@@ -62,7 +62,7 @@ test("계정: 가입, 로그아웃, 로그인, 이어하기, 초안 승인과 �
   await page.getByRole("link", { name: /이어하기/ }).first().click();
   await page.waitForURL(new RegExp(`/s/${sessionId}/(rate|compare)$`));
   if (page.url().endsWith("/rate")) {
-    await expect(page.locator(".progress__text strong")).toHaveText("5장 평가");
+    await expect(page.locator(".progress__text strong")).toHaveText("5");
   }
 
   // 같은 세션을 API로 마저 평가하고 마무리 → 첫 초안 승인 (항목 하나는 빼기)

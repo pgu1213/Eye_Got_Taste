@@ -2107,7 +2107,9 @@
                 "enum": [
                   "a",
                   "b",
-                  "neither"
+                  "both",
+                  "neither",
+                  "unsure"
                 ],
                 "type": "string"
               },
@@ -2322,7 +2324,9 @@
                 "enum": [
                   "a",
                   "b",
-                  "neither"
+                  "both",
+                  "neither",
+                  "unsure"
                 ],
                 "type": "string"
               },
@@ -2604,6 +2608,17 @@
           "stratum": {
             "title": "Stratum",
             "type": "string"
+          },
+          "year": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Year"
           }
         },
         "required": [

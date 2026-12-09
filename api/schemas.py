@@ -80,6 +80,7 @@ class ShowcaseNote(Model):
 class ShowcaseItem(Model):
     image: ImageRef
     stratum: str
+    year: int | None = None
     notes: list[ShowcaseNote]
 
 
@@ -167,14 +168,14 @@ class ResponseCreate(Model):
     reference_id: str | None = None
     rating: int | None = Field(default=None, ge=-2, le=2)
     pair_id: str | None = None
-    choice: Literal["a", "b", "neither"] | None = None
+    choice: Literal["a", "b", "both", "neither", "unsure"] | None = None
     reasons: list[ReasonIn] = Field(default_factory=list)
     free_text: str | None = Field(default=None, max_length=2000)
 
 
 class ResponseUpdate(Model):
     rating: int | None = Field(default=None, ge=-2, le=2)
-    choice: Literal["a", "b", "neither"] | None = None
+    choice: Literal["a", "b", "both", "neither", "unsure"] | None = None
     reasons: list[ReasonIn] | None = None
     free_text: str | None = Field(default=None, max_length=2000)
 

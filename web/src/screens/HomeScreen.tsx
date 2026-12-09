@@ -19,17 +19,58 @@ type Show = Schemas["ShowcaseItem"];
 const PICK_MAX = 3;
 const TIER_RANK: Record<string, number> = { M: 0, C: 1, H: 1, A: 2 };
 
-/* 첫 화면 가장자리에 떠 있는 이미지 자리. side 쪽 가장자리에서 x(%), 위에서 y(%), 너비 w(vw), 포인터에 반응하는 깊이 d */
-const SLOTS = [
-  { side: "l", x: 3, y: 7, w: 9, d: 10 },
-  { side: "l", x: 13, y: 38, w: 6, d: 4 },
-  { side: "l", x: 4, y: 60, w: 8, d: 7 },
-  { side: "l", x: 15, y: 80, w: 5.5, d: 12 },
-  { side: "r", x: 4, y: 5, w: 7, d: 6 },
-  { side: "r", x: 14, y: 30, w: 6, d: 11 },
-  { side: "r", x: 3, y: 50, w: 9, d: 5 },
-  { side: "r", x: 13, y: 76, w: 7, d: 9 },
+/* 첫 화면 가장자리에 떠 있는 이미지 자리. 쪽마다 네 칸을 위아래로 나누고, 칸 안의 위치와 크기는 새로고침마다 바꾼다 */
+const BANDS = [
+  [3, 13],
+  [26, 35],
+  [47, 55],
+  [68, 76],
 ] as const;
+const SIDES = ["l", "r"] as const;
+const FLOATS = BANDS.length * SIDES.length;
+
+type Slot = { side: "l" | "r"; x: number; y: number; w: number; d: number };
+
+const rand = (a: number, b: number) => a + Math.random() * (b - a);
+
+function shuffle<T>(list: readonly T[]): T[] {
+  const out = [...list];
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [out[i], out[j]] = [out[j]!, out[i]!];
+  }
+  return out;
+}
+
+/** 섞은 뒤 갈래(분야)를 돌아가며 n장을 뽑는다. 같은 분야가 몰리지 않게 한다. */
+export function spread(items: readonly Show[], n: number): Show[] {
+  const lanes = new Map<string, Show[]>();
+  for (const s of shuffle(items)) {
+    const lane = lanes.get(s.stratum) ?? [];
+    lane.push(s);
+    lanes.set(s.stratum, lane);
+  }
+  const order = shuffle([...lanes.keys()]);
+  const out: Show[] = [];
+  while (out.length < n && order.some((k) => lanes.get(k)!.length)) {
+    for (const k of order) {
+      const next = lanes.get(k)!.shift();
+      if (next && out.length < n) out.push(next);
+    }
+  }
+  return out;
+}
+
+/** 이미지마다 자리와 크기를 정한다. 세로로 긴 이미지는 너무 커지지 않게 폭을 줄인다. */
+function slotsFor(items: readonly Show[]): Slot[] {
+  return items.map((s, i) => {
+    const side = SIDES[i % 2]!;
+    const band = BANDS[Math.floor(i / 2) % BANDS.length]!;
+    const ratio = (s.image.height ?? 1) / (s.image.width ?? 1);
+    const w = rand(5, ratio > 1.15 ? 6.5 : 10);
+    return { side, w, x: rand(2, Math.max(2, 21 - w)), y: rand(band[0], band[1]), d: rand(3, 12) };
+  });
+}
 
 function Img({ s, sizes, alt = "", eager = false }: { s: Show; sizes: string; alt?: string; eager?: boolean }) {
   const im = s.image;
@@ -47,7 +88,7 @@ function Img({ s, sizes, alt = "", eager = false }: { s: Show; sizes: string; al
   );
 }
 
-function FloatField({ items }: { items: Show[] }) {
+function FloatField({ items, slots }: { items: Show[]; slots: Slot[] }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = ref.current;
@@ -66,14 +107,22 @@ function FloatField({ items }: { items: Show[] }) {
   }, []);
   return (
     <div ref={ref} className="eh__field" aria-hidden="true">
-      {items.slice(0, SLOTS.length).map((s, i) => {
-        const p = SLOTS[i]!;
+      {items.map((s, i) => {
+        const p = slots[i]!;
         return (
           <div
             key={s.image.id}
             className="eh__tile"
             data-side={p.side}
-            style={{ "--x": `${p.x}%`, "--y": `${p.y}%`, "--w": `${p.w}vw`, "--d": p.d, "--i": i } as CSSProperties}
+            style={
+              {
+                "--x": `${p.x.toFixed(1)}%`,
+                "--y": `${p.y.toFixed(1)}%`,
+                "--w": `${p.w.toFixed(2)}vw`,
+                "--d": p.d.toFixed(1),
+                "--i": i,
+              } as CSSProperties
+            }
             onPointerEnter={(e) => lookAt(e.currentTarget)}
             onPointerLeave={() => lookAt(null)}
           >
@@ -197,15 +246,27 @@ function Taster({ items }: { items: Show[] }) {
 
 export function HomeScreen() {
   const { meta } = useAppData();
-  const show = meta?.showcase ?? [];
-  const wall = show.filter((s) => s.notes.length >= 2).slice(0, 12);
-  const wallIds = new Set(wall.map((s) => s.image.id));
-  const floats = [...show.filter((s) => !wallIds.has(s.image.id)), ...wall].slice(0, SLOTS.length);
+  const show = meta?.showcase;
+  // 새로고침마다 다른 이미지와 크기: 후보(여러 분야, 여러 시대) 안에서 매번 새로 뽑는다.
+  // 후보는 화면이 뜬 뒤에 받아 오므로 서버 그림과 어긋나지 않는다.
+  const { floats, slots, wall } = useMemo(() => {
+    const pool = show ?? [];
+    const wall = spread(
+      pool.filter((s) => s.notes.length >= 2),
+      12,
+    );
+    const used = new Set(wall.map((s) => s.image.id));
+    const floats = spread(
+      pool.filter((s) => !used.has(s.image.id)),
+      FLOATS,
+    );
+    return { floats, slots: slotsFor(floats), wall };
+  }, [show]);
 
   return (
     <>
       <section className="eh" data-enter aria-labelledby="eh-title">
-        {floats.length ? <FloatField items={floats} /> : null}
+        {floats.length ? <FloatField items={floats} slots={slots} /> : null}
         <div className="wrap eh__core">
           <p className="eh__mark">
             <Wordmark />

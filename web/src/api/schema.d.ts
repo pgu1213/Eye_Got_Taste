@@ -1353,7 +1353,7 @@ export interface components {
         /** ResponseCreate */
         ResponseCreate: {
             /** Choice */
-            choice?: ("a" | "b" | "neither") | null;
+            choice?: ("a" | "b" | "both" | "neither" | "unsure") | null;
             /** Free Text */
             free_text?: string | null;
             /**
@@ -1407,7 +1407,7 @@ export interface components {
         /** ResponseUpdate */
         ResponseUpdate: {
             /** Choice */
-            choice?: ("a" | "b" | "neither") | null;
+            choice?: ("a" | "b" | "both" | "neither" | "unsure") | null;
             /** Free Text */
             free_text?: string | null;
             /** Rating */
@@ -1510,6 +1510,8 @@ export interface components {
             notes: components["schemas"]["ShowcaseNote"][];
             /** Stratum */
             stratum: string;
+            /** Year */
+            year?: number | null;
         };
         /** ShowcaseNote */
         ShowcaseNote: {

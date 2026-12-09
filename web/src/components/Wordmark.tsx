@@ -7,7 +7,7 @@
  * 평가 화면(중립 구역)에는 쓰지 않는다.
  */
 
-import { useEffect, useRef } from "react";
+import { type Ref, useEffect, useRef } from "react";
 
 type Point = { x: number; y: number };
 type Listener = () => void;
@@ -107,6 +107,10 @@ function useEye() {
 /** 로고의 o 자리에 들어가는 눈. 글자 크기(em)에 맞춰 그려진다. letter면 화면 읽기 프로그램에 o로 읽힌다. */
 export function Eye({ className = "", letter = false }: { className?: string; letter?: boolean }) {
   const ref = useEye();
+  return <EyeShape ref={ref} className={className} letter={letter} />;
+}
+
+function EyeShape({ ref, className, letter }: { ref?: Ref<HTMLSpanElement>; className: string; letter: boolean }) {
   return (
     <span ref={ref} className={`eye ${className}`} aria-hidden={letter ? undefined : true}>
       {letter ? <span className="sr-only">o</span> : null}
@@ -115,11 +119,14 @@ export function Eye({ className = "", letter = false }: { className?: string; le
   );
 }
 
-/** 워드마크. 글자는 그대로 'eye got taste.'로 읽히고, o 자리만 눈으로 그린다. */
-export function Wordmark({ className = "", tone = "ink" }: { className?: string; tone?: "ink" | "paper" }) {
+/**
+ * 워드마크. 글자는 그대로 'eye got taste.'로 읽히고, o 자리만 눈으로 그린다.
+ * neutral: 평가 화면용. 강조색을 빼고 눈동자도 움직이지 않는다 (판단에 끼어들지 않게).
+ */
+export function Wordmark({ className = "", tone = "ink" }: { className?: string; tone?: "ink" | "paper" | "neutral" }) {
   return (
     <span className={`wm wm--${tone} ${className}`}>
-      eye g<Eye letter />t taste.
+      eye g{tone === "neutral" ? <EyeShape className="" letter /> : <Eye letter />}t taste.
     </span>
   );
 }

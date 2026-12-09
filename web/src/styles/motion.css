@@ -15,7 +15,7 @@
   .quick-guide__more:hover .icon,
   .scale__btn:active,
   .chip:active,
-  .compare__side:active {
+  .pill:active:not(:disabled) {
     transform: none;
   }
 
