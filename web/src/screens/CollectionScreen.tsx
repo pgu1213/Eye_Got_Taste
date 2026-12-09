@@ -8,7 +8,6 @@ import { EmptyState, ErrorState, Loading } from "@/components/States";
 import { StatusTag, StrengthTag, TierTag } from "@/components/Tags";
 import { fmtNum, t } from "@/lib/i18n";
 import { useResource } from "@/lib/useResource";
-import { FieldPlates, IndexList } from "@/screens/alts/CollectionAlts";
 
 type Cluster = Schemas["ClusterSummary"];
 
@@ -17,65 +16,58 @@ function Plate({ c, versionId, index, avoid }: { c: Cluster; versionId: string; 
   return (
     <article className={`plate${avoid ? " plate--avoid" : ""}`} aria-labelledby={`plate-${c.id}`}>
       <div className="plate__inner">
-      <ul className="thumbs plate__images" style={{ ["--cols" as string]: avoid ? 3 : 2 }}>
-        {c.images.slice(0, avoid ? 3 : 4).map((img, j) => (
-          <li key={img.id}>
-            <RefImage image={img} alt={t("collection.imageAlt", { title: c.title.ko, j: j + 1 })} />
-          </li>
-        ))}
-      </ul>
-      <div className="plate__body">
-        <h3 className="plate__title" id={`plate-${c.id}`}>
-          <Link href={href}>{c.title.ko}</Link>
-        </h3>
-        <div className="tag-row">
-          <StrengthTag value={c.display_tier} />
-          <StatusTag value={c.status} />
-          {c.carried_over ? <span className="tag">{t("collection.carried")}</span> : null}
-          {c.ai_only ? <span className="tag tag--tier-A">{t("collection.aiOnly")}</span> : null}
-        </div>
-        <p className="plate__meta mono">
-          {t("collection.size", { n: c.size })} · {t("collection.stability", { v: fmtNum(c.stability) })}
-        </p>
-        <dl className="attr-list">
-          {c.attributes.slice(0, 4).map((a, i) => (
-            <div key={`${a.id}-${a.pole}`}>
-              <dt>{a.label.ko}</dt>
-              <dd className="attr-list__pole">
-                {avoid ? (
-                  <span>{a.pole_label.ko}</span>
-                ) : (
-                  <span className="mark mark--draw" style={{ ["--i" as string]: index * 2 + i }}>
-                    {a.pole_label.ko}
-                  </span>
-                )}
-              </dd>
-              <dd>
-                <TierTag tier={a.tier} label={a.tier_label} />
-              </dd>
-            </div>
+        <ul className="thumbs plate__images" style={{ ["--cols" as string]: avoid ? 3 : 2 }}>
+          {c.images.slice(0, avoid ? 3 : 4).map((img, j) => (
+            <li key={img.id}>
+              <RefImage image={img} alt={t("collection.imageAlt", { title: c.title.ko, j: j + 1 })} />
+            </li>
           ))}
-        </dl>
-        <Link className="plate__more" href={href}>
-          {t("collection.detail")}
-          <Icon name="arrowRight" />
-        </Link>
-      </div>
+        </ul>
+        <div className="plate__body">
+          <h3 className="plate__title" id={`plate-${c.id}`}>
+            <Link href={href}>{c.title.ko}</Link>
+          </h3>
+          <div className="tag-row">
+            <StrengthTag value={c.display_tier} />
+            <StatusTag value={c.status} />
+            {c.carried_over ? <span className="tag">{t("collection.carried")}</span> : null}
+            {c.ai_only ? <span className="tag tag--tier-A">{t("collection.aiOnly")}</span> : null}
+          </div>
+          <p className="plate__meta mono">
+            {t("collection.size", { n: c.size })} · {t("collection.stability", { v: fmtNum(c.stability) })}
+          </p>
+          <dl className="attr-list">
+            {c.attributes.slice(0, 4).map((a, i) => (
+              <div key={`${a.id}-${a.pole}`}>
+                <dt>{a.label.ko}</dt>
+                <dd className="attr-list__pole">
+                  {avoid ? (
+                    <span>{a.pole_label.ko}</span>
+                  ) : (
+                    <span className="mark mark--draw" style={{ ["--i" as string]: index * 2 + i }}>
+                      {a.pole_label.ko}
+                    </span>
+                  )}
+                </dd>
+                <dd>
+                  <TierTag tier={a.tier} label={a.tier_label} />
+                </dd>
+              </div>
+            ))}
+          </dl>
+          <Link className="plate__more" href={href}>
+            {t("collection.detail")}
+            <Icon name="arrowRight" />
+          </Link>
+        </div>
       </div>
     </article>
   );
 }
 
-export function CollectionScreen({
-  versionId,
-  layout = "plates",
-}: {
-  versionId: string;
-  layout?: "plates" | "index" | "field";
-}) {
+export function CollectionScreen({ versionId }: { versionId: string }) {
   const data = useResource(
-    () =>
-      unwrap(api.GET("/api/v1/profile-versions/{version_id}", { params: { path: { version_id: versionId } } })),
+    () => unwrap(api.GET("/api/v1/profile-versions/{version_id}", { params: { path: { version_id: versionId } } })),
     [versionId],
   );
 
@@ -151,17 +143,11 @@ export function CollectionScreen({
             </Link>
           </EmptyState>
         ) : (
-          layout === "index" ? (
-            <IndexList clusters={v.clusters} versionId={versionId} canGuide={status === "approved"} />
-          ) : layout === "field" ? (
-            <FieldPlates clusters={v.clusters} versionId={versionId} canGuide={status === "approved"} />
-          ) : (
-            <div className="plates">
-              {v.clusters.map((c, i) => (
-                <Plate key={c.id} c={c} versionId={versionId} index={i} />
-              ))}
-            </div>
-          )
+          <div className="plates">
+            {v.clusters.map((c, i) => (
+              <Plate key={c.id} c={c} versionId={versionId} index={i} />
+            ))}
+          </div>
         )}
       </section>
 
@@ -171,15 +157,11 @@ export function CollectionScreen({
             <h2 id="avoid-title">{t("collection.avoidTitle")}</h2>
             <p>{t("collection.avoidLead")}</p>
           </header>
-          {layout === "index" || layout === "field" ? (
-            <IndexList clusters={v.avoid} versionId={versionId} avoid canGuide={false} />
-          ) : (
-            <div className="plates plates--avoid">
-              {v.avoid.map((c, i) => (
-                <Plate key={c.id} c={c} versionId={versionId} index={i} avoid />
-              ))}
-            </div>
-          )}
+          <div className="plates plates--avoid">
+            {v.avoid.map((c, i) => (
+              <Plate key={c.id} c={c} versionId={versionId} index={i} avoid />
+            ))}
+          </div>
         </section>
       ) : null}
 
