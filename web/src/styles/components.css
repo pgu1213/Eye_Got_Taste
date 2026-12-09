@@ -540,7 +540,7 @@
   color: var(--offwhite);
   font-weight: 600;
   font-size: var(--t-small);
-  box-shadow: 0 8px 24px rgb(37 37 33 / 0.18);
+  /* 그림자를 쓰지 않는다(DESIGN.md). Ink 면과 Off White 바탕의 차이로 충분히 떨어져 보인다 */
   animation: toast-in var(--dur) var(--ease-out) both;
 }
 
