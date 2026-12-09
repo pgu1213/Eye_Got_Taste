@@ -329,3 +329,29 @@ def test_styles_and_release(lane: dict[str, Any], monkeypatch: pytest.MonkeyPatc
     inputs2 = release_inputs.assemble({"version": "0.0.test", "style_space": "siglip2-only"})
     assert inputs2.style_space_name == "siglip2-only"
     assert len(inputs2.embedding_blocks) == 1
+
+
+def test_rejected_download_replays_offline(tmp_path: Path) -> None:
+    """기관이 거절한 이미지는 실패도 저장되어, 다시 실행하거나 offline일 때 같은 오류가 나온다."""
+    import httpx
+
+    from pipeline.http import HttpFailure, PoliteClient
+
+    calls = {"n": 0}
+
+    def handler(req: httpx.Request) -> httpx.Response:
+        calls["n"] += 1
+        return httpx.Response(403, text="Requests for scales in excess of 100% are not allowed.")
+
+    dest = tmp_path / "img" / "a.jpg"
+    errors = []
+    for offline in (False, False, True):
+        client = PoliteClient(
+            tmp_path / "raw", offline=offline, transport=httpx.MockTransport(handler), sleep=lambda _s: None
+        )
+        with pytest.raises(HttpFailure) as e:
+            client.download("https://example.org/a.jpg", dest)
+        errors.append(str(e.value))
+        client.close()
+    assert calls["n"] == 1
+    assert len(set(errors)) == 1 and "403" in errors[0]

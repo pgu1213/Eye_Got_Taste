@@ -180,11 +180,23 @@ class PoliteClient:
         """파일을 내려받는다. 이미 있으면 내려받지 않는다. 새로 받았으면 True."""
         if dest.exists() and dest.stat().st_size > 0:
             return False
+        # 기관이 거절한 파일(4xx)은 그 응답도 저장해 두어, 다시 실행하거나 offline일 때 같은 실패가 나오게 한다
+        failed = dest.with_name(dest.name + ".failed.json")
+        if failed.exists():
+            saved = json.loads(failed.read_text(encoding="utf-8"))
+            raise HttpFailure(url, saved["status"], saved["detail"])
         if self.offline:
             raise OfflineMiss(f"저장된 파일이 없습니다: {url}")
         resp = self._send("GET", url, None, None)
         if resp.status_code >= 400:
-            raise HttpFailure(url, resp.status_code, resp.text[:200])
+            detail = resp.text[:200]
+            if 400 <= resp.status_code < 500 and resp.status_code != 429:
+                failed.parent.mkdir(parents=True, exist_ok=True)
+                failed.write_text(
+                    json.dumps({"status": resp.status_code, "detail": detail, "fetched_at": _now()}),
+                    encoding="utf-8",
+                )
+            raise HttpFailure(url, resp.status_code, detail)
         dest.parent.mkdir(parents=True, exist_ok=True)
         tmp = dest.with_suffix(dest.suffix + ".tmp")
         tmp.write_bytes(resp.content)
