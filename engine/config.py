@@ -14,9 +14,9 @@ DEFAULT_SLOT_CYCLE: tuple[str, ...] = ("fit", "fit", "info", "fit", "novel", "fi
 
 @dataclass(frozen=True)
 class EngineConfig:
-    version: str = "0.2.0"
+    version: str = "0.3.0"
     # 선호 모델 (가우시안 과정)
-    length_scale: float = 0.25
+    length_scale: float = 0.35
     attr_gamma: float = 0.5
     noise_var: float = 0.3
     reason_saturation: float = 3.0

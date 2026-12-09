@@ -70,14 +70,24 @@ def check_rights(path: Path) -> list[str]:
     if rel.manifest.get("build", {}).get("command") != "fixture":
         rows += _read_jsonl(MAIN_LEDGER)
     by_id = {r["id"]: r for r in rows}
+    # 0.1.0은 미술관 CC0만, 0.2.0부터 Commons의 PD, CC BY, CC BY-SA도 받는다(pipeline.licenses).
+    # 미술관 출처는 여전히 CC0만 받는다.
+    from pipeline.licenses import check_row
+
     for r in rows:
-        if r.get("license") != "CC0":
+        if r.get("source") in {"aic", "cleveland"} and r.get("license") != "CC0":
             problems.append(f"장부 {r['id']}의 라이선스가 CC0이 아닙니다: {r.get('license')}")
+        for p in check_row(r):
+            problems.append(f"장부 {r['id']}: {p}")
     for ref in rel.references:
-        if ref.id not in by_id:
+        row = by_id.get(ref.id)
+        if row is None:
             problems.append(f"릴리스 참조 {ref.id}가 장부에 없습니다")
-        if ref.rights.license != "CC0":
-            problems.append(f"릴리스 참조 {ref.id}의 라이선스가 CC0이 아닙니다")
+            continue
+        if ref.rights.license != row.get("license"):
+            problems.append(f"릴리스 참조 {ref.id}의 라이선스가 장부와 다릅니다")
+        if not (row.get("ai_analyzable") and row.get("displayable") and row.get("storable")):
+            problems.append(f"릴리스 참조 {ref.id}는 장부상 저장, 표시, AI 분석 중 하나가 불가입니다")
     exc_path = ROOT / "kb" / "exclusions.yaml"
     exc = (yaml.safe_load(exc_path.read_text(encoding="utf-8")) or {}).get("exclusions") or []
     for e in exc:

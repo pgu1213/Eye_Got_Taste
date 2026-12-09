@@ -46,16 +46,16 @@ cd web && pnpm install && pnpm build && pnpm start   # 터미널 2: 화면
 
 ```bash
 uv run python -m api.demo                       # 견본 릴리스
-uv run python -m api.demo data/release/0.1.0    # 진짜 릴리스
+uv run python -m api.demo data/release/0.2.0    # 진짜 릴리스
 ```
 
-## 진짜 릴리스 0.1.0
+## 진짜 릴리스 0.2.0
 
-진짜 릴리스(미술관 CC0 이미지 1,000장)는 git에 넣지 않고 프로젝트 파일 `kb-release/0.1.0.tar`로 전달합니다.
+진짜 릴리스는 git에 넣지 않고 프로젝트 파일 `kb-release/0.2.0.tar`로 전달합니다. 미술관 CC0 이미지 1,000장에 Wikimedia Commons의 1950년 이후 현대 이미지 243장(CC0, PD, CC BY, CC BY-SA)을 더했습니다. CC BY 계열 이미지는 화면에 작가와 라이선스를 함께 보여 줘야 하며, API의 `attribution` 항목이 그 문구입니다. 이전 릴리스 0.1.0(미술관 1,000장)도 같은 폴더에 있습니다.
 
 ```bash
-mkdir -p data/release && tar -xf 0.1.0.tar -C data/release   # data/release/0.1.0
-uv run python -m eval.checks all data/release/0.1.0 --skip-rebuild
+mkdir -p data/release && tar -xf 0.2.0.tar -C data/release   # data/release/0.2.0
+uv run python -m eval.checks all data/release/0.2.0 --skip-rebuild
 ```
 
 `.env`의 `EGT_RELEASE_DIR=data/release/0.1.0`, `EGT_KB_VERSION=0.1.0`으로 바꾸고 API를 다시 띄우면 서비스가 진짜 릴리스를 씁니다.

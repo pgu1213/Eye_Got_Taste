@@ -88,6 +88,10 @@ class Rights:
     ai_analyzable: bool
     evidence_url: str
     checked_at: str
+    # CC BY 같은 라이선스에서만 채워진다 (0.2.0부터, Wikimedia Commons)
+    author: str = ""
+    license_url: str = ""
+    attribution: str = ""
 
 
 @dataclass(frozen=True)
