@@ -228,3 +228,54 @@ const { chromium } = require('playwright');
     assert contrast_ratio(rgb(got["muted"]), rgb(got["bg"])) >= 4.5
     assert contrast_ratio(rgb(got["accent"]), rgb(got["bg"])) >= 3.0
     assert contrast_ratio(rgb(got["onAccent"]), rgb(got["accent"])) >= 4.5
+
+
+def test_v2_names_are_not_claims(fixture_release: Release) -> None:
+    """방향 이름에 속성 이름이 들어 있어도(예: 손맛 → 손맛이 나는) 묶음 이름 줄은 막지 않고, 주장 줄은 막는다."""
+    attr = next(
+        c for c in fixture_release.concepts.values() if c.kind == "attribute" and c.status == "reviewed"
+    )
+    ko = attr.label.ko
+    pole = {"ko": f"{ko}이 나는", "en": "made by hand"}
+    snap = {
+        "clusters": [
+            {
+                "title": {"ko": f"{pole['ko']} · 밝은", "en": "made by hand · bright"},
+                "attributes": [{"id": attr.id, "tier": "A", "pole_label": pole}],
+            }
+        ],
+        "avoid": [{"title": {"ko": f"{pole['ko']} · 어두운", "en": "x"}, "attributes": []}],
+    }
+    ok = {
+        "guide": f'# 가이드: {pole["ko"]} · 밝은\n주 묶음 "{pole["ko"]} · 밝은"은 이미지 6장입니다.\n'
+        f'- 피하는 방향 "{pole["ko"]} · 어두운"으로 가지 않습니다.\n- {ko}: {pole["ko"]} 쪽 (AI 추정)'
+    }
+    assert v2_terms(fixture_release, snap, ok) == []
+    bad = v2_terms(fixture_release, snap, {"brief": f"- {ko}: {pole['ko']} 쪽, 확실합니다"})
+    assert bad and "AI 추정" in bad[0]
+
+
+def test_on_accent_on_dark_background() -> None:
+    """어두운 배경이면 강조색이 밝아지므로, 강조색 위 글자는 어두운 색(배경색)이어야 4.5:1을 넘는다."""
+    import numpy as np
+
+    from engine.color import from_hex
+    from engine.guide.palette import _accent_from, _lab
+
+    bg, text = from_hex("#18181b"), from_hex("#f2f2f0")
+    for hexv in ("#c0532a", "#3a6fb0", "#7a4bb0", "#2f8f5b"):
+        centers = np.array([_lab(from_hex(hexv))])
+        sw = _accent_from(
+            centers,
+            np.array([1.0]),
+            np.array([0]),
+            np.array([0]),
+            np.array([1.0]),
+            ["x:1"],
+            _lab(bg),
+            bg,
+            text,
+            "c1",
+        )
+        assert sw.checks["contrast_vs_background"] >= 3.0, hexv
+        assert sw.checks["on_accent_contrast"] >= 4.5, hexv

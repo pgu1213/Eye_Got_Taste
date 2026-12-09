@@ -54,10 +54,10 @@
 ## 이미지 처리
 
 {% if secondary and secondary.attributes %}
-- 사진과 그림은 보조 묶음의 방향({{ secondary.attributes | map(attribute="pole_label") | map(attribute="ko") | join(", ") }})을 따르게 고릅니다.
+- 사진과 그림은 보조 묶음의 방향({% for a in secondary.attributes %}{{ a.pole_label.ko }}{% if a.tier == "A" %}(AI 추정){% endif %}{% if not loop.last %}, {% endif %}{% endfor %})을 따르게 고릅니다.
 {% endif %}
 {% if primary.attributes %}
-- 대표 이미지는 주 묶음의 방향({{ primary.attributes | map(attribute="pole_label") | map(attribute="ko") | join(", ") }})에 맞춥니다.
+- 대표 이미지는 주 묶음의 방향({% for a in primary.attributes %}{{ a.pole_label.ko }}{% if a.tier == "A" %}(AI 추정){% endif %}{% if not loop.last %}, {% endif %}{% endfor %})에 맞춥니다.
 {% endif %}
 {% if avoid %}
 - 피하는 방향: {% for a in avoid %}{{ a.title.ko }}{% if not loop.last %}, {% endif %}{% endfor %}

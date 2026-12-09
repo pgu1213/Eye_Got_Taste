@@ -101,20 +101,37 @@ def v2_terms(release: Release, snapshot: dict[str, Any], texts: dict[str, str]) 
         for aid in a_tier
         if release.concept(aid) is not None
     }
+    # 묶음 이름과 방향 이름(pole_label)은 주장이 아니라 이름이라 속성 이름 검사에서 뺀다.
+    # 예: 속성 '손맛'의 방향 이름 '손맛이 나는'이 묶음 이름에 들어가도 그 줄은 AI 추정 주장이 아니다.
+    names = sorted(
+        {
+            str(v)
+            for block in [*snapshot.get("clusters", []), *snapshot.get("avoid", [])]
+            for obj in [block.get("title") or {}]
+            + [a.get("pole_label") or {} for a in block.get("attributes", [])]
+            for v in obj.values()
+            if v
+        },
+        key=len,
+        reverse=True,
+    )
     for name, text in texts.items():
         body = _strip_reference_lines(release, text)
         for pat, cid, status in pats:
             if status != "reviewed" and pat.search(body):
                 problems.append(f"{name}: 검수되지 않은 개념 {cid}의 이름이 나옵니다")
-        for ln in body.splitlines():
+        for raw in body.splitlines():
+            ln = raw
+            for nm in names:
+                ln = ln.replace(nm, " ")
             for aid, (ko, en) in a_labels.items():
                 if (
                     (
                         (ko and ko in ln)
                         or (en and re.search(r"(?<![A-Za-z])" + re.escape(en) + r"(?![A-Za-z])", ln))
                     )
-                    and MARK["ko"]["ai"] not in ln
-                    and MARK["en"]["ai"] not in ln
+                    and MARK["ko"]["ai"] not in raw
+                    and MARK["en"]["ai"] not in raw
                 ):
                     problems.append(f"{name}: AI 추정 속성 {aid}를 쓰는 문장에 'AI 추정' 표시가 없습니다")
     return sorted(set(problems))

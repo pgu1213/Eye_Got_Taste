@@ -165,8 +165,10 @@ def _accent_from(
         adjusted = True
 
     def on_accent(rgb_: NDArray[np.float64]) -> tuple[NDArray[np.float64], float]:
-        cw, ct = contrast_ratio(WHITE, rgb_), contrast_ratio(text_rgb, rgb_)
-        return (WHITE, cw) if cw >= ct else (text_rgb, ct)
+        # 어두운 배경에서는 흰색과 글자색이 모두 밝아서, 밝아진 강조색 위에 쓸 어두운 후보(배경색)가 필요하다
+        cands = [(WHITE, contrast_ratio(WHITE, rgb_)), (text_rgb, contrast_ratio(text_rgb, rgb_))]
+        cands.append((bg_rgb, contrast_ratio(bg_rgb, rgb_)))
+        return max(cands, key=lambda t: t[1])
 
     on, on_c = on_accent(rgb)
     guard = 0
@@ -287,7 +289,7 @@ def build_palette(
         False,
         accent.cluster,
         "palette.on_accent",
-        note="흰색과 글자색 중 강조색과 대비가 높은 쪽",
+        note="흰색, 글자색, 배경색 중 강조색과 대비가 가장 높은 쪽",
     )
     on_accent.checks = {"contrast_vs_accent": contrast_ratio(on_rgb, accent.rgb)}
     # 4) 표면, 옅은 글자, 선: 배경과 글자를 OKLab에서 섞는다
