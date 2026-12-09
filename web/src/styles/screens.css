@@ -143,6 +143,22 @@ body:has(.eval-zone) {
   }
 }
 
+/* 좁은 화면: 목적 표시는 빼고 결과 보기만 작게 */
+@media (max-width: 560px) {
+  .eval-header__right {
+    flex-wrap: nowrap;
+  }
+
+  .eval-pill--static {
+    display: none;
+  }
+
+  .eval-pill {
+    min-height: 36px;
+    padding: 0 var(--s-3);
+  }
+}
+
 /* ---- 진행 줄: 14 / 약 30장 ━━━━━━━━━━━━━ 언제든 그만둘 수 있어요 ---- */
 .rate__progress-row {
   padding-top: var(--s-5);
