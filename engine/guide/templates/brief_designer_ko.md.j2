@@ -1,0 +1,45 @@
+# 디자인 요청서: {{ primary.title.ko }}
+
+## 취향 요약
+
+사용자가 이미지를 직접 평가해서 찾은 취향입니다. 주 묶음은 이미지 {{ primary.size }}장, 강도 {{ {"strong": "강함", "medium": "보통", "weak": "약함"}[primary.display_tier] }}입니다.{% if secondary %} 보조 묶음 "{{ secondary.title.ko }}"은 강조색과 이미지 처리에만 반영했습니다.{% endif %}
+
+## 속성별 방향과 근거 수
+
+{% for a in primary.attributes %}
+- {{ a.label.ko }}: {{ a.pole_label.ko }}. 근거 이미지 {{ a.n }}장 중 {{ a.agree }}%가 같은 쪽 ({{ a.tier_ko }})
+{% endfor %}
+{% for r in primary.reasons %}
+- 직접 고른 이유: {{ r.pole_label.ko }} {{ r.count }}회
+{% endfor %}
+{% if not primary.attributes %}
+- 아직 뚜렷한 공통 속성이 없습니다.
+{% endif %}
+
+## 근거 이미지와 출처
+
+{% for r in primary.references %}
+- {{ r.id }} · {{ r.title }}{% if r.creator %} · {{ r.creator }}{% endif %} · {{ r.license }} · {{ r.url }}
+{% endfor %}
+{% if primary.styles %}
+
+관련 양식:
+{% for s in primary.styles %}
+- {{ s.label.ko }}: {{ s.evidence.ko }}{% if s.aat_url %} ({{ s.aat_url }}){% endif %}
+
+{% endfor %}
+{% endif %}
+
+## 토큰 요약
+
+{% for l in lines %}
+- `{{ l.token }}` {{ l.value }} · {{ l | mark_ko }}
+{% endfor %}
+
+## 열어 둔 부분
+
+- 규칙 값은 지식 베이스 0.1의 규칙 초안에서 왔습니다. 디자이너의 판단으로 고쳐도 됩니다.
+- "{{ M.ko.default }}"으로 표시된 값은 취향과 무관한 중립값입니다. 자유롭게 정해 주세요.
+{% for a in avoid %}
+- 피하는 방향: {{ a.title.ko }}
+{% endfor %}

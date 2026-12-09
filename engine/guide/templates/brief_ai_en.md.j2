@@ -1,0 +1,64 @@
+# Instructions: web and app screen design
+
+## Goal
+
+Build the web or app screens using the design tokens below as they are. The tokens translate the taste "{{ primary.title.en }}", found in images the user rated. Do not invent values that are not in the tokens.
+
+## Direction of the taste
+
+{% for a in primary.attributes %}
+- {{ a.pole_label.en }} ({{ a.label.en }}, {{ a.tier_en }})
+{% endfor %}
+{% if not primary.attributes %}
+- No clear direction yet. Keep it plain and rely on the defaults.
+{% endif %}
+{% if secondary %}
+- The secondary taste "{{ secondary.title.en }}" is used only for the accent colour and image selection.
+{% endif %}
+
+## Full tokens
+
+Each line is marked with where the value came from. Values marked "{{ M.en.default }}" are neutral and unrelated to the taste, so do not lean on them for character.
+
+{% for l in lines %}
+- `{{ l.token }}` {{ l.value }} · {{ l | mark_en }}
+{% endfor %}
+
+```json
+{{ tokens_json }}
+```
+
+## Do
+
+- Use `color.background` for the background, `color.text` for body text and `color.text-muted` for secondary text.
+- Keep the accent `color.accent` to about {{ accent_share.value | pct }} of the screen area. Text on the accent uses `color.on-accent`.
+- Keep body lines within `layout.measure` {{ tok["layout.measure"].value }}.
+- Use `space.section` between sections, `space.gap` between elements and `layout.columns` for the grid.
+- Alignment: {{ {"asymmetric-grid": "asymmetric grid", "left": "left aligned", "center": "centred"}[align.value] }} ({{ align | mark_en }}).
+{% if texture.value %}
+- Lay a light paper or grain texture under the background ({{ texture | mark_en }}).
+{% endif %}
+
+## Do not
+
+- Do not add colours, gradients or shadows that are not in the tokens.
+- Do not use corners rounder than `radius.base`.
+{% for a in avoid %}
+- Do not move towards the avoided direction "{{ a.title.en }}".
+{% endfor %}
+
+## Per component
+
+- Button: background `color.accent`, text `color.on-accent`, corners `radius.base`, no border.
+- Secondary button: background `color.background`, border `border.default`, text `color.text`.
+- Input: background `color.surface`, border `border.default`, text `type.body`.
+- Card or section: background `color.surface`, shadow `shadow.base`, inner padding `space.gap`.
+- Headings: `type.display`, `type.heading`. Body: `type.body`. Notes: `type.caption`.
+- Transitions: `motion.duration`, `motion.easing`.
+
+## Accessibility
+
+- Text against background at least 4.5:1 (now {{ contrast.contrast_vs_background | r1 }}:1), large text at least 3:1.
+- Accent against background at least 3:1 (now {{ contrast.accent | r1 }}:1), text on accent at least 4.5:1 (now {{ contrast.on_accent | r1 }}:1).
+- Show keyboard focus with a 2px `color.accent` outline.
+- Turn transitions off when reduced motion is requested.

@@ -1,0 +1,64 @@
+# 지시문: 웹·앱 화면 디자인
+
+## 목표
+
+아래 디자인 토큰을 그대로 써서 웹·앱 화면을 만드세요. 이 토큰은 사용자가 직접 평가한 이미지에서 찾은 취향 "{{ primary.title.ko }}"을 옮긴 것입니다. 토큰에 없는 값을 새로 지어내지 마세요.
+
+## 취향의 방향
+
+{% for a in primary.attributes %}
+- {{ a.pole_label.ko }} ({{ a.label.ko }}, {{ a.tier_ko }})
+{% endfor %}
+{% if not primary.attributes %}
+- 아직 뚜렷한 방향이 없습니다. 기본값 위주로 담백하게 만드세요.
+{% endif %}
+{% if secondary %}
+- 보조 취향 "{{ secondary.title.ko }}"은 강조색과 이미지 고르기에만 씁니다.
+{% endif %}
+
+## 토큰 전문
+
+각 줄의 표시는 값의 출처입니다. "{{ M.ko.default }}"인 값은 취향과 무관한 중립값이므로 화면의 개성을 그 값에 기대지 마세요.
+
+{% for l in lines %}
+- `{{ l.token }}` {{ l.value }} · {{ l | mark_ko }}
+{% endfor %}
+
+```json
+{{ tokens_json }}
+```
+
+## 해야 할 것
+
+- 배경은 `color.background`, 본문 글자는 `color.text`, 보조 글은 `color.text-muted`를 씁니다.
+- 강조색 `color.accent`는 화면 면적의 약 {{ accent_share.value | pct }}까지만 씁니다. 강조색 위 글자는 `color.on-accent`입니다.
+- 본문 한 줄은 `layout.measure` {{ tok["layout.measure"].value }}를 넘기지 않습니다.
+- 구획 사이는 `space.section`, 요소 사이는 `space.gap`, 열은 `layout.columns`를 씁니다.
+- 정렬은 {{ {"asymmetric-grid": "비대칭 격자", "left": "왼쪽 정렬", "center": "가운데 정렬"}[align.value] }}로 합니다 ({{ align | mark_ko }}).
+{% if texture.value %}
+- 바탕에 종이나 입자 질감을 얇게 깝니다 ({{ texture | mark_ko }}).
+{% endif %}
+
+## 하지 말아야 할 것
+
+- 토큰에 없는 색, 그라디언트, 그림자를 더하지 않습니다.
+- `radius.base`보다 둥근 모서리를 쓰지 않습니다.
+{% for a in avoid %}
+- 피하는 방향 "{{ a.title.ko }}"으로 가지 않습니다.
+{% endfor %}
+
+## 구성 요소별 적용
+
+- 버튼: 배경 `color.accent`, 글자 `color.on-accent`, 모서리 `radius.base`, 테두리 없음.
+- 보조 버튼: 배경 `color.background`, 테두리 `border.default`, 글자 `color.text`.
+- 입력란: 배경 `color.surface`, 테두리 `border.default`, 글자 `type.body`.
+- 카드나 구획: 배경 `color.surface`, 그림자 `shadow.base`, 안쪽 여백은 `space.gap`.
+- 제목: `type.display`, `type.heading`. 본문: `type.body`. 설명: `type.caption`.
+- 전환: `motion.duration`, `motion.easing`.
+
+## 접근성 조건
+
+- 글자와 배경 대비 4.5:1 이상(현재 {{ contrast.contrast_vs_background | r1 }}:1), 큰 글자 3:1 이상.
+- 강조색과 배경 3:1 이상(현재 {{ contrast.accent | r1 }}:1), 강조색 위 글자 4.5:1 이상(현재 {{ contrast.on_accent | r1 }}:1).
+- 키보드 초점 표시는 `color.accent` 2px 윤곽선으로 합니다.
+- 움직임을 줄이라는 설정이 켜져 있으면 전환을 끕니다.

@@ -1,0 +1,85 @@
+# 웹·앱 디자인 가이드: {{ primary.title.ko }}
+
+지식 베이스 {{ kb_version }}{% if version_label %} · {{ version_label }}{% endif %} · 주 묶음 {{ primary.key }}{% if secondary %} · 보조 묶음 {{ secondary.key }}{% endif %}
+
+## 이 가이드가 기대는 취향
+
+주 묶음 "{{ primary.title.ko }}"은 이미지 {{ primary.size }}장으로 이뤄져 있고 강도는 {{ {"strong": "강함", "medium": "보통", "weak": "약함"}[primary.display_tier] }}입니다.
+{% for a in primary.attributes %}
+- {{ a.label.ko }}: {{ a.pole_label.ko }} 쪽. 근거 이미지 {{ a.n }}장 중 {{ a.agree }}%가 같은 쪽 ({{ a.tier_ko }})
+{% endfor %}
+{% if not primary.attributes %}
+- 아직 뚜렷한 공통 속성이 없습니다. 아래 값 대부분은 기본값입니다.
+{% endif %}
+{% if secondary %}
+
+보조 묶음 "{{ secondary.title.ko }}"은 강조색 하나와 이미지 처리 문장에만 반영했습니다. 구조에 해당하는 값(간격, 격자, 모서리, 글꼴, 배경과 글자색)은 모두 주 묶음에서 왔습니다.
+{% endif %}
+
+## 색
+
+| 토큰 | 값 | 원래 색 | 근거 이미지 | 표시 |
+| --- | --- | --- | --- | --- |
+{% for c in colors %}
+| `{{ c.token }}` | {{ c.value }} | {{ c.source_hex or "-" }}{% if c.adjusted %} (조정){% endif %} | {{ c.references | join(", ") }} | {{ c | mark_ko }} |
+{% endfor %}
+
+- 글자와 배경 대비 {{ contrast.contrast_vs_background | r1 }}:1, 옅은 글자와 배경 {{ contrast.muted | r1 }}:1, 강조색과 배경 {{ contrast.accent | r1 }}:1, 강조색 위 글자 {{ contrast.on_accent | r1 }}:1 (WCAG 2.2 1.4.3, 1.4.11 기준 통과)
+- 강조색 면적: 화면의 약 {{ accent_share.value | pct }} (`color.accent-share` · {{ accent_share | mark_ko }})
+- 강조 색상 수: {{ accent_hues.value }}가지 (`color.accent-hues` · {{ accent_hues | mark_ko }})
+
+## 글자
+
+{% for t in ["font.family-display", "font.family-body", "font.family-mono", "font.weight-display", "type.base", "type.scale", "type.display", "type.heading", "type.body", "type.caption"] %}
+- `{{ t }}` {{ tok[t].value }} · {{ tok[t] | mark_ko }}
+{% endfor %}
+- 제목 글꼴 계열: {{ font_category.ko }}
+
+## 간격, 격자, 정렬
+
+{% for t in ["space.unit", "space.section", "space.gap", "layout.measure", "layout.columns"] %}
+- `{{ t }}` {{ tok[t].value }} · {{ tok[t] | mark_ko }}
+{% endfor %}
+- 정렬: {{ {"asymmetric-grid": "비대칭 격자", "left": "왼쪽 정렬", "center": "가운데 정렬"}[align.value] }} (`layout.align` · {{ align | mark_ko }})
+
+## 모서리, 선, 그림자, 움직임
+
+{% for t in ["radius.base", "border.width", "border.default", "shadow.base", "motion.duration", "motion.easing"] %}
+- `{{ t }}` {{ tok[t].value }} · {{ tok[t] | mark_ko }}
+{% endfor %}
+{% if texture.value %}
+- 표면: 종이나 입자 질감을 얇게 깔아도 좋습니다 (`brief.texture` · {{ texture | mark_ko }})
+{% endif %}
+
+## 이미지 처리
+
+{% if secondary and secondary.attributes %}
+- 사진과 그림은 보조 묶음의 방향({{ secondary.attributes | map(attribute="pole_label") | map(attribute="ko") | join(", ") }})을 따르게 고릅니다.
+{% endif %}
+{% if primary.attributes %}
+- 대표 이미지는 주 묶음의 방향({{ primary.attributes | map(attribute="pole_label") | map(attribute="ko") | join(", ") }})에 맞춥니다.
+{% endif %}
+{% if avoid %}
+- 피하는 방향: {% for a in avoid %}{{ a.title.ko }}{% if not loop.last %}, {% endif %}{% endfor %}
+{% endif %}
+
+{% if primary.styles %}
+## 관련 양식
+
+{% for s in primary.styles %}
+- {{ s.label.ko }}: {{ s.evidence.ko }}{% if s.aat_url %} ({{ s.aat_url }}){% endif %}
+
+{% endfor %}
+{% endif %}
+## 기본값으로 둔 것
+
+취향 근거가 없어 중립 기본값을 쓴 토큰입니다. 이 값들은 취향을 반영하지 않습니다.
+
+{% for d in defaults %}
+- `{{ d.token }}` {{ d.value }} · {{ d | mark_ko }}
+{% endfor %}
+
+## 열어 둔 부분
+
+- 규칙 값은 모두 지식 베이스 0.1의 규칙 초안에서 왔고, 실물 계측으로 바꾸는 일은 다음 단계입니다.
+- 색은 근거 이미지의 대표색에서 직접 만들었습니다. 대비를 맞추려고 옮긴 색은 원래 색과 함께 적었습니다.
