@@ -15,7 +15,8 @@ def _load_dotenv() -> None:
     p = ROOT / ".env"
     if not p.exists():
         return
-    for line in p.read_text(encoding="utf-8").splitlines():
+    # utf-8-sig: 윈도우 메모장이 앞에 붙이는 BOM이 있어도 첫 줄을 읽는다
+    for line in p.read_text(encoding="utf-8-sig").splitlines():
         line = line.strip()
         if not line or line.startswith("#") or "=" not in line:
             continue

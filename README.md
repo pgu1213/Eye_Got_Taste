@@ -58,7 +58,16 @@ mkdir -p data/release && tar -xf 0.2.0.tar -C data/release   # data/release/0.2.
 uv run python -m eval.checks all data/release/0.2.0 --skip-rebuild
 ```
 
-`.env`의 `EGT_RELEASE_DIR=data/release/0.1.0`, `EGT_KB_VERSION=0.1.0`으로 바꾸고 API를 다시 띄우면 서비스가 진짜 릴리스를 씁니다.
+`.env`의 `EGT_RELEASE_DIR=data/release/0.2.0`, `EGT_KB_VERSION=0.2.0`으로 바꾸고 API를 다시 띄우면 서비스가 진짜 릴리스를 씁니다.
+
+윈도우 PowerShell에서는 다음처럼 합니다. `tar`는 윈도우 10 이후에 기본으로 들어 있습니다.
+
+```powershell
+New-Item -ItemType Directory -Force data\release | Out-Null
+tar -xf 0.2.0.tar -C data\release
+Copy-Item .env.example .env    # 메모장으로 열어 EGT_RELEASE_DIR, EGT_KB_VERSION, EGT_SECRET을 채웁니다
+uv run uvicorn api.main:app --port 8000
+```
 
 ## 코드 검사
 
@@ -72,14 +81,14 @@ cd web && pnpm typecheck && pnpm test           # 화면 단위 검사
 ```bash
 cd web && pnpm exec playwright install chromium
 pnpm build && pnpm exec playwright test                                  # 견본 릴리스
-EGT_RELEASE_DIR=data/release/0.1.0 pnpm exec playwright test             # 진짜 릴리스
+EGT_RELEASE_DIR=data/release/0.2.0 pnpm exec playwright test             # 진짜 릴리스
 ```
 
 선택 규칙의 효과는 가상 사용자 시뮬레이터로 잽니다. 격자 27개 조합을 돌려 `eval/reports/sim-<날짜>.json`에 남깁니다.
 
 ```bash
-uv run python -m eval.simulator data/release/0.1.0 --users 200 --workers 3   # 4코어에서 약 1시간
-uv run python -m eval.simulator data/release/0.1.0 --quick                   # 백분위 하나만 (약 20분)
+uv run python -m eval.simulator data/release/0.2.0 --users 200 --workers 3   # 4코어에서 약 1시간
+uv run python -m eval.simulator data/release/0.2.0 --quick                   # 백분위 하나만 (약 20분)
 ```
 
 ## 폴더
