@@ -44,9 +44,14 @@ def main(argv: list[str] | None = None) -> int:
     p_cm.add_argument("--offline", action="store_true", help="저장된 응답과 이미지만 사용")
     p_rs = sub.add_parser("review-sheets", help="현대 참조 검수용 묶음 그림 (data/review/)")
     p_rs.add_argument("--all", action="store_true", help="이미 검수한 것도 다시 그림")
-    p_rs.add_argument("--lane", choices=["modern", "style"], default="modern", help="style: 양식 보강 이미지")
+    p_rs.add_argument("--lane", choices=["modern", "style", "ui"], default="modern", help="style: 양식 보강, ui: 화면")
     p_cs = sub.add_parser("collect-styles", help="양식 용어 기준 미술관 이미지 보강 (KB 0.3.0)")
     p_cs.add_argument("--offline", action="store_true")
+    p_cu = sub.add_parser("capture-ui", help="디자인 시스템 화면과 WebSight 표본을 Chromium으로 찍기 (KB 0.4.0)")
+    p_cu.add_argument("--offline", action="store_true", help="WebSight는 저장된 행만 사용")
+    p_cu.add_argument("--no-websight", action="store_true")
+    p_ci = sub.add_parser("collect-ui", help="찍은 화면을 권리 장부와 수집 목록에 넣기 (KB 0.4.0)")
+    p_ci.add_argument("--offline", action="store_true")
     p_ri = sub.add_parser("restore-images", help="장부의 주소로 이미지를 되살리고 sha256 확인")
     p_ri.add_argument("--sources", default="", help="쉼표로 구분한 출처만 (기본: 전부)")
     p_vr = sub.add_parser("verify-rights", help="장부 표본의 근거 주소를 다시 조회")
@@ -63,7 +68,7 @@ def main(argv: list[str] | None = None) -> int:
     p_re.add_argument("--out", default=None)
     args = ap.parse_args(argv)
 
-    if args.cmd in {"source-types", "collect", "collect-modern", "collect-styles", "review-sheets", "restore-images", "verify-rights", "styles", "embed", "release"}:
+    if args.cmd in {"source-types", "collect", "collect-modern", "collect-styles", "capture-ui", "collect-ui", "review-sheets", "restore-images", "verify-rights", "styles", "embed", "release"}:
         return _data_lane(args)
 
     if args.cmd == "fixture":
@@ -179,6 +184,26 @@ def _data_lane(args: argparse.Namespace) -> int:
         if short:
             print(f"양식별 모자람: {short}")
         return 0 if rep["checks"]["ok"] and not short else 1
+    if args.cmd == "capture-ui":
+        from pipeline.ui_lane import capture
+
+        with PoliteClient(offline=args.offline) as client:
+            got = capture(client, websight_too=not args.no_websight)
+        print(f"찍은 화면: {dump(got)}")
+        return 0
+    if args.cmd == "collect-ui":
+        from pipeline.ui_lane import collect_ui
+
+        with PoliteClient(offline=args.offline) as client:
+            rep = collect_ui(client)
+        print(dump({k: v for k, v in rep.items() if k not in {"duplicates_dropped"}}))
+        for d in rep["duplicates_dropped"][:20]:
+            print(f"  중복으로 뺌 {d[0]} ≈ {d[1]} (거리 {d[2]})")
+        print(f"화면 {rep['ui']}장 추가, 전체 {rep['total']}장")
+        print("상한과 중복 검사: " + ("통과" if rep["checks"]["ok"] else "위반"))
+        if rep["shortfall"]:
+            print(f"묶음별 모자람: {rep['shortfall']}")
+        return 0 if rep["checks"]["ok"] and not rep["shortfall"] else 1
     if args.cmd == "review-sheets":
         from pipeline.modern import review_sheets
 

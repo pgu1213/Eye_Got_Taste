@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en" class="govuk-template">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Which site would you prefer?</title>
+<link rel="stylesheet" href="../../node_modules/govuk-frontend/dist/govuk/govuk-frontend.min.css">
+<!-- GDS Transport 글꼴과 왕관 로고는 GOV.UK 전용이라 쓰지 않는다 -->
+<style>body,body *{font-family:arial,sans-serif!important}</style>
+</head>
+<body class="govuk-template__body govuk-frontend-supported">
+<section class="govuk-service-navigation" aria-label="Service information">
+ <div class="govuk-width-container"><div class="govuk-service-navigation__container">
+  <span class="govuk-service-navigation__service-name"><a href="#" class="govuk-service-navigation__link">Apply for an allotment plot</a></span>
+  <nav class="govuk-service-navigation__wrapper"><ul class="govuk-service-navigation__list"><li class="govuk-service-navigation__item"><a class="govuk-service-navigation__link" href="#">Your applications</a></li><li class="govuk-service-navigation__item"><a class="govuk-service-navigation__link" href="#">Sign out</a></li></ul></nav>
+ </div></div>
+</section>
+<div class="govuk-width-container">
+<div class="govuk-phase-banner"><p class="govuk-phase-banner__content"><strong class="govuk-tag govuk-phase-banner__content__tag">Beta</strong><span class="govuk-phase-banner__text">This is a new service. Help us improve it and <a class="govuk-link" href="#">give your feedback</a>.</span></p></div>
+<a href="#" class="govuk-back-link">Back</a>
+<main class="govuk-main-wrapper" id="main-content">
+<div class="govuk-grid-row"><div class="govuk-grid-column-two-thirds">
+ <span class="govuk-caption-l">Your plot</span>
+ <div class="govuk-form-group">
+  <fieldset class="govuk-fieldset" aria-describedby="site-hint">
+   <legend class="govuk-fieldset__legend govuk-fieldset__legend--l"><h1 class="govuk-fieldset__heading">Which site would you prefer?</h1></legend>
+   <div id="site-hint" class="govuk-hint">Choose one. We will offer you the first free plot at this site.</div>
+   <div class="govuk-radios" data-module="govuk-radios">
+    <div class="govuk-radios__item"><input class="govuk-radios__input" id="s1" name="site" type="radio" value="a"><label class="govuk-label govuk-radios__label" for="s1">Bramble Lane</label><div class="govuk-hint govuk-radios__hint">48 plots, water on site, about 9 months wait</div></div>
+    <div class="govuk-radios__item"><input class="govuk-radios__input" id="s2" name="site" type="radio" value="b" checked><label class="govuk-label govuk-radios__label" for="s2">Mill Pond</label><div class="govuk-hint govuk-radios__hint">22 plots, raised beds available, about 14 months wait</div></div>
+    <div class="govuk-radios__item"><input class="govuk-radios__input" id="s3" name="site" type="radio" value="c"><label class="govuk-label govuk-radios__label" for="s3">Station Road</label><div class="govuk-hint govuk-radios__hint">60 plots, car park, about 6 months wait</div></div>
+    <div class="govuk-radios__divider">or</div>
+    <div class="govuk-radios__item"><input class="govuk-radios__input" id="s4" name="site" type="radio" value="any"><label class="govuk-label govuk-radios__label" for="s4">Any site</label></div>
+   </div>
+  </fieldset>
+ </div>
+ <div class="govuk-button-group"><button type="submit" class="govuk-button">Continue</button><a class="govuk-link" href="#">Save and come back later</a></div>
+</div></div>
+</main>
+</div>
+<footer class="govuk-footer"><div class="govuk-width-container"><div class="govuk-footer__meta"><div class="govuk-footer__meta-item govuk-footer__meta-item--grow"><h2 class="govuk-visually-hidden">Support links</h2><ul class="govuk-footer__inline-list"><li class="govuk-footer__inline-list-item"><a class="govuk-footer__link" href="#">Help</a></li><li class="govuk-footer__inline-list-item"><a class="govuk-footer__link" href="#">Cookies</a></li><li class="govuk-footer__inline-list-item"><a class="govuk-footer__link" href="#">Contact</a></li><li class="govuk-footer__inline-list-item"><a class="govuk-footer__link" href="#">Accessibility statement</a></li></ul><span class="govuk-footer__licence-description">Example service built with GOV.UK Frontend (MIT). Not a real government service.</span></div></div></div></footer>
+</body></html>

@@ -1,0 +1,19 @@
+{
+  "name": "egt-ui-capture",
+  "private": true,
+  "description": "오픈 라이선스 디자인 시스템 화면을 직접 띄워 캡처 (KB 0.4.0, python -m pipeline capture-ui)",
+  "type": "module",
+  "dependencies": {
+    "@carbon/styles": "1.121.0",
+    "@carbon/web-components": "2.69.0",
+    "@fontsource/ibm-plex-sans": "5.3.1",
+    "@fontsource/material-symbols-outlined": "5.3.12",
+    "@fontsource/roboto": "5.3.1",
+    "@material/material-color-utilities": "0.4.0",
+    "@material/web": "2.5.0",
+    "@uswds/uswds": "3.14.0",
+    "esbuild": "0.28.2",
+    "govuk-frontend": "6.6.0",
+    "lit": "3.3.3"
+  }
+}

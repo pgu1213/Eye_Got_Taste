@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Overview</title>
+<link rel="stylesheet" href="../../dist/carbon.css"><link rel="stylesheet" href="_style.css"></head>
+<body class="cds--g100">
+<div class="cds--g100"><header class="cds--header" aria-label="Lumen Ops"><a class="cds--header__name" href="#"><span class="cds--header__name--prefix">Lumen</span>&nbsp;Ops</a><nav class="cds--header__nav" aria-label="Lumen Ops"><ul class="cds--header__menu-bar"><li><a class="cds--header__menu-item" href="#"><span class="cds--text-truncate--end">Catalog</span></a></li><li><a class="cds--header__menu-item" href="#" aria-current="page"><span class="cds--text-truncate--end">Deployments</span></a></li><li><a class="cds--header__menu-item" href="#"><span class="cds--text-truncate--end">Billing</span></a></li></ul></nav></header></div>
+<nav class="cds--side-nav cds--side-nav__navigation cds--side-nav--expanded cds--side-nav--ux" aria-label="Side navigation"><ul class="cds--side-nav__items">
+<li class="cds--side-nav__item"><a class="cds--side-nav__link cds--side-nav__link--current" href="#" aria-current="page"><span class="cds--side-nav__link-text">Overview</span></a></li>
+<li class="cds--side-nav__item"><a class="cds--side-nav__link" href="#"><span class="cds--side-nav__link-text">Deployments</span></a></li>
+<li class="cds--side-nav__item"><a class="cds--side-nav__link" href="#"><span class="cds--side-nav__link-text">Clusters</span></a></li>
+<li class="cds--side-nav__item"><a class="cds--side-nav__link" href="#"><span class="cds--side-nav__link-text">Pipelines</span></a></li>
+<li class="cds--side-nav__item"><a class="cds--side-nav__link" href="#"><span class="cds--side-nav__link-text">Secrets</span></a></li>
+<li class="cds--side-nav__item"><a class="cds--side-nav__link" href="#"><span class="cds--side-nav__link-text">Audit log</span></a></li>
+</ul></nav>
+<main class="main">
+<h1 class="h05" style="margin:0 0 .25rem">Good morning, Priya</h1><p class="b01" style="color:var(--cds-text-secondary);margin:0 0 2rem">Here is how harbor-api is doing this week.</p>
+<div class="row" style="grid-template-columns:repeat(4,1fr);gap:1px;margin-bottom:1px">
+<div class="cds--tile" style="min-height:8rem"><p class="l01" style="margin:0 0 1rem">Requests per second</p><p class="h07" style="font-size:2.625rem">1,284</p><p class="l01" style="margin:.5rem 0 0">+8% vs last week</p></div>
+<div class="cds--tile" style="min-height:8rem"><p class="l01" style="margin:0 0 1rem">p95 latency</p><p class="h07" style="font-size:2.625rem">212 ms</p><p class="l01" style="margin:.5rem 0 0">Target under 250 ms</p></div>
+<div class="cds--tile" style="min-height:8rem"><p class="l01" style="margin:0 0 1rem">Error rate</p><p class="h07" style="font-size:2.625rem">0.42%</p><p class="l01" style="margin:.5rem 0 0">Up from 0.31%</p></div>
+<div class="cds--tile" style="min-height:8rem"><p class="l01" style="margin:0 0 1rem">Monthly spend</p><p class="h07" style="font-size:2.625rem">$3,910</p><p class="l01" style="margin:.5rem 0 0">62% of budget</p></div>
+</div>
+<div class="row" style="grid-template-columns:2fr 1fr;gap:1px">
+<div class="cds--tile"><h2 class="h02" style="margin-bottom:1.5rem">Traffic by region</h2>
+<div style="display:grid;grid-template-columns:7rem 1fr 3rem;gap:1rem;align-items:center;margin-bottom:1rem"><span class="b01">us-south</span><div class="bar"><span style="width:46%"></span></div><span class="l01">46%</span></div>
+<div style="display:grid;grid-template-columns:7rem 1fr 3rem;gap:1rem;align-items:center;margin-bottom:1rem"><span class="b01">eu-de</span><div class="bar"><span style="width:28%"></span></div><span class="l01">28%</span></div>
+<div style="display:grid;grid-template-columns:7rem 1fr 3rem;gap:1rem;align-items:center;margin-bottom:1rem"><span class="b01">jp-tok</span><div class="bar"><span style="width:14%"></span></div><span class="l01">14%</span></div>
+<div style="display:grid;grid-template-columns:7rem 1fr 3rem;gap:1rem;align-items:center;margin-bottom:1rem"><span class="b01">au-syd</span><div class="bar"><span style="width:8%"></span></div><span class="l01">8%</span></div>
+<div style="display:grid;grid-template-columns:7rem 1fr 3rem;gap:1rem;align-items:center;margin-bottom:1rem"><span class="b01">br-sao</span><div class="bar"><span style="width:4%"></span></div><span class="l01">4%</span></div>
+</div>
+<div class="cds--tile"><h2 class="h02" style="margin-bottom:1rem">Open incidents</h2>
+<div class="cds--structured-list" style="margin:0"><div class="cds--structured-list-tbody">
+<div class="cds--structured-list-row"><div class="cds--structured-list-td" style="padding-left:0">notifications pods crash looping<br><span class="l01">Opened 41 min ago</span></div><div class="cds--structured-list-td"><span class="cds--tag cds--tag--red"><span class="cds--tag__label">Sev 1</span></span></div></div>
+<div class="cds--structured-list-row"><div class="cds--structured-list-td" style="padding-left:0">Slow queries on ledger-db<br><span class="l01">Opened 3 h ago</span></div><div class="cds--structured-list-td"><span class="cds--tag cds--tag--magenta"><span class="cds--tag__label">Sev 3</span></span></div></div>
+</div></div></div>
+</div>
+</main></body></html>

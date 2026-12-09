@@ -196,3 +196,32 @@ collect-modern을 다시 돌리면 양식 행도 미술관 행으로 보고 그�
 ### 결과
 
 참조 1,387장(미술관 1,000, 현대 243, 양식 보강 144). reviewed 양식 19개: 르네상스, 바로크, 로코코, 시누아즈리, 신고전주의, 바르비종파, 인상주의, 후기 인상주의, 유미주의, 미술공예운동, 고딕 복고, 아르누보, 픽토리얼리즘, 모더니즘, 자포니즘, 그리고 문화권 이름 4개(일본, 안데스, 콜럼버스 이전, 영국). 양식 이웃 순도는 0.31에서 0.33(갈래 방향 제거 뒤 0.28에서 0.30)으로 올랐다.
+
+## 0.4.0: 웹과 앱 화면
+
+2026-12-10 · 브랜치 `claude/project-thread-op1bd9` · 첫 전이 분야가 웹과 앱인데 참조 세트에 화면이 한 장도 없었다. 라이선스 조사 결론대로 실서비스 캡처 모음(Rico 등)은 쓰지 않고, 우리가 직접 그린 화면만 넣는다.
+
+### 무엇을 했나
+
+- 디자인 시스템 4종의 npm 패키지(USWDS CC0, GOV.UK Frontend MIT, Carbon Apache-2.0, Material Web Apache-2.0)로 가상 서비스 화면을 시스템마다 6개 짰다(`pipeline/ui_capture/pages/`). 데스크톱 1280×800과 모바일 390×844(2배), 밝은 화면과 어두운 화면을 섞었다. 로고(GOV.UK 왕관, IBM)와 전용 글꼴(GDS Transport)은 쓰지 않았고, Carbon의 IBM Plex는 CDN 대신 npm의 @fontsource(OFL)로 넣었다.
+- `capture-ui`가 헤드리스 Chromium으로 file:// 밖의 요청을 모두 막은 채 찍는다. 제작자는 디자인 시스템 단위라 작가 상한 5장이 걸려, 시스템마다 비슷한 화면 하나를 검수에서 뺐다.
+- WebSight v0.1(HuggingFaceM4, CC BY 4.0, 합성)은 조각마다 440MB라 전체를 받지 않는다. HTTP 범위 요청으로 씨앗이 고른 조각 8개에서 행 묶음 하나씩, HTML 열만 읽어 320행을 받았다(`pipeline/sources/websight.py`, 리비전 고정). script를 뺀 HTML을 같은 방식으로 그린다.
+- WebSight 거르기: 없는 그림 파일을 부르는 페이지(깨진 그림 표시) 52, 거의 빈 화면 33, 원색 자리표시 상자가 20% 넘는 화면 28, 내용이 거의 없는 뼈대 화면 59, 외부 자원 1을 뺐다. 남은 147장을 축소 그림과 색상 분포의 k-center 순서(서로 가장 다른 것부터)로 줄 세우고, 앞쪽 38장을 눈으로 보고 18장을 빼 20장을 골랐다. 사람 작가가 없으므로 creator는 비워 작가 상한이 걸리지 않는다.
+- 새 갈래 `interface`(engine/types.py STRATA). 라이선스 정책에 MIT, Apache-2.0을 더했다(표기 필수). 표기 문구 예: `Material Web (Google LLC), Apache-2.0, rendered by Eye Got Taste`, `WebSight v0.1 (HuggingFaceM4), CC BY 4.0, rendered by Eye Got Taste`.
+- 화면 참조는 내려받을 원본이 없어 장부 image_url이 `render:`로 시작한다. restore-images는 이 행을 건너뛰고 실패로 알리므로, 새 컨테이너에서는 capture-ui와 collect-ui로 다시 그린다(글꼴 렌더링 차이로 sha256은 달라질 수 있다). verify-rights는 npm 레지스트리의 license 필드와 WebSight 데이터셋 카드의 라이선스를 다시 묻는다.
+
+### 실행 순서
+
+```bash
+cd pipeline/ui_capture && npm ci && cd ../..        # 패키지 버전은 package-lock.json에 고정
+uv run python -m pipeline capture-ui                # collect, collect-modern, collect-styles 다음에 실행. node build.mjs도 함께 돈다
+uv run python -m pipeline collect-ui                # 화면 행만 다시 쓴다(기존 행은 그대로)
+uv run python -m pipeline review-sheets --lane ui   # 시스템별, WebSight 묶음 그림. ui_review.yaml에 제외(이유)와 통과를 적고 다시 collect-ui
+uv run python -m pipeline embed
+uv run python -m pipeline styles
+uv run python -m pipeline release --version 0.4.0
+```
+
+### 결과
+
+참조 1,427장(미술관 1,000, 현대 243, 양식 보강 144, 화면 40). 화면 40장은 디자인 시스템 20장(시스템마다 5장, 모바일 5장, 어두운 화면 4장)과 WebSight 20장. 상한과 중복 검사 통과, reviewed 양식 19개 그대로. WebSight v0.1은 대부분 회색 상자와 작은 글씨의 단순한 페이지라 품질이 디자인 시스템 화면보다 낮다. 그래서 20장으로 묶었다.

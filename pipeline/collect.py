@@ -358,6 +358,10 @@ def restore_images(
     failures: list[dict[str, Any]] = []
     for row in sorted(rows, key=lambda r: r["id"]):
         path = image_path(row["id"], images_dir)
+        if row["image_url"].startswith("render:") and not path.exists():
+            # 화면 참조(KB 0.4.0)는 내려받을 원본이 없다. capture-ui, collect-ui로 다시 그린다
+            failures.append({"id": row["id"], "error": "화면 참조: capture-ui로 다시 그려야 함"})
+            continue
         try:
             downloaded += client.download(row["image_url"], path)
         except (HttpFailure, OfflineMiss) as e:

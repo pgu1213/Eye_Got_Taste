@@ -1,0 +1,68 @@
+# 웹과 앱 화면 참조 (KB 0.4.0, python -m pipeline capture-ui / collect-ui)
+# 라이선스 조사 결론(2026-12-09): 오픈 라이선스 디자인 시스템을 우리가 직접 띄워 찍은 화면과
+# WebSight v0.1(CC BY 4.0, 합성, 실제 사진 없음)만 쓴다. 실서비스 캡처 모음(Rico 등)은 쓰지 않는다.
+# 디자인 시스템 화면은 pipeline/ui_capture/pages/의 가상 서비스이고, 로고와 전용 글꼴은 쓰지 않는다.
+# 제작자(creator)는 디자인 시스템 단위라 작가 상한 5장이 걸린다. take는 그 안에서 고른다.
+seed: 20261210
+stratum: interface
+systems:
+  uswds:
+    name: U.S. Web Design System
+    package: "@uswds/uswds"
+    version: 3.14.0
+    released: 2026-08-18   # npm 레지스트리 time
+    npm_license: SEE LICENSE IN LICENSE.md   # 저장소 LICENSE.md: GSA 코드는 CC0, 글꼴은 OFL(아이콘은 쓰지 않음)
+    license: CC0
+    author: U.S. General Services Administration
+    creator: U.S. Web Design System (GSA)
+    homepage: https://designsystem.digital.gov/
+    take: 5
+  govuk:
+    name: GOV.UK Frontend
+    package: govuk-frontend
+    version: 6.6.0
+    released: 2026-10-15   # npm 레지스트리 time
+    npm_license: MIT
+    license: MIT
+    author: Crown Copyright (Government Digital Service)
+    creator: GOV.UK Design System (GDS)
+    homepage: https://design-system.service.gov.uk/
+    note: GDS Transport 글꼴과 왕관 로고는 GOV.UK 전용이라 빼고 Arial로 그렸다
+    take: 5
+  carbon:
+    name: Carbon Design System
+    package: "@carbon/styles"
+    version: 1.121.0
+    released: 2026-12-02   # npm 레지스트리 time
+    npm_license: Apache-2.0
+    license: Apache-2.0
+    author: IBM Corp.
+    creator: Carbon Design System (IBM)
+    homepage: https://carbondesignsystem.com/
+    note: IBM 로고 없음. IBM Plex Sans는 npm @fontsource(OFL)로 넣었다
+    take: 5
+  material:
+    name: Material Web
+    package: "@material/web"
+    version: 2.5.0
+    released: 2026-07-15   # npm 레지스트리 time
+    npm_license: Apache-2.0
+    license: Apache-2.0
+    author: Google LLC
+    creator: Material Design (Google)
+    homepage: https://material-web.dev/
+    note: 색은 material-color-utilities로 씨앗 색에서 만든 Material 3 체계
+    take: 5
+websight:
+  config: v0.1
+  config_dir: data
+  revision: b11f8172f89c992b56ac702319e02c428cca4a4e   # 2026-12-09 기준 main
+  license: CC BY 4.0
+  author: HuggingFaceM4
+  dataset_url: https://huggingface.co/datasets/HuggingFaceM4/WebSight
+  year: 2024          # v0.1 공개 2024-01
+  generator: Mistral-7B-Instruct 아이디어, Deepseek-Coder-33B-instruct HTML
+  shards: 8           # 71개 조각 중 씨앗으로 고르는 수
+  rows_per_shard: 40
+  viewport: [1280, 800]
+  take: 20

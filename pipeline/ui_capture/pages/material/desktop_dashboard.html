@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en" data-seed="#7D5260" data-dark="1">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Studio analytics</title>
+<link rel="stylesheet" href="../../node_modules/@fontsource/roboto/400.css"><link rel="stylesheet" href="../../node_modules/@fontsource/roboto/500.css">
+<link rel="stylesheet" href="../../node_modules/@fontsource/material-symbols-outlined/400.css"><link rel="stylesheet" href="_style.css">
+<script src="../../dist/material.js"></script></head>
+<body>
+<div class="topbar" style="padding:0 24px;height:72px"><span class="title md-typescale-title-large" style="padding:0">Loom Studio</span><md-outlined-segmented-button-set><md-outlined-segmented-button label="Week"></md-outlined-segmented-button><md-outlined-segmented-button label="Month" selected></md-outlined-segmented-button><md-outlined-segmented-button label="Year"></md-outlined-segmented-button></md-outlined-segmented-button-set></div>
+<md-tabs style="margin:0 24px" active-tab-index="1"><md-primary-tab>Overview</md-primary-tab><md-primary-tab>Classes</md-primary-tab><md-primary-tab>Members</md-primary-tab><md-primary-tab>Payouts</md-primary-tab></md-tabs>
+<main style="padding:24px;display:grid;grid-template-columns:repeat(3,1fr);gap:16px">
+<md-filled-card style="padding:24px"><div class="md-typescale-label-large muted">Bookings</div><div class="md-typescale-display-small" style="margin:8px 0">1,482</div><md-linear-progress value="0.74"></md-linear-progress><div class="md-typescale-body-small muted" style="margin-top:8px">74% of monthly goal</div></md-filled-card>
+<md-filled-card style="padding:24px"><div class="md-typescale-label-large muted">Attendance</div><div style="display:flex;align-items:center;gap:16px;margin-top:8px"><md-circular-progress value="0.91" style="--md-circular-progress-size:72px"></md-circular-progress><div><div class="md-typescale-headline-medium">91%</div><div class="md-typescale-body-small muted">No-shows down 3 points</div></div></div></md-filled-card>
+<md-filled-card style="padding:24px"><div class="md-typescale-label-large muted">Waitlist</div><div class="md-typescale-display-small" style="margin:8px 0">57</div><div class="md-typescale-body-small muted">Most wanted: Saturday weaving</div></md-filled-card>
+<md-outlined-card style="padding:24px;grid-column:span 2"><div class="md-typescale-title-medium" style="margin-bottom:16px">Class capacity</div>
+<div style="display:grid;grid-template-columns:200px 1fr 48px;align-items:center;gap:12px"><span class="md-typescale-body-medium">Intro to floor loom</span><md-linear-progress value="1"></md-linear-progress><span class="muted md-typescale-body-small">12/12</span><span class="md-typescale-body-medium">Natural dyes</span><md-linear-progress value="0.66"></md-linear-progress><span class="muted md-typescale-body-small">8/12</span><span class="md-typescale-body-medium">Tapestry basics</span><md-linear-progress value="0.42"></md-linear-progress><span class="muted md-typescale-body-small">5/12</span></div></md-outlined-card>
+<md-outlined-card style="padding:24px"><div class="md-typescale-title-medium" style="margin-bottom:8px">Default class size</div><md-slider labeled value="12" min="4" max="20" style="width:100%"></md-slider><div class="md-typescale-body-small muted">Applies to new classes only</div></md-outlined-card>
+</main>
+</body></html>

@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Create service</title>
+<link rel="stylesheet" href="../../dist/carbon.css"><link rel="stylesheet" href="_style.css"></head>
+<body class="cds--white">
+<div class="cds--g100"><header class="cds--header" aria-label="Lumen Ops"><a class="cds--header__name" href="#"><span class="cds--header__name--prefix">Lumen</span>&nbsp;Ops</a><nav class="cds--header__nav" aria-label="Lumen Ops"><ul class="cds--header__menu-bar"><li><a class="cds--header__menu-item" href="#"><span class="cds--text-truncate--end">Catalog</span></a></li><li><a class="cds--header__menu-item" href="#" aria-current="page"><span class="cds--text-truncate--end">Deployments</span></a></li><li><a class="cds--header__menu-item" href="#"><span class="cds--text-truncate--end">Billing</span></a></li></ul></nav></header></div>
+<nav class="cds--side-nav cds--side-nav__navigation cds--side-nav--expanded cds--side-nav--ux" aria-label="Side navigation"><ul class="cds--side-nav__items">
+<li class="cds--side-nav__item"><a class="cds--side-nav__link" href="#"><span class="cds--side-nav__link-text">Overview</span></a></li>
+<li class="cds--side-nav__item"><a class="cds--side-nav__link cds--side-nav__link--current" href="#" aria-current="page"><span class="cds--side-nav__link-text">Deployments</span></a></li>
+<li class="cds--side-nav__item"><a class="cds--side-nav__link" href="#"><span class="cds--side-nav__link-text">Clusters</span></a></li>
+<li class="cds--side-nav__item"><a class="cds--side-nav__link" href="#"><span class="cds--side-nav__link-text">Pipelines</span></a></li>
+<li class="cds--side-nav__item"><a class="cds--side-nav__link" href="#"><span class="cds--side-nav__link-text">Secrets</span></a></li>
+</ul></nav>
+<main class="main">
+<p class="l01" style="margin:0 0 .5rem">Deployments / New</p>
+<h1 class="h05" style="margin:0 0 2rem">Create a service</h1>
+<div class="row" style="grid-template-columns:minmax(0,32rem) 18rem;gap:4rem;align-items:start">
+<form>
+<div class="cds--form-item cds--text-input-wrapper" style="margin-bottom:1.5rem"><label class="cds--label" for="n">Service name</label><div class="cds--text-input__field-outer-wrapper"><div class="cds--text-input__field-wrapper"><input id="n" class="cds--text-input" value="receipt-renderer"></div></div><div class="cds--form__helper-text">Lowercase letters, numbers and hyphens</div></div>
+<div class="cds--form-item" style="margin-bottom:1.5rem"><div class="cds--select"><label class="cds--label" for="r">Region</label><div class="cds--select-input__wrapper"><select id="r" class="cds--select-input"><option>eu-de (Frankfurt)</option></select></div></div></div>
+<fieldset class="cds--fieldset" style="margin-bottom:1.5rem"><legend class="cds--label">Instance size</legend><div class="cds--radio-button-group cds--radio-button-group--vertical">
+<div class="cds--radio-button-wrapper"><input type="radio" class="cds--radio-button" id="s1" name="s"><label for="s1" class="cds--radio-button__label"><span class="cds--radio-button__appearance"></span><span class="cds--radio-button__label-text">Small, 1 vCPU and 2 GB</span></label></div>
+<div class="cds--radio-button-wrapper"><input type="radio" class="cds--radio-button" id="s2" name="s" checked><label for="s2" class="cds--radio-button__label"><span class="cds--radio-button__appearance"></span><span class="cds--radio-button__label-text">Medium, 2 vCPU and 8 GB</span></label></div>
+<div class="cds--radio-button-wrapper"><input type="radio" class="cds--radio-button" id="s3" name="s"><label for="s3" class="cds--radio-button__label"><span class="cds--radio-button__appearance"></span><span class="cds--radio-button__label-text">Large, 8 vCPU and 32 GB</span></label></div>
+</div></fieldset>
+<div class="cds--form-item" style="margin-bottom:2rem"><div class="cds--toggle"><button class="cds--toggle__button" role="switch" aria-checked="true" id="t1" type="button"></button><label for="t1" class="cds--toggle__label"><span class="cds--toggle__label-text">Autoscaling</span><div class="cds--toggle__appearance"><div class="cds--toggle__switch cds--toggle__switch--checked"></div><span class="cds--toggle__text">On</span></div></label></div></div>
+<div class="cds--btn-set"><button class="cds--btn cds--btn--secondary" type="button">Cancel</button><button class="cds--btn cds--btn--primary" type="button">Create service</button></div>
+</form>
+<aside class="cds--tile cds--layer-one" style="background:var(--cds-layer-01)"><h2 class="h02" style="margin-bottom:1rem">Estimated cost</h2><p class="h05" style="margin-bottom:.25rem">$74.40</p><p class="l01" style="margin:0 0 1.5rem">per month, before free tier</p><p class="b01" style="margin:0">Autoscaling can add up to 3 instances when CPU stays above 70% for 5 minutes.</p></aside>
+</div>
+</main></body></html>

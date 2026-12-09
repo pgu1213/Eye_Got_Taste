@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en" data-seed="#3F6837" data-dark="0">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Delete album</title>
+<link rel="stylesheet" href="../../node_modules/@fontsource/roboto/400.css"><link rel="stylesheet" href="../../node_modules/@fontsource/roboto/500.css">
+<link rel="stylesheet" href="../../node_modules/@fontsource/material-symbols-outlined/400.css"><link rel="stylesheet" href="_style.css">
+<script src="../../dist/material.js"></script></head>
+<body>
+<div style="display:grid;grid-template-columns:240px 1fr;min-height:100vh">
+<nav style="padding:24px 12px;background:var(--md-sys-color-surface-container)"><div class="md-typescale-title-medium" style="padding:0 16px 16px">Harvest</div>
+<md-list style="--md-list-container-color:transparent"><md-list-item type="button"><md-icon slot="start">photo_library</md-icon><div slot="headline">Albums</div></md-list-item><md-list-item type="button"><md-icon slot="start">favorite</md-icon><div slot="headline">Favorites</div></md-list-item><md-list-item type="button"><md-icon slot="start">delete</md-icon><div slot="headline">Bin</div></md-list-item></md-list></nav>
+<main style="padding:32px 40px"><div class="md-typescale-headline-medium" style="margin-bottom:24px">Albums</div>
+<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px">
+<md-filled-card style="height:180px;padding:16px;display:flex;flex-direction:column;justify-content:flex-end"><div class="md-typescale-title-medium">Allotment 2026</div><div class="md-typescale-body-small muted">214 photos</div></md-filled-card>
+<md-filled-card style="height:180px;padding:16px;display:flex;flex-direction:column;justify-content:flex-end"><div class="md-typescale-title-medium">Tomato trial</div><div class="md-typescale-body-small muted">88 photos</div></md-filled-card>
+<md-filled-card style="height:180px;padding:16px;display:flex;flex-direction:column;justify-content:flex-end"><div class="md-typescale-title-medium">Seed swap</div><div class="md-typescale-body-small muted">31 photos</div></md-filled-card>
+<md-filled-card style="height:180px;padding:16px;display:flex;flex-direction:column;justify-content:flex-end"><div class="md-typescale-title-medium">Winter beds</div><div class="md-typescale-body-small muted">12 photos</div></md-filled-card>
+</div></main></div>
+<md-dialog open no-focus-trap>
+<md-icon slot="icon">delete_outline</md-icon>
+<div slot="headline">Delete "Winter beds"?</div>
+<form slot="content" id="f" method="dialog">The album and its 12 photos move to the bin. You can restore them for 30 days.</form>
+<div slot="actions"><md-text-button form="f" value="cancel">Cancel</md-text-button><md-filled-tonal-button form="f" value="delete">Delete</md-filled-tonal-button></div>
+</md-dialog>
+</body></html>

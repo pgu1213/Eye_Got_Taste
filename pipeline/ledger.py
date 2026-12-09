@@ -87,12 +87,14 @@ def verify_rights(
     seed: int = 20261209,
 ) -> dict[str, Any]:
     """장부에서 무작위 sample행을 뽑아 근거 주소를 새로 조회하고 공개 조건이 그대로인지 본다."""
-    from pipeline.sources import aic, cleveland, commons
+    from pipeline.sources import aic, cleveland, commons, npm, websight
 
     checkers = {
         aic.SOURCE: aic.check_rights,
         cleveland.SOURCE: cleveland.check_rights,
         commons.SOURCE: commons.check_rights,
+        npm.SOURCE: npm.check_rights,
+        websight.SOURCE: websight.check_rights,
     }
     ordered = sorted(rows, key=lambda r: r["id"])
     picked = random.Random(seed).sample(ordered, min(sample, len(ordered)))

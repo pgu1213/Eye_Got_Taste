@@ -1,0 +1,67 @@
+# 화면 참조 눈 검수 (collect-ui). excluded에 적은 화면은 고르지 않고 같은 묶음의 다음 후보로 채운다.
+# 디자인 시스템은 시스템마다 6화면을 찍고 작가 상한 5장에 맞춰 하나씩 뺀다(비슷한 화면이 있는 쪽).
+# WebSight는 k-center 순서 앞쪽 38개를 2026-12-10에 눈으로 보고, 자리표시 색 상자나 빈 화면만 있는 것을 뺐다.
+excluded:
+  design_system:uswds_signin: "디자인 시스템당 5장, 로그인 양식은 다른 화면과 겹침"
+  design_system:govuk_check: "디자인 시스템당 5장, 목록 화면은 할 일 목록과 비슷"
+  design_system:carbon_form: "디자인 시스템당 5장, 흰 바탕 양식은 표 화면과 비슷"
+  design_system:material_mobile_checkout: "디자인 시스템당 5장, 모바일 홈과 비슷"
+  websight:v0.1-60-03091: "회색 자리표시 상자뿐"
+  websight:v0.1-53-11560: "검은 바탕에 작은 링크뿐, 내용 없음"
+  websight:v0.1-31-02541: "원색 자리표시 상자"
+  websight:v0.1-61-09138: "회색 자리표시 격자"
+  websight:v0.1-53-11530: "원색 자리표시 상자"
+  websight:v0.1-38-01706: "검은 자리표시 상자 격자"
+  websight:v0.1-60-03097: "원색 자리표시 상자"
+  websight:v0.1-60-03017: "원색 자리표시 상자"
+  websight:v0.1-31-02511: "형광 원색 띠, 자리표시 상자"
+  websight:v0.1-70-05395: "원색 사각형만"
+  websight:v0.1-39-06551: "대부분 빈 화면"
+  websight:v0.1-61-09115: "검은 사각형만"
+  websight:v0.1-53-11519: "겹쳐 깨진 배치"
+  websight:v0.1-53-11505: "내용 없는 회색 화면"
+  websight:v0.1-38-01769: "자리표시 상자, 글자 안 보임"
+  websight:v0.1-38-01751: "자리표시 문구만"
+  websight:v0.1-18-03671: "원색 자리표시 상자"
+  websight:v0.1-39-06592: "하늘색 자리표시 상자"
+approved:
+  - design_system:uswds_landing
+  - design_system:uswds_dashboard
+  - design_system:uswds_apply
+  - design_system:uswds_results
+  - design_system:uswds_mobile
+  - design_system:govuk_start
+  - design_system:govuk_question
+  - design_system:govuk_tasklist
+  - design_system:govuk_confirmation
+  - design_system:govuk_error_mobile
+  - design_system:carbon_table
+  - design_system:carbon_dashboard
+  - design_system:carbon_settings
+  - design_system:carbon_login
+  - design_system:carbon_mobile
+  - design_system:material_mobile_home
+  - design_system:material_mobile_settings
+  - design_system:material_desktop_form
+  - design_system:material_desktop_dialog
+  - design_system:material_desktop_dashboard
+  - websight:v0.1-18-03684
+  - websight:v0.1-18-03613
+  - websight:v0.1-53-11539
+  - websight:v0.1-31-02596
+  - websight:v0.1-60-03095
+  - websight:v0.1-38-01714
+  - websight:v0.1-60-03094
+  - websight:v0.1-39-06556
+  - websight:v0.1-31-02583
+  - websight:v0.1-60-03050
+  - websight:v0.1-18-03631
+  - websight:v0.1-39-06524
+  - websight:v0.1-31-02544
+  - websight:v0.1-18-03644
+  - websight:v0.1-38-01703
+  - websight:v0.1-38-01763
+  - websight:v0.1-61-09106
+  - websight:v0.1-38-01777
+  - websight:v0.1-60-03048
+  - websight:v0.1-53-11574

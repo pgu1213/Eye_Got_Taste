@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en" data-seed="#006A60" data-dark="1">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Settings</title>
+<link rel="stylesheet" href="../../node_modules/@fontsource/roboto/400.css"><link rel="stylesheet" href="../../node_modules/@fontsource/roboto/500.css">
+<link rel="stylesheet" href="../../node_modules/@fontsource/material-symbols-outlined/400.css"><link rel="stylesheet" href="_style.css">
+<script src="../../dist/material.js"></script></head>
+<body>
+<div class="topbar"><md-icon-button><md-icon>arrow_back</md-icon></md-icon-button><span class="title md-typescale-title-large">Notifications</span></div>
+<md-list style="--md-list-container-color:transparent">
+<div class="md-typescale-title-small" style="padding:16px 16px 8px;color:var(--md-sys-color-primary)">Reminders</div>
+<md-list-item><md-icon slot="start">water_drop</md-icon><div slot="headline">Watering</div><div slot="supporting-text">Every morning at 8:00</div><md-switch slot="end" selected icons></md-switch></md-list-item>
+<md-list-item><md-icon slot="start">compost</md-icon><div slot="headline">Fertilizer</div><div slot="supporting-text">First Sunday of the month</div><md-switch slot="end" selected icons></md-switch></md-list-item>
+<md-list-item><md-icon slot="start">thermostat</md-icon><div slot="headline">Frost warnings</div><div slot="supporting-text">When balcony plants are at risk</div><md-switch slot="end" icons></md-switch></md-list-item>
+<md-divider></md-divider>
+<div class="md-typescale-title-small" style="padding:16px 16px 8px;color:var(--md-sys-color-primary)">Quiet time</div>
+<md-list-item><md-icon slot="start">bedtime</md-icon><div slot="headline">Do not disturb</div><div slot="supporting-text">22:00 to 07:00</div><md-switch slot="end" selected icons></md-switch></md-list-item>
+<md-list-item type="button"><md-icon slot="start">schedule</md-icon><div slot="headline">Weekly summary</div><div slot="supporting-text">Sundays, 18:00</div><md-icon slot="end">chevron_right</md-icon></md-list-item>
+<md-divider></md-divider>
+<md-list-item type="button"><md-icon slot="start">volume_up</md-icon><div slot="headline">Sound</div><div slot="supporting-text">Raindrop</div></md-list-item>
+</md-list>
+</body></html>

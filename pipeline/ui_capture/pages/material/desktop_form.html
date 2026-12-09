@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en" data-seed="#8B5000" data-dark="0">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Book a workshop</title>
+<link rel="stylesheet" href="../../node_modules/@fontsource/roboto/400.css"><link rel="stylesheet" href="../../node_modules/@fontsource/roboto/500.css">
+<link rel="stylesheet" href="../../node_modules/@fontsource/material-symbols-outlined/400.css"><link rel="stylesheet" href="_style.css">
+<script src="../../dist/material.js"></script></head>
+<body>
+<div style="min-height:100vh;display:grid;place-items:center;background:var(--md-sys-color-surface-container-low)">
+<md-outlined-card style="width:560px;padding:32px;background:var(--md-sys-color-surface)">
+<div class="md-typescale-headline-small" style="margin-bottom:4px">Book a pottery workshop</div>
+<div class="md-typescale-body-medium muted" style="margin-bottom:24px">Saturday sessions at the Kiln Street studio. Clay and firing included.</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px">
+<md-outlined-text-field label="First name" value="Mina"></md-outlined-text-field><md-outlined-text-field label="Last name" value="Torres"></md-outlined-text-field>
+</div>
+<md-outlined-text-field label="Email" type="email" value="mina@example.com" style="width:100%;margin-bottom:16px" supporting-text="We send the studio address here"></md-outlined-text-field>
+<md-outlined-select label="Session" style="width:100%;margin-bottom:16px"><md-select-option value="a" selected><div slot="headline">Wheel throwing, 10:00 to 13:00</div></md-select-option><md-select-option value="b"><div slot="headline">Hand building, 14:00 to 16:00</div></md-select-option></md-outlined-select>
+<div class="md-typescale-label-large" style="margin:8px 0">Add-ons</div>
+<md-chip-set style="margin-bottom:16px"><md-filter-chip label="Glazing class" selected></md-filter-chip><md-filter-chip label="Apron"></md-filter-chip><md-filter-chip label="Gift wrap"></md-filter-chip></md-chip-set>
+<label style="display:flex;align-items:center;gap:8px;margin-bottom:24px" class="md-typescale-body-medium"><md-checkbox checked touch-target="wrapper"></md-checkbox>Send me a reminder the day before</label>
+<div style="display:flex;justify-content:space-between;align-items:center"><span class="md-typescale-title-medium">$65</span><div style="display:flex;gap:8px"><md-text-button>Cancel</md-text-button><md-filled-button>Book seat</md-filled-button></div></div>
+</md-outlined-card></div>
+</body></html>

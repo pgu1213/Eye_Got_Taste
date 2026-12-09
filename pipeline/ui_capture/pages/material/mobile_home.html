@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en" data-seed="#00639B" data-dark="0">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Fieldnotes home</title>
+<link rel="stylesheet" href="../../node_modules/@fontsource/roboto/400.css"><link rel="stylesheet" href="../../node_modules/@fontsource/roboto/500.css">
+<link rel="stylesheet" href="../../node_modules/@fontsource/material-symbols-outlined/400.css"><link rel="stylesheet" href="_style.css">
+<script src="../../dist/material.js"></script></head>
+<body>
+<div class="topbar"><md-icon-button><md-icon>menu</md-icon></md-icon-button><span class="title md-typescale-title-large">Fieldnotes</span><md-icon-button><md-icon>notifications</md-icon></md-icon-button></div>
+<div class="search"><md-icon>search</md-icon><span class="md-typescale-body-large">Search your plants</span></div>
+<md-chip-set style="padding:0 16px 16px"><md-filter-chip label="Needs water" selected></md-filter-chip><md-filter-chip label="Indoors"></md-filter-chip><md-filter-chip label="Balcony"></md-filter-chip></md-chip-set>
+<main style="padding:0 16px 120px;display:grid;gap:12px">
+<md-elevated-card style="padding:16px"><div class="md-typescale-label-medium muted">Watered 6 days ago</div><div class="md-typescale-title-medium" style="margin:4px 0">Fiddle-leaf fig</div><div class="md-typescale-body-medium muted">Living room, east window. Soil is dry 3 cm down.</div><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><md-text-button>Snooze</md-text-button><md-filled-tonal-button>Mark watered</md-filled-tonal-button></div></md-elevated-card>
+<md-filled-card style="padding:16px"><div class="md-typescale-label-medium muted">Watered 9 days ago</div><div class="md-typescale-title-medium" style="margin:4px 0">Basil, two pots</div><div class="md-typescale-body-medium muted">Balcony. Hot week ahead, check daily.</div><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><md-text-button>Snooze</md-text-button><md-filled-tonal-button>Mark watered</md-filled-tonal-button></div></md-filled-card>
+<md-outlined-card style="padding:16px"><div class="md-typescale-label-medium muted">Repot due in March</div><div class="md-typescale-title-medium" style="margin:4px 0">Snake plant</div><div class="md-typescale-body-medium muted">Bedroom. Doing well.</div></md-outlined-card>
+</main>
+<div class="fab-wrap"><md-fab variant="primary" label="Add plant"><md-icon slot="icon">add</md-icon></md-fab></div>
+<md-navigation-bar active-index="0"><md-navigation-tab label="Today"><md-icon slot="active-icon">eco</md-icon><md-icon slot="inactive-icon">eco</md-icon></md-navigation-tab><md-navigation-tab label="Calendar"><md-icon slot="active-icon">calendar_month</md-icon><md-icon slot="inactive-icon">calendar_month</md-icon></md-navigation-tab><md-navigation-tab label="Journal"><md-icon slot="active-icon">photo_library</md-icon><md-icon slot="inactive-icon">photo_library</md-icon></md-navigation-tab><md-navigation-tab label="Profile"><md-icon slot="active-icon">person</md-icon><md-icon slot="inactive-icon">person</md-icon></md-navigation-tab></md-navigation-bar>
+</body></html>

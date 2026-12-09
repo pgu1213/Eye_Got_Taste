@@ -1,0 +1,14 @@
+/* Carbon 글자 크기 토큰을 페이지에서 쓰기 위한 작은 보조 스타일 (Carbon CSS에 type 클래스가 없어서) */
+body{margin:0;background:var(--cds-background);color:var(--cds-text-primary);font-family:"IBM Plex Sans",system-ui,sans-serif}
+.h07{font-size:3.375rem;font-weight:300;line-height:1.19;margin:0}
+.h05{font-size:2rem;font-weight:400;line-height:1.25;margin:0}
+.h04{font-size:1.75rem;font-weight:400;line-height:1.29;margin:0}
+.h03{font-size:1.25rem;font-weight:400;line-height:1.4;margin:0}
+.h02{font-size:1rem;font-weight:600;line-height:1.375;margin:0}
+.b01{font-size:.875rem;line-height:1.43;letter-spacing:.16px}
+.l01{font-size:.75rem;line-height:1.33;letter-spacing:.32px;color:var(--cds-text-secondary)}
+.main{margin-left:16rem;padding:5rem 2rem 2rem}
+.main.no-nav{margin-left:0}
+.row{display:grid;gap:1rem}
+.bar{height:.5rem;background:var(--cds-layer-accent-01)}
+.bar>span{display:block;height:100%;background:var(--cds-interactive)}

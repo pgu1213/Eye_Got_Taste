@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en" data-seed="#A53F00" data-dark="0">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Checkout</title>
+<link rel="stylesheet" href="../../node_modules/@fontsource/roboto/400.css"><link rel="stylesheet" href="../../node_modules/@fontsource/roboto/500.css">
+<link rel="stylesheet" href="../../node_modules/@fontsource/material-symbols-outlined/400.css"><link rel="stylesheet" href="_style.css">
+<script src="../../dist/material.js"></script></head>
+<body>
+<div class="topbar"><md-icon-button><md-icon>close</md-icon></md-icon-button><span class="title md-typescale-title-large">Checkout</span></div>
+<main style="padding:8px 16px 24px">
+<div class="md-typescale-title-small" style="color:var(--md-sys-color-primary);margin:8px 0 4px">Pickup time</div>
+<div role="radiogroup">
+<label style="display:flex;align-items:center;gap:12px;height:56px" class="md-typescale-body-large"><md-radio name="t" checked></md-radio><span style="flex:1">As soon as possible</span><span class="muted md-typescale-body-medium">~15 min</span></label>
+<label style="display:flex;align-items:center;gap:12px;height:56px" class="md-typescale-body-large"><md-radio name="t"></md-radio><span style="flex:1">Schedule for later</span></label>
+</div>
+<md-divider style="margin:8px 0 16px"></md-divider>
+<md-outlined-text-field label="Name for the order" value="Jun" style="width:100%;margin-bottom:16px"></md-outlined-text-field>
+<md-outlined-text-field label="Note for the kitchen" type="textarea" rows="2" value="No onions on the second bowl, please." style="width:100%;margin-bottom:24px"></md-outlined-text-field>
+<md-filled-card style="padding:16px;margin-bottom:24px">
+<div style="display:flex;justify-content:space-between" class="md-typescale-body-medium"><span>2 × Miso noodle bowl</span><span>$27.00</span></div>
+<div style="display:flex;justify-content:space-between;margin-top:8px" class="md-typescale-body-medium"><span>Sesame greens</span><span>$6.50</span></div>
+<md-divider style="margin:12px 0"></md-divider>
+<div style="display:flex;justify-content:space-between" class="md-typescale-title-medium"><span>Total</span><span>$33.50</span></div>
+</md-filled-card>
+<md-filled-button style="width:100%;height:56px">Place order</md-filled-button>
+</main>
+</body></html>

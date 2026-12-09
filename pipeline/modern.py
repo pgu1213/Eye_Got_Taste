@@ -478,11 +478,20 @@ def review_sheets(
     """현대 참조를 갈래별 번호 붙은 묶음 그림(5×4)으로 그린다. 검수에서 이미 본 것(approved)은 뺀다.
 
     lane="style"이면 양식 보강 이미지(pipeline.style_lane)를 양식별로 묶어 그리고 styles_review.yaml을 본다.
+    lane="ui"이면 화면 참조(pipeline.ui_lane)를 디자인 시스템별, WebSight로 묶고 ui_review.yaml을 본다.
     """
     from PIL import ImageDraw
 
     rows = read_jsonl(manifests / COLLECTION.name)
-    if lane == "style":
+    if lane == "ui":
+        from pipeline import ui_lane
+
+        review = ui_lane.load_review(ui_lane.REVIEW_FILE if review_file == REVIEW_FILE else review_file)
+        refs = [r for r in rows if ui_lane.is_ui_row(r)]
+
+        def group(r: dict[str, Any]) -> str:
+            return "ui_" + str(r["institution"].get("system") or "websight")
+    elif lane == "style":
         from pipeline import style_lane
         from pipeline.styles import slug
 
@@ -528,6 +537,8 @@ def review_sheets(
                 tx = (j % cols) * cell_w + 4
                 ty = (j // cols) * (cell_h + pad) + cell_h + 2
                 label = f"{n}. {r['date_start']} {r['rights']['license']} {r['title'][:28]}"
+                if lane == "ui":
+                    label = f"{n}. {r['id'].split(':', 1)[1][:22]} {r['title'][:24]}"
                 draw.text((tx, ty), label, fill=(0, 0, 0))
                 sub = f"{r['creator'][:44]}" if lane != "style" else f"{r['stratum']} · {r['creator'][:34]}"
                 draw.text((tx, ty + 14), sub, fill=(90, 90, 90))
