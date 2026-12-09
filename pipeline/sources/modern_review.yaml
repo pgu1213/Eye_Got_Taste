@@ -108,6 +108,7 @@ excluded:
   commons:583551: 'photograph 23: 고문 사진(폭력) (The Hooded Man)'
   commons:61255897: 'design 17: 같은 프로그램 화면이 겹침 (Krita 4.0 stock brush presets)'
   commons:63560214: 'architecture 15: 건물이 아니라 경기장 안 잔디 위주 (Dinamo Arena)'
+  commons:64066619: 'poster_book 1: 정치 인물 포스터, 원작 저작권 분쟁이 있었음 (Barack Obama "Hope" poster)'
   commons:65015754: 'print 9: 작가가 1942년 사망, 연대 오류(올린 날짜) (Stanisław Notariusz - Nalot)'
   commons:65521051: 'textile 2: 옷보다 인물 얼굴 사진 (Caterina Lopez)'
   commons:66475125: 'poster_book 12: 포스터 앞 인물 사진 (Niki Mossböck Licht Votivkino 2017)'
@@ -184,6 +185,7 @@ approved:
 - commons:144744244
 - commons:1459136
 - commons:1465324
+- commons:146897962
 - commons:147259902
 - commons:148289842
 - commons:148344081

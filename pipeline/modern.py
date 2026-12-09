@@ -38,7 +38,7 @@ from pipeline.collect import IMAGES_DIR, image_path, sha256_bytes, size_reason
 from pipeline.dedup import Selector, phash, violations
 from pipeline.http import HttpFailure, OfflineMiss, PoliteClient
 from pipeline.ledger import COLLECTION, LEDGER, MANIFESTS, ledger_row, read_jsonl, write_jsonl
-from pipeline.licenses import rights_for
+from pipeline.licenses import attribution_required, rights_for
 from pipeline.sources import commons
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -239,6 +239,11 @@ def candidates(
         kept = []
         per_creator: Counter[str] = Counter()
         for c in lst:
+            if attribution_required(c["license"]) and not (c.get("author") or "").strip():
+                # CC BY 계열은 화면에 작가를 적어야 하는데 Commons에 작가가 없다. 섞은 뒤에 거르므로
+                # 이 규칙을 더해도 다른 후보의 순서는 바뀌지 않는다
+                rej["author_missing_for_by"] += 1
+                continue
             item = c["institution"].get("wikidata")
             ck = (c["creator"] or "").casefold()
             if c["id"] in seen_files or (item and item in seen_items):

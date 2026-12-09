@@ -93,13 +93,13 @@
  },
  "decades": {
   "1950s": 20,
-  "1960s": 29,
+  "1960s": 28,
   "1970s": 22,
   "1980s": 9,
   "1990s": 17,
   "2000s": 24,
   "2010s": 82,
-  "2020s": 40
+  "2020s": 41
  },
  "download_failures": [],
  "duplicates_dropped": [
@@ -466,9 +466,10 @@
    "short_side_lt_600": 15
   },
   "game_stk": {
+   "author_missing_for_by": 1,
    "date_unknown": 1,
    "license_not_allowed": 4,
-   "selector_creator_cap": 21,
+   "selector_creator_cap": 20,
    "short_side_lt_600": 4
   },
   "painting_abstract": {
@@ -646,8 +647,9 @@
   },
   "wd_buildings": {
    "aspect_gt_2.2": 5,
+   "author_missing_for_by": 2,
    "license_not_allowed": 7,
-   "selector_creator_cap": 14,
+   "selector_creator_cap": 12,
    "short_side_lt_600": 11
   },
   "wd_cars": {
@@ -681,7 +683,9 @@
    "selector_creator_cap": 1,
    "short_side_lt_600": 1
   },
-  "wd_posters": {},
+  "wd_posters": {
+   "author_missing_for_by": 2
+  },
   "wd_prints": {
    "same_file_or_item": 1,
    "selector_creator_cap": 1,
@@ -697,8 +701,8 @@
   }
  },
  "review": {
-  "approved": 250,
-  "excluded": 129
+  "approved": 251,
+  "excluded": 130
  },
  "seed": 20261209,
  "shortfall": {
@@ -720,7 +724,7 @@
   "wd_typefaces": 1
  },
  "skipped": {
-  "review_excluded": 114
+  "review_excluded": 115
  },
  "total": 1243
 }
