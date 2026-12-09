@@ -100,14 +100,26 @@ class PoliteClient:
                 self._sleep(self.min_interval - (now - last))
             self._last[host] = time.monotonic()
 
-    def _send(self, method: str, url: str, params: dict[str, Any] | None, body: Any | None) -> httpx.Response:
+    def _send(
+        self,
+        method: str,
+        url: str,
+        params: dict[str, Any] | None,
+        body: Any | None,
+        form: dict[str, str] | None = None,
+    ) -> httpx.Response:
         host = urlsplit(url).netloc
         last_err: Exception | None = None
         for attempt in range(RETRIES):
             self._wait(host)
             try:
                 self.requests_sent += 1
-                resp = self._http.request(method, url, params=params, json=body)
+                if form is not None:  # SPARQL 끝점처럼 폼 인코딩 POST만 받는 곳
+                    resp = self._http.request(
+                        method, url, params=params, data=form, headers={"Accept": "application/sparql-results+json"}
+                    )
+                else:
+                    resp = self._http.request(method, url, params=params, json=body)
             except httpx.TransportError as e:
                 last_err = e
                 self._sleep(2.0 * (2**attempt))
@@ -133,17 +145,21 @@ class PoliteClient:
         *,
         method: str = "GET",
         body: Any | None = None,
+        form: dict[str, str] | None = None,
         use_cache: bool = True,
     ) -> Cached:
-        """JSON 응답을 돌려준다. use_cache=False이면 저장본을 무시하고 새로 묻는다(권리 재확인용)."""
-        key = request_key(method, url, params, body)
+        """JSON 응답을 돌려준다. use_cache=False이면 저장본을 무시하고 새로 묻는다(권리 재확인용).
+
+        form을 주면 body 대신 폼 인코딩으로 보낸다.
+        """
+        key = request_key(method, url, params, body if form is None else {"form": form})
         path = self._json_path(namespace, key)
         if use_cache and path.exists():
             saved = json.loads(path.read_text(encoding="utf-8"))
             return Cached(data=saved["data"], fetched_at=saved["fetched_at"], url=saved["url"])
         if self.offline:
             raise OfflineMiss(f"저장된 응답이 없습니다: {method} {url} {params or ''}")
-        resp = self._send(method, url, params, body)
+        resp = self._send(method, url, params, body, form)
         if resp.status_code >= 400:
             raise HttpFailure(url, resp.status_code, resp.text[:300])
         data = resp.json()

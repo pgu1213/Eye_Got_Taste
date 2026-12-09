@@ -261,6 +261,8 @@ def test_styles_and_release(lane: dict[str, Any], monkeypatch: pytest.MonkeyPatc
     assert styles["Ukiyo-e"]["status"] == "held" and styles["Ukiyo-e"]["held_reason"] == "aat_ambiguous"
     assert styles["Edo period (1615-1868)"]["held_reason"] == "aat_no_match"
     assert styles["Art Deco"]["status"] == "reviewed"
+    aat_src = next(x for x in styles["Art Deco"]["sources"] if x["type"] == "aat")
+    assert aat_src["match"] == "exact_label_without_qualifier"  # 'Art Deco (style)'에서 한정어를 떼고 맞춤
     assert rep["reviewed"] == sum(1 for v in styles.values() if v["status"] == "reviewed") >= 2
     rels = style_relations(list(styles.values()))
     assert {"type": "INFLUENCED_BY", "from": "style.art_deco", "to": "style.impressionism"} in [

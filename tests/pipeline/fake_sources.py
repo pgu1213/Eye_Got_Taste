@@ -217,7 +217,7 @@ class FakeWorld:
     # ---- Getty, Wikidata ----
     AAT = {
         "impressionism": [("300021503", "Impressionist", ["Impressionist", "Impressionism"], ["300021471"])],
-        "art deco": [("300021472", "Art Deco", ["Art Deco"], [])],
+        "art deco": [("300021472", "Art Deco", ["Art Deco (style)"], [])],
         "bauhaus": [("300021478", "Bauhaus", ["Bauhaus"], [])],
         "ukiyo-e": [
             ("300018000", "Ukiyo-e", ["Ukiyo-e"], []),
@@ -226,35 +226,43 @@ class FakeWorld:
     }
 
     def _getty(self, req: httpx.Request) -> httpx.Response:
-        q = parse_qs(urlsplit(str(req.url)).query)["query"][0]
+        # 새 Getty 끝점(Linked Art, CIDOC-CRM)은 폼 인코딩 POST만 받는다
+        if req.method != "POST" or req.url.path != "/sparql":
+            return httpx.Response(404, json={"errors": [{"status": 404, "title": "Record Not Found"}]})
+        q = parse_qs(req.content.decode("utf-8"))["query"][0]
+        entries = [e for es in self.AAT.values() for e in es]
         rows: list[dict[str, Any]] = []
-        if "aat:300264088 gvp:prefLabelGVP" in q:
+        if "aat:300264088 rdfs:label ?l" in q:
             rows = [{"l": {"value": "Styles and Periods Facet"}}]
-        elif "VALUES ?lit" in q:
-            term = re.search(r'VALUES \?lit \{ "([^"]+)"', q).group(1).casefold()  # type: ignore[union-attr]
-            for aid, pref, _labels, _b in self.AAT.get(term, []):
+        elif "skos:broader+ aat:300264088" in q:
+            if "OFFSET 0" in q:
+                for aid, pref, labels, _b in entries:
+                    for lab in labels:
+                        rows.append(
+                            {
+                                "subj": {"value": f"http://vocab.getty.edu/aat/{aid}"},
+                                "pref": {"value": f"{pref} (style)"},
+                                "lit": {"value": lab},
+                            }
+                        )
                 rows.append(
                     {
-                        "subj": {"value": f"http://vocab.getty.edu/aat/{aid}"},
-                        "pref": {"value": pref},
-                        "note": {"value": f"Scope note for {pref}."},
+                        "subj": {"value": "http://vocab.getty.edu/aat/300021494"},
+                        "pref": {"value": "<modern European fine arts styles and movements>"},
+                        "lit": {"value": "<modern European fine arts styles and movements>"},
                     }
                 )
-        else:
-            m = re.search(r"aat:(\d+) \(skosxl", q)
-            if m:
-                for entries in self.AAT.values():
-                    for aid, _p, labels, _b in entries:
-                        if aid == m.group(1):
-                            rows = [{"l": {"value": lab}} for lab in labels]
-            m = re.search(r"\{ aat:(\d+) gvp:broaderPreferred", q)
-            if m:
-                for entries in self.AAT.values():
-                    for aid, _p, _l, broader in entries:
-                        if aid == m.group(1):
-                            rows = [
-                                {"broader": {"value": f"http://vocab.getty.edu/aat/{b}"}} for b in broader
-                            ]
+        elif m := re.search(r"aat:(\d+) crm:P129i_is_subject_of", q):
+            pref = next((p for a, p, _l, _b in entries if a == m.group(1)), "")
+            rows = [{"note": {"value": f"Scope note for {pref}."}}]
+        elif m := re.search(r"aat:(\d+) skos:broader \?broader", q):
+            for aid, _p, _l, broader in entries:
+                if aid == m.group(1):
+                    rows = [{"broader": {"value": f"http://vocab.getty.edu/aat/{b}"}} for b in broader]
+        elif m := re.search(r"aat:(\d+) crm:P1_is_identified_by", q):
+            for aid, _p, labels, _b in entries:
+                if aid == m.group(1):
+                    rows = [{"lit": {"value": lab}} for lab in labels]
         return httpx.Response(200, json={"results": {"bindings": rows}})
 
     def _wikidata(self, req: httpx.Request) -> httpx.Response:

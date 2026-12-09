@@ -1,8 +1,11 @@
 """양식 개념 (python -m pipeline styles, 구현 명세 W1의 '양식 개념').
 
 1. 수집한 참조의 기관 양식 용어(institution_terms.style)를 세어 8장 이상인 용어만 후보로 올린다.
-2. 후보마다 Getty AAT '양식과 시대' 분면(aat:300264088) 아래에서 이름(우선 이름 또는 다른 이름)이
+2. 후보마다 Getty AAT '양식과 시대' 분면(aat:300264088) 아래에서 영어 이름(우선 이름 또는 다른 이름)이
    정확히 일치하는 항목을 찾는다. 하나로 정해지면 reviewed, 여럿이거나 없으면 held.
+   Getty는 2026년에 Linked Art(CIDOC-CRM) 구조로 바뀌어 이름 끝에 한정어가 붙는다
+   (예: "Impressionist (style)"). 예전 구조에서는 한정어가 따로 있었으므로, 그대로 일치하는 이름이
+   없을 때만 끝의 괄호 한정어를 뗀 이름으로 맞춘다.
 3. 정해진 식별자를 Getty에 다시 물어 이름이 일치하는지 확인한다(W1 완료 기준 3).
 4. Wikidata에서 AAT 식별자 속성(P1014)으로 항목을 찾아 한국어 이름과 설명, 영향 관계(P737)를 얻는다.
 5. 결과를 kb/concepts/styles/*.yaml로 쓴다. 이 폴더는 이 명령이 통째로 만든다.
@@ -25,15 +28,18 @@ ROOT = Path(__file__).resolve().parent.parent
 STYLES_DIR = ROOT / "kb" / "concepts" / "styles"
 MIN_REFS = 8
 AAT_STYLES_FACET = "300264088"  # Styles and Periods Facet
-GETTY_SPARQL = "https://vocab.getty.edu/sparql.json"
+GETTY_SPARQL = "https://vocab.getty.edu/sparql"  # 새 끝점. 폼 인코딩 POST만 받는다
 WIKIDATA_SPARQL = "https://query.wikidata.org/sparql"
+AAT_ENGLISH = "300388277"
+AAT_SCOPE_NOTE = "300435416"
+GETTY_PAGE_ROWS = 10_000
 
 PREFIXES = """PREFIX aat: <http://vocab.getty.edu/aat/>
-PREFIX gvp: <http://vocab.getty.edu/ontology#>
+PREFIX crm: <http://www.cidoc-crm.org/cidoc-crm/>
 PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
-PREFIX skosxl: <http://www.w3.org/2008/05/skos-xl#>
-PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
 """
+_QUALIFIER = re.compile(r"\s*\([^()]*\)\s*$")
 
 
 def term_counts(refs: Sequence[dict[str, Any]]) -> Counter[str]:
@@ -55,9 +61,9 @@ def _lit(s: str) -> str:
     return '"' + s.replace("\\", "\\\\").replace('"', '\\"') + '"'
 
 
-def _variants(term: str) -> list[str]:
-    vs = [term, term.lower(), term.title(), term[:1].upper() + term[1:]]
-    return list(dict.fromkeys(vs))
+def strip_qualifier(name: str) -> str:
+    """'Impressionist (style)' -> 'Impressionist'. 한정어가 없으면 그대로."""
+    return _QUALIFIER.sub("", name).strip() or name.strip()
 
 
 def _bindings(data: dict[str, Any]) -> list[dict[str, str]]:
@@ -70,14 +76,12 @@ def _aat_id(uri: str) -> str:
 
 
 def getty(client: PoliteClient, query: str) -> list[dict[str, str]]:
-    got = client.get_json("getty", GETTY_SPARQL, {"query": PREFIXES + query})
+    got = client.get_json("getty", GETTY_SPARQL, method="POST", form={"query": PREFIXES + query})
     return _bindings(got.data)
 
 
 def check_facet(client: PoliteClient) -> str:
-    rows = getty(
-        client, f"SELECT ?l WHERE {{ aat:{AAT_STYLES_FACET} gvp:prefLabelGVP/skosxl:literalForm ?l }}"
-    )
+    rows = getty(client, f"SELECT ?l WHERE {{ aat:{AAT_STYLES_FACET} rdfs:label ?l }}")
     label = rows[0]["l"] if rows else ""
     if "styles and periods" not in label.casefold():
         raise RuntimeError(
@@ -86,34 +90,95 @@ def check_facet(client: PoliteClient) -> str:
     return label
 
 
-def aat_matches(client: PoliteClient, term: str) -> list[dict[str, Any]]:
-    """양식과 시대 분면 아래에서 이름이 정확히 일치하는 AAT 항목들 (대소문자 무시)."""
-    values = " ".join(f"{_lit(v)}@en {_lit(v)}" for v in _variants(term))
-    q = f"""SELECT DISTINCT ?subj ?pref ?note WHERE {{
-  VALUES ?lit {{ {values} }}
-  ?label skosxl:literalForm ?lit .
-  ?subj skosxl:prefLabel|skosxl:altLabel ?label .
-  ?subj skos:inScheme aat: ; gvp:broaderExtended aat:{AAT_STYLES_FACET} .
-  OPTIONAL {{ ?subj gvp:prefLabelGVP/skosxl:literalForm ?pref }}
-  OPTIONAL {{ ?subj skos:scopeNote/rdf:value ?note . FILTER(langMatches(lang(?note), "en")) }}
-}}"""
-    by_id: dict[str, dict[str, Any]] = {}
-    for row in getty(client, q):
-        aid = _aat_id(row["subj"])
-        e = by_id.setdefault(aid, {"aat_id": aid, "pref_label": row.get("pref", ""), "scope_note": ""})
-        if row.get("note") and not e["scope_note"]:
-            e["scope_note"] = row["note"]
-    return [by_id[k] for k in sorted(by_id)]
+def _english_names(subj: str) -> str:
+    """영어 이름이거나 언어 표시가 없는 이름 (식별 번호 자체는 E42라서 빠진다)."""
+    return f"""{subj} crm:P1_is_identified_by ?t .
+  ?t a crm:E33_E41_Linguistic_Appellation ; crm:P190_has_symbolic_content ?lit .
+  OPTIONAL {{ ?t crm:P72_has_language ?lang }}
+  FILTER(!BOUND(?lang) || ?lang = aat:{AAT_ENGLISH})"""
+
+
+def facet_names(client: PoliteClient) -> dict[str, dict[str, Any]]:
+    """분면 아래 모든 항목의 영어 이름. 후보마다 묻지 않고 한 번에 받아 로컬에서 맞춘다."""
+    out: dict[str, dict[str, Any]] = {}
+    offset = 0
+    while True:
+        q = f"""SELECT ?subj ?pref ?lit WHERE {{
+  ?subj skos:broader+ aat:{AAT_STYLES_FACET} .
+  OPTIONAL {{ ?subj rdfs:label ?pref }}
+  {_english_names("?subj")}
+}} ORDER BY ?subj ?lit LIMIT {GETTY_PAGE_ROWS} OFFSET {offset}"""
+        rows = getty(client, q)
+        for r in rows:
+            aid = _aat_id(r["subj"])
+            e = out.setdefault(aid, {"pref": "", "names": set()})
+            if r.get("pref") and not e["pref"]:
+                e["pref"] = r["pref"]
+            lit = (r.get("lit") or "").strip()
+            if lit and not lit.startswith("<"):  # <...>는 안내 용어라 실제 양식이 아니다
+                e["names"].add(lit)
+        if len(rows) < GETTY_PAGE_ROWS:
+            break
+        offset += GETTY_PAGE_ROWS
+    return out
+
+
+def _name_keys(names: Sequence[str] | set[str]) -> tuple[set[str], set[str]]:
+    exact = {n.casefold() for n in names}
+    bare = {strip_qualifier(n).casefold() for n in names}
+    return exact, bare
+
+
+def aat_matches(names: dict[str, dict[str, Any]], term: str) -> list[dict[str, Any]]:
+    """양식과 시대 분면 아래에서 이름이 정확히 일치하는 AAT 항목들 (대소문자 무시).
+
+    그대로 일치하는 이름이 있으면 그것만 쓰고, 없을 때만 한정어를 뗀 이름으로 맞춘다.
+    """
+    key = term.strip().casefold()
+    keys = {a: _name_keys(e["names"]) for a, e in names.items()}
+    exact = sorted(a for a, (ex, _) in keys.items() if key in ex)
+    hits = exact or sorted(a for a, (_, bare) in keys.items() if key in bare)
+    return [
+        {
+            "aat_id": a,
+            "pref_label": strip_qualifier(names[a]["pref"]) if names[a]["pref"] else "",
+            "aat_pref_label": names[a]["pref"],
+            "match": "exact_label" if exact else "exact_label_without_qualifier",
+            "scope_note": "",
+        }
+        for a in hits
+    ]
 
 
 def aat_labels(client: PoliteClient, aat_id: str) -> list[str]:
-    q = f"SELECT DISTINCT ?l WHERE {{ aat:{aat_id} (skosxl:prefLabel|skosxl:altLabel)/skosxl:literalForm ?l }}"
-    return sorted({r["l"] for r in getty(client, q)})
+    q = f"SELECT DISTINCT ?lit WHERE {{ {_english_names(f'aat:{aat_id}')} }}"
+    return sorted({r["lit"] for r in getty(client, q)})
+
+
+def label_verified(term: str, labels: Sequence[str]) -> bool:
+    exact, bare = _name_keys(set(labels))
+    key = term.strip().casefold()
+    return key in exact or key in bare
+
+
+def aat_scope_note(client: PoliteClient, aat_id: str) -> str:
+    q = f"""SELECT ?note WHERE {{
+  aat:{aat_id} crm:P129i_is_subject_of ?n .
+  ?n crm:P2_has_type aat:{AAT_SCOPE_NOTE} ; crm:P72_has_language aat:{AAT_ENGLISH} ;
+     crm:P190_has_symbolic_content ?note .
+}}"""
+    notes = sorted(r["note"] for r in getty(client, q) if r.get("note"))
+    return notes[0] if notes else ""
 
 
 def aat_links(client: PoliteClient, aat_id: str) -> dict[str, list[str]]:
+    """상위(skos:broader)와 연관 관계. 연관은 새 구조에서 속성 지정(E13)의 gvp:aat2xxx 관계로 들어 있다."""
     q = f"""SELECT DISTINCT ?broader ?related WHERE {{
-  {{ aat:{aat_id} gvp:broaderPreferred ?broader }} UNION {{ aat:{aat_id} skos:related ?related }}
+  {{ aat:{aat_id} skos:broader ?broader }}
+  UNION
+  {{ aat:{aat_id} crm:P140i_was_attributed_by ?a .
+    ?a crm:P141_assigned ?related ; crm:P177_assigned_property_of_type ?prop .
+    FILTER(STRSTARTS(STR(?prop), "http://vocab.getty.edu/ontology#aat2")) }}
 }}"""
     broader, related = set(), set()
     for r in getty(client, q):
@@ -189,7 +254,8 @@ def build_concept(
                 "type": "aat",
                 "id": aat_id,
                 "url": f"http://vocab.getty.edu/page/aat/{aat_id}",
-                "match": "exact_label",
+                "match": one["match"] if one else "exact_label",
+                "pref_label": one.get("aat_pref_label", "") if one else "",
                 "verified": True,
             }
         )
@@ -236,15 +302,16 @@ def run(
     counts = term_counts(refs)
     candidates = sorted((t for t, n in counts.items() if n >= min_refs), key=lambda t: (-counts[t], t))
     facet = check_facet(client)
+    names = facet_names(client) if candidates else {}
     found: dict[str, tuple[list[dict[str, Any]], bool, dict[str, list[str]]]] = {}
     for t in candidates:
-        ms = aat_matches(client, t)
+        ms = aat_matches(names, t)
         verified = False
         links: dict[str, list[str]] = {}
         if len(ms) == 1:
-            labels = aat_labels(client, ms[0]["aat_id"])
-            verified = t.casefold() in {lab.casefold() for lab in labels}
+            verified = label_verified(t, aat_labels(client, ms[0]["aat_id"]))
             if verified:
+                ms[0]["scope_note"] = aat_scope_note(client, ms[0]["aat_id"])
                 links = aat_links(client, ms[0]["aat_id"])
         found[t] = (ms, verified, links)
     unique_ids = [m[0]["aat_id"] for m, v, _ in found.values() if len(m) == 1 and v]
@@ -272,6 +339,7 @@ def run(
         path.write_text(yaml.safe_dump(c, allow_unicode=True, sort_keys=False), encoding="utf-8")
     return {
         "facet_label": facet,
+        "facet_concepts": len(names),
         "terms_total": len(counts),
         "candidates": len(candidates),
         "reviewed": sum(1 for c in concepts if c["status"] == "reviewed"),
@@ -292,7 +360,7 @@ def load_styles(styles_dir: Path = STYLES_DIR) -> list[dict[str, Any]]:
 
 
 def style_relations(styles: Sequence[dict[str, Any]]) -> list[dict[str, Any]]:
-    """양식 사이의 IS_A(AAT 상위), RELATED_TO(AAT 연관), INFLUENCED_BY(Wikidata P737). 둘 다 집합 안에 있을 때만."""
+    """양식 사이의 IS_A(AAT 상위 skos:broader), RELATED_TO(AAT 연관 관계 gvp:aat2xxx), INFLUENCED_BY(Wikidata P737). 둘 다 집합 안에 있을 때만."""
     by_aat = {s["aat_id"]: s["id"] for s in styles if s.get("aat_id")}
     by_wd = {s["wikidata_id"]: s["id"] for s in styles if s.get("wikidata_id")}
     rels = []
@@ -306,7 +374,7 @@ def style_relations(styles: Sequence[dict[str, Any]]) -> list[dict[str, Any]]:
                         "from": s["id"],
                         "to": by_aat[b],
                         "tier": "C",
-                        "sources": [{"type": "aat", "property": "gvp:broaderPreferred"}],
+                        "sources": [{"type": "aat", "property": "skos:broader"}],
                     }
                 )
         for r in s.get("aat_related") or []:
@@ -320,7 +388,7 @@ def style_relations(styles: Sequence[dict[str, Any]]) -> list[dict[str, Any]]:
                             "from": a,
                             "to": b,
                             "tier": "C",
-                            "sources": [{"type": "aat", "property": "skos:related"}],
+                            "sources": [{"type": "aat", "property": "gvp:aat2xxx (associative)"}],
                         }
                     )
         for q in s.get("wikidata_influenced_by") or []:
