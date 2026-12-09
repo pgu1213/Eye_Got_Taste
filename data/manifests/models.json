@@ -1,0 +1,35 @@
+{
+ "clip": {
+  "license": null,
+  "model_id": "openai/clip-vit-base-patch16",
+  "name": "openai/clip-vit-base-patch16",
+  "revision": "57c216476eefef5ab752ec549e440a49ae4ae5f3",
+  "weights_file": "pytorch_model.bin",
+  "weights_sha256": "ec89c7b09c749a60aae3c9cd910516f24b58214a7df060b48962d14c469cfbf0"
+ },
+ "csd": {
+  "files": [
+   ".gitattributes",
+   "README.md",
+   "config.json",
+   "pytorch_model.bin"
+  ],
+  "license": "cc-by-4.0",
+  "load": {
+   "ignored": []
+  },
+  "model_id": "tomg-group-umd/CSD-ViT-L",
+  "name": "tomg-group-umd/CSD-ViT-L",
+  "revision": "5bc26a6fb0487f3f00a2a7313135103a005b1b67",
+  "weights_file": "pytorch_model.bin",
+  "weights_sha256": "40e92fad63a361b8136100cd234c42d401ef9b34ff1748234318929ebcc7e7a1"
+ },
+ "siglip2": {
+  "license": "apache-2.0",
+  "model_id": "google/siglip2-base-patch16-224",
+  "name": "google/siglip2-base-patch16-224",
+  "revision": "75de2d55ec2d0b4efc50b3e9ad70dba96a7b2fa2",
+  "weights_file": "model.safetensors",
+  "weights_sha256": "612923381c76ec5a9bed335d1c48827e3f2e506ac31b044b63b2031fadee6a0b"
+ }
+}

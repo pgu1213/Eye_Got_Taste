@@ -360,14 +360,18 @@ class HFModel(ImageModel):
 
     def __init__(self, name: str, repo: str) -> None:
         _torch()
+        from huggingface_hub import list_repo_files
         from transformers import AutoModel, AutoProcessor
 
         self.name = name
         self.model_id = repo
-        self.model = AutoModel.from_pretrained(repo)
+        # main에 safetensors가 없으면 transformers가 변환 PR 리비전의 파일을 대신 받아 쓴다(CLIP이 그렇다).
+        # 그러면 models.json에 적는 파일과 실제로 쓴 파일이 달라지므로, main의 파일만 쓰게 한다.
+        has_st = "model.safetensors" in list_repo_files(repo)
+        self.model = AutoModel.from_pretrained(repo, use_safetensors=has_st)
         self.model.eval()
         self.processor = AutoProcessor.from_pretrained(repo)
-        self.info = _hub_info(repo, ["model.safetensors", "pytorch_model.bin"])
+        self.info = _hub_info(repo, ["model.safetensors"] if has_st else ["pytorch_model.bin"])
 
     def images(self, batch: Sequence[Image.Image]) -> NDArray[np.float32]:
         torch = _torch()
