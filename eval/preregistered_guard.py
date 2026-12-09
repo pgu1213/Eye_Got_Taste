@@ -33,7 +33,12 @@ def check(base: str = "HEAD~1") -> list[str]:
 
     cfg = DEFAULT_CONFIG.to_dict()
     for k, v in (cur.get("engine") or {}).items():
-        if k in cfg and cfg[k] != v.get("value") and not (isinstance(v.get("value"), (int, float)) and float(cfg[k]) == float(v["value"])):  # type: ignore[arg-type]
+        want = v.get("value")
+        have: Any = cfg.get(k)
+        same_number = (
+            isinstance(want, (int, float)) and isinstance(have, (int, float)) and float(have) == float(want)
+        )
+        if k in cfg and have != want and not same_number:
             problems.append(f"엔진 기본값 {k}: EngineConfig {cfg[k]} ≠ 사전 등록 {v.get('value')}")
 
     try:
