@@ -2,7 +2,7 @@ id: style.barbizon_school
 kind: style
 term: Barbizon School
 label:
-  ko: 바르비종 화파
+  ko: 바르비종파
   en: Barbizon School
 definition:
   ko: 19세기 프랑스 미술사조
@@ -43,8 +43,9 @@ sources:
 text_sources:
   label_en: aat_pref_label
   definition_en: aat_scope_note
-  label_ko: wikidata
+  label_ko: manual
   definition_ko: wikidata_description
+  label_ko_wikidata: 바르비종 화파
 aat_broader:
 - '300021494'
 aat_related: []

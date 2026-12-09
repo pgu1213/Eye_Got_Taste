@@ -2,7 +2,7 @@ id: style.pre_columbian
 kind: style
 term: Pre-Columbian
 label:
-  ko: 콜롬버스 이전의 시대
+  ko: 콜럼버스 이전
   en: Pre-Columbian
 definition:
   ko: 유럽과의 접촉 이전의 아메리카의 역사
@@ -32,8 +32,9 @@ sources:
 text_sources:
   label_en: aat_pref_label
   definition_en: aat_scope_note
-  label_ko: wikidata
+  label_ko: manual
   definition_ko: wikidata_description
+  label_ko_wikidata: 콜롬버스 이전의 시대
 aat_broader:
 - '300016617'
 aat_related:

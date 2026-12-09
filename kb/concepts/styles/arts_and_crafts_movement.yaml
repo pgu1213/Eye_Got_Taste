@@ -2,7 +2,7 @@ id: style.arts_and_crafts_movement
 kind: style
 term: Arts and Crafts Movement
 label:
-  ko: 아츠 앤 크래프츠 운동
+  ko: 미술공예운동
   en: Arts and Crafts
 definition:
   ko: An aesthetic and social movement of the late 19th century that originated in
@@ -43,8 +43,9 @@ sources:
 text_sources:
   label_en: aat_pref_label
   definition_en: aat_scope_note
-  label_ko: wikidata
+  label_ko: manual
   definition_ko: fallback_en
+  label_ko_wikidata: 아츠 앤 크래프츠 운동
 aat_broader:
 - '300021191'
 aat_related:

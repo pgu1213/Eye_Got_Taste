@@ -2,7 +2,7 @@ id: style.andean
 kind: style
 term: andean
 label:
-  ko: Andean
+  ko: 안데스
   en: Andean
 definition:
   ko: Andean refers to the cultures, styles, and expressions rooted in the Indigenous
@@ -32,8 +32,9 @@ sources:
 text_sources:
   label_en: aat_pref_label
   definition_en: aat_scope_note
-  label_ko: fallback_en
+  label_ko: manual
   definition_ko: fallback_en
+  label_ko_wikidata: Andean
 aat_broader:
 - '300107964'
 aat_related: []

@@ -1,0 +1,15 @@
+# 화면에 나가는 reviewed 양식의 한국어 이름 (pipeline styles가 Wikidata 이름 대신 이 값을 쓴다)
+# Wikidata 한국어 이름이 없거나(영어로 남음), 건축 항목 이름이거나, 화면에 어색한 표기를 고친다.
+# 2026-12-10 빌드 스레드 요청으로 정함. 원래 Wikidata 값은 개념의 text_sources.label_ko_wikidata에 남는다.
+labels:
+  style.renaissance: 르네상스
+  style.pictorialism: 픽토리얼리즘
+  style.chinoiserie: 시누아즈리
+  style.gothic_revival: 고딕 복고
+  style.arts_and_crafts_movement: 미술공예운동
+  style.barbizon_school: 바르비종파
+  style.post_impressionism: 후기 인상주의
+  style.japanese_culture_or_style: 일본
+  style.pre_columbian: 콜럼버스 이전
+  style.andean: 안데스
+  style.english: 영국

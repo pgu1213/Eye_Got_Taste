@@ -2,7 +2,7 @@ id: style.pictorialism
 kind: style
 term: Pictorialism
 label:
-  ko: Pictorialist
+  ko: 픽토리얼리즘
   en: Pictorialist
 definition:
   ko: Use with reference to the 19th-century movement in photography.
@@ -29,8 +29,9 @@ sources:
 text_sources:
   label_en: aat_pref_label
   definition_en: aat_scope_note
-  label_ko: fallback_en
+  label_ko: manual
   definition_ko: fallback_en
+  label_ko_wikidata: Pictorialist
 aat_broader:
 - '300021494'
 aat_related: []

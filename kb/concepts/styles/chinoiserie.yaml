@@ -2,7 +2,7 @@ id: style.chinoiserie
 kind: style
 term: chinoiserie
 label:
-  ko: 중국 양식
+  ko: 시누아즈리
   en: Chinoiserie
 definition:
   ko: European and American decorative arts and architectural style that reflects
@@ -33,8 +33,9 @@ sources:
 text_sources:
   label_en: aat_pref_label
   definition_en: aat_scope_note
-  label_ko: wikidata
+  label_ko: manual
   definition_ko: fallback_en
+  label_ko_wikidata: 중국 양식
 aat_broader:
 - '300021164'
 aat_related:

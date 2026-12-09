@@ -2,7 +2,7 @@ id: style.renaissance
 kind: style
 term: Renaissance
 label:
-  ko: Renaissance
+  ko: 르네상스
   en: Renaissance
 definition:
   ko: Refers to the intellectual movement, style, and culture that originated in Italy
@@ -32,8 +32,9 @@ sources:
 text_sources:
   label_en: aat_pref_label
   definition_en: aat_scope_note
-  label_ko: fallback_en
+  label_ko: manual
   definition_ko: fallback_en
+  label_ko_wikidata: Renaissance
 aat_broader:
 - '300021031'
 aat_related:

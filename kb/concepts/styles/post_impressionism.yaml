@@ -2,7 +2,7 @@ id: style.post_impressionism
 kind: style
 term: Post-Impressionism
 label:
-  ko: 후기인상주의
+  ko: 후기 인상주의
   en: Post-Impressionist
 definition:
   ko: 프랑스 근대 미술 운동 (1886년~1905년)
@@ -33,8 +33,9 @@ sources:
 text_sources:
   label_en: aat_pref_label
   definition_en: aat_scope_note
-  label_ko: wikidata
+  label_ko: manual
   definition_ko: wikidata_description
+  label_ko_wikidata: 후기인상주의
 aat_broader:
 - '300021494'
 aat_related: []

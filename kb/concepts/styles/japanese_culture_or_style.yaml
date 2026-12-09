@@ -2,7 +2,7 @@ id: style.japanese_culture_or_style
 kind: style
 term: Japanese (culture or style)
 label:
-  ko: 일본의 문화
+  ko: 일본
   en: Japanese
 definition:
   ko: Nationality, periods, cultures, and styles found in Japan, either in historical
@@ -31,8 +31,9 @@ sources:
 text_sources:
   label_en: aat_pref_label
   definition_en: aat_scope_note
-  label_ko: wikidata
+  label_ko: manual
   definition_ko: fallback_en
+  label_ko_wikidata: 일본의 문화
 aat_broader:
 - '300018321'
 aat_related:

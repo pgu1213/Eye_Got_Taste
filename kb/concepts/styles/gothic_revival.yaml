@@ -2,7 +2,7 @@ id: style.gothic_revival
 kind: style
 term: gothic revival
 label:
-  ko: 고딕 리바이벌 건축
+  ko: 고딕 복고
   en: Gothic Revival
 definition:
   ko: Style in architecture and decorative arts characterized by a return to the incorporation
@@ -37,8 +37,9 @@ sources:
 text_sources:
   label_en: aat_pref_label
   definition_en: aat_scope_note
-  label_ko: wikidata
+  label_ko: manual
   definition_ko: fallback_en
+  label_ko_wikidata: 고딕 리바이벌 건축
 aat_broader:
 - '300021442'
 aat_related:

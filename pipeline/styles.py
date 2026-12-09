@@ -26,6 +26,7 @@ from pipeline.http import PoliteClient
 
 ROOT = Path(__file__).resolve().parent.parent
 STYLES_DIR = ROOT / "kb" / "concepts" / "styles"
+LABELS_KO_FILE = Path(__file__).resolve().parent / "sources" / "style_labels_ko.yaml"
 MIN_REFS = 8
 AAT_STYLES_FACET = "300264088"  # Styles and Periods Facet
 GETTY_SPARQL = "https://vocab.getty.edu/sparql"  # 새 끝점. 폼 인코딩 POST만 받는다
@@ -345,6 +346,11 @@ def run(
         aliases[main] = sorted(x for x in terms if x != main)
         alias_of.update(aliases[main])
 
+    labels_ko = (
+        (yaml.safe_load(LABELS_KO_FILE.read_text(encoding="utf-8")) or {}).get("labels") or {}
+        if LABELS_KO_FILE.exists()
+        else {}
+    )
     used: set[str] = set()
     concepts = []
     for t in candidates:
@@ -360,6 +366,10 @@ def run(
         names_all = [t, *aliases.get(t, [])]
         n = term_union_count(refs, names_all)
         c = build_concept(t, n, cid, ms, verified, links, wd.get(aid or "", []), min_refs)
+        if cid in labels_ko:  # 사람이 정한 화면용 한국어 이름
+            c["text_sources"]["label_ko_wikidata"] = c["label"]["ko"]
+            c["label"]["ko"] = labels_ko[cid]
+            c["text_sources"]["label_ko"] = "manual"
         if aliases.get(t):
             c["aliases"] = aliases[t]
             c["sources"][0]["count"] = counts[t]
