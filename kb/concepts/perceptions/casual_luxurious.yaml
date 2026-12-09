@@ -1,0 +1,32 @@
+id: perception.casual_luxurious
+kind: perception
+label:
+  ko: 편안함과 고급스러움
+  en: Casual to luxurious
+definition:
+  ko: 친근하고 편안한지 고급스럽고 격식 있는지
+  en: Whether it feels casual or luxurious
+status: held
+tier: A
+sources:
+- type: model_agreement
+  models:
+  - google/siglip2-base-patch16-224
+  - openai/clip-vit-base-patch16
+  rule: same as A-tier attributes; shown only with an AI-estimate label
+poles:
+  low:
+    ko: 편안한
+    en: casual
+  high:
+    ko: 고급스러운
+    en: luxurious
+prompts:
+  low:
+  - a casual everyday relaxed image
+  - an informal friendly design
+  - a simple homely everyday object
+  high:
+  - a luxurious elegant refined image
+  - an opulent high-end design
+  - a precious and sophisticated object

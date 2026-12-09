@@ -1,0 +1,32 @@
+id: perception.playful_serious
+kind: perception
+label:
+  ko: 장난스러움과 진지함
+  en: Playful to serious
+definition:
+  ko: 가볍고 장난스럽게 느껴지는지 진지하게 느껴지는지
+  en: Whether it feels playful or serious
+status: held
+tier: A
+sources:
+- type: model_agreement
+  models:
+  - google/siglip2-base-patch16-224
+  - openai/clip-vit-base-patch16
+  rule: same as A-tier attributes; shown only with an AI-estimate label
+poles:
+  low:
+    ko: 장난스러운
+    en: playful
+  high:
+    ko: 진지한
+    en: serious
+prompts:
+  low:
+  - a playful whimsical fun image
+  - a cheerful lighthearted design
+  - a cute and funny illustration
+  high:
+  - a serious solemn formal image
+  - a sober and austere design
+  - a grave and dignified composition

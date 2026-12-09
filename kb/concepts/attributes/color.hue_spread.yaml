@@ -1,0 +1,28 @@
+id: attr.color.hue_spread
+kind: attribute
+label:
+  ko: 색상 폭
+  en: Hue range
+definition:
+  ko: 여러 색상이 섞였는지 한 색조로 모였는지
+  en: Whether many hues mix or one hue family dominates
+status: reviewed
+tier: M
+sources:
+- type: measured
+  method: chroma_weighted_circular_variance
+  spec: docs/implementation-plan.md#w1
+poles:
+  low:
+    ko: 한 가지 색조
+    en: one hue family
+  high:
+    ko: 여러 색
+    en: many hues
+chips:
+  low:
+    ko: 한 가지 색조로 모여 있어서
+    en: one hue family
+  high:
+    ko: 여러 색이 어울려서
+    en: many hues together

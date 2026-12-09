@@ -1,0 +1,39 @@
+id: attr.depth.flatness
+kind: attribute
+label:
+  ko: 평면성
+  en: Flatness
+definition:
+  ko: 깊이감 없이 평평하게 보이는지
+  en: Whether the image reads as flat rather than deep
+status: held
+tier: A
+sources:
+- type: model_agreement
+  models:
+  - google/siglip2-base-patch16-224
+  - openai/clip-vit-base-patch16
+  rule: both models top 30% or both bottom 30%; spearman >= 0.5 to become reviewed
+poles:
+  low:
+    ko: 입체적인
+    en: dimensional
+  high:
+    ko: 평면적인
+    en: flat
+chips:
+  low:
+    ko: 입체감이 있어서
+    en: depth and volume
+  high:
+    ko: 평면적이라서
+    en: flat graphic look
+prompts:
+  low:
+  - an image with deep three-dimensional space
+  - a scene with strong perspective and depth
+  - a realistic image with volume and shading
+  high:
+  - a flat two-dimensional graphic image
+  - a flat design with no depth or shading
+  - flat areas of solid colour

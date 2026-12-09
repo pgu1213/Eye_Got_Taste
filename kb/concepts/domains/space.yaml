@@ -1,0 +1,14 @@
+id: domain.space
+kind: domain
+label:
+  ko: 공간
+  en: Space
+definition:
+  ko: 실내와 공간 연출
+  en: Interiors and spatial design
+status: reviewed
+tier: C
+sources:
+- type: authored
+  note: PRD v5.0 전이 분야 목록
+open: false

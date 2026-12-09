@@ -1,0 +1,14 @@
+id: domain.web
+kind: domain
+label:
+  ko: 웹·앱
+  en: Web and app
+definition:
+  ko: 웹사이트와 앱 화면
+  en: Websites and app screens
+status: reviewed
+tier: C
+sources:
+- type: authored
+  note: PRD v5.0 전이 분야 목록
+open: true

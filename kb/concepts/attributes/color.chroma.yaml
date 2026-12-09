@@ -1,0 +1,28 @@
+id: attr.color.chroma
+kind: attribute
+label:
+  ko: 채도
+  en: Chroma
+definition:
+  ko: 색이 얼마나 선명한지
+  en: How vivid the colours are
+status: reviewed
+tier: M
+sources:
+- type: measured
+  method: oklch_chroma_mean
+  spec: docs/implementation-plan.md#w1
+poles:
+  low:
+    ko: 차분한 색
+    en: muted
+  high:
+    ko: 선명한 색
+    en: vivid
+chips:
+  low:
+    ko: 색이 차분해서
+    en: muted colour
+  high:
+    ko: 색이 선명해서
+    en: vivid colour

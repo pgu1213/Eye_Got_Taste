@@ -126,7 +126,9 @@ Eye_Got_Taste/
 | `chips.json` | 참조별 이유 선택지 4~8개 | `{reference_id: [{attribute, pole, text:{ko,en}}]}` |
 | `seeds.json` | 첫 12장 묶음 5개 | `[[reference_id × 12] × 5]` |
 | `applications.web.json` | 웹 적용 규칙과 글꼴 목록 | W1의 규칙 필드 |
-| `images/<id>_480.webp`, `_960.webp` | 표시용 이미지 | WebP |
+| `palettes.npy` | 참조 × 8 × 4. 참조별 OKLab k-평균(k=8) 대표색(L, a, b)과 면적 비율, 면적이 큰 순서. 가이드 팔레트가 이미지 파일 없이 계산되게 함 (2026-12-09 추가) | float32 |
+| `ledger.jsonl` | 릴리스 참조의 권리 장부 사본. 권리 검사가 릴리스 폴더만으로 돌게 함 (2026-12-09 추가) | JSONL |
+| `images/<id>_480.webp`, `_960.webp` | 표시용 이미지. `<id>`의 `:`와 `/`는 `_`로 바꿈(윈도 호환) | WebP |
 
 ### 개념 필드 (`kb/concepts/**.yaml` 한 파일에 하나)
 

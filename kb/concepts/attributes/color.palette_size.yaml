@@ -1,0 +1,28 @@
+id: attr.color.palette_size
+kind: attribute
+label:
+  ko: 색의 가짓수
+  en: Palette size
+definition:
+  ko: 눈에 띄게 다른 색이 몇 가지인지
+  en: How many clearly different colours appear
+status: reviewed
+tier: M
+sources:
+- type: measured
+  method: oklab_kmeans8_area3_de008_count
+  spec: docs/implementation-plan.md#w1
+poles:
+  low:
+    ko: 적은 색
+    en: few colours
+  high:
+    ko: 많은 색
+    en: many colours
+chips:
+  low:
+    ko: 색을 적게 써서
+    en: few colours
+  high:
+    ko: 색을 많이 써서
+    en: many colours

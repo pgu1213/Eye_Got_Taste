@@ -1,0 +1,28 @@
+id: attr.form.straightness
+kind: attribute
+label:
+  ko: 직선성
+  en: Straightness
+definition:
+  ko: 곧은 수평선과 수직선이 얼마나 많은지
+  en: How much the lines run straight and level
+status: reviewed
+tier: M
+sources:
+- type: measured
+  method: orientation_energy_0_90_pm10
+  spec: docs/implementation-plan.md#w1
+poles:
+  low:
+    ko: 자유로운 선
+    en: free lines
+  high:
+    ko: 곧은 선
+    en: straight lines
+chips:
+  low:
+    ko: 선이 자유로워서
+    en: free-flowing lines
+  high:
+    ko: 선이 곧고 반듯해서
+    en: straight, orderly lines
