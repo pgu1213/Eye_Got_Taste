@@ -14,7 +14,6 @@ export default async function Page({
 }) {
   const { id } = await params;
   const { alt } = await searchParams;
-  const layout =
-    alt === "stage" ? "stage" : alt === "ledger" ? "ledger" : "panel";
+  const layout = alt === "stage" ? "stage" : alt === "ledger" ? "ledger" : "panel";
   return <RateScreen sessionId={id} layout={layout} />;
 }

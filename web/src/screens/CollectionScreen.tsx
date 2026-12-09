@@ -12,82 +12,55 @@ import { FieldPlates, IndexList } from "@/screens/alts/CollectionAlts";
 
 type Cluster = Schemas["ClusterSummary"];
 
-function Plate({
-  c,
-  versionId,
-  index,
-  avoid,
-}: {
-  c: Cluster;
-  versionId: string;
-  index: number;
-  avoid?: boolean;
-}) {
+function Plate({ c, versionId, index, avoid }: { c: Cluster; versionId: string; index: number; avoid?: boolean }) {
   const href = `/p/${versionId}/c/${c.id}`;
   return (
-    <article
-      className={`plate${avoid ? " plate--avoid" : ""}`}
-      aria-labelledby={`plate-${c.id}`}
-    >
+    <article className={`plate${avoid ? " plate--avoid" : ""}`} aria-labelledby={`plate-${c.id}`}>
       <div className="plate__inner">
-        <ul
-          className="thumbs plate__images"
-          style={{ ["--cols" as string]: avoid ? 3 : 2 }}
-        >
-          {c.images.slice(0, avoid ? 3 : 4).map((img, j) => (
-            <li key={img.id}>
-              <RefImage
-                image={img}
-                alt={t("collection.imageAlt", { title: c.title.ko, j: j + 1 })}
-              />
-            </li>
-          ))}
-        </ul>
-        <div className="plate__body">
-          <h3 className="plate__title" id={`plate-${c.id}`}>
-            <Link href={href}>{c.title.ko}</Link>
-          </h3>
-          <div className="tag-row">
-            <StrengthTag value={c.display_tier} />
-            <StatusTag value={c.status} />
-            {c.carried_over ? (
-              <span className="tag">{t("collection.carried")}</span>
-            ) : null}
-            {c.ai_only ? (
-              <span className="tag tag--tier-A">{t("collection.aiOnly")}</span>
-            ) : null}
-          </div>
-          <p className="plate__meta mono">
-            {t("collection.size", { n: c.size })} ·{" "}
-            {t("collection.stability", { v: fmtNum(c.stability) })}
-          </p>
-          <dl className="attr-list">
-            {c.attributes.slice(0, 4).map((a, i) => (
-              <div key={`${a.id}-${a.pole}`}>
-                <dt>{a.label.ko}</dt>
-                <dd className="attr-list__pole">
-                  {avoid ? (
-                    <span>{a.pole_label.ko}</span>
-                  ) : (
-                    <span
-                      className="mark mark--draw"
-                      style={{ ["--i" as string]: index * 2 + i }}
-                    >
-                      {a.pole_label.ko}
-                    </span>
-                  )}
-                </dd>
-                <dd>
-                  <TierTag tier={a.tier} label={a.tier_label} />
-                </dd>
-              </div>
-            ))}
-          </dl>
-          <Link className="plate__more" href={href}>
-            {t("collection.detail")}
-            <Icon name="arrowRight" />
-          </Link>
+      <ul className="thumbs plate__images" style={{ ["--cols" as string]: avoid ? 3 : 2 }}>
+        {c.images.slice(0, avoid ? 3 : 4).map((img, j) => (
+          <li key={img.id}>
+            <RefImage image={img} alt={t("collection.imageAlt", { title: c.title.ko, j: j + 1 })} />
+          </li>
+        ))}
+      </ul>
+      <div className="plate__body">
+        <h3 className="plate__title" id={`plate-${c.id}`}>
+          <Link href={href}>{c.title.ko}</Link>
+        </h3>
+        <div className="tag-row">
+          <StrengthTag value={c.display_tier} />
+          <StatusTag value={c.status} />
+          {c.carried_over ? <span className="tag">{t("collection.carried")}</span> : null}
+          {c.ai_only ? <span className="tag tag--tier-A">{t("collection.aiOnly")}</span> : null}
         </div>
+        <p className="plate__meta mono">
+          {t("collection.size", { n: c.size })} · {t("collection.stability", { v: fmtNum(c.stability) })}
+        </p>
+        <dl className="attr-list">
+          {c.attributes.slice(0, 4).map((a, i) => (
+            <div key={`${a.id}-${a.pole}`}>
+              <dt>{a.label.ko}</dt>
+              <dd className="attr-list__pole">
+                {avoid ? (
+                  <span>{a.pole_label.ko}</span>
+                ) : (
+                  <span className="mark mark--draw" style={{ ["--i" as string]: index * 2 + i }}>
+                    {a.pole_label.ko}
+                  </span>
+                )}
+              </dd>
+              <dd>
+                <TierTag tier={a.tier} label={a.tier_label} />
+              </dd>
+            </div>
+          ))}
+        </dl>
+        <Link className="plate__more" href={href}>
+          {t("collection.detail")}
+          <Icon name="arrowRight" />
+        </Link>
+      </div>
       </div>
     </article>
   );
@@ -102,11 +75,7 @@ export function CollectionScreen({
 }) {
   const data = useResource(
     () =>
-      unwrap(
-        api.GET("/api/v1/profile-versions/{version_id}", {
-          params: { path: { version_id: versionId } },
-        }),
-      ),
+      unwrap(api.GET("/api/v1/profile-versions/{version_id}", { params: { path: { version_id: versionId } } })),
     [versionId],
   );
 
@@ -136,9 +105,7 @@ export function CollectionScreen({
       <header className="page-head">
         <h1>{t("collection.title")}</h1>
         <div className="page-head__meta">
-          <span className="mono">
-            {t("collection.version", { n: v.version.number })}
-          </span>
+          <span className="mono">{t("collection.version", { n: v.version.number })}</span>
           <StatusTag value={status} />
           <span className="mono">
             {t("collection.counts", {
@@ -175,38 +142,26 @@ export function CollectionScreen({
       <section className="section" aria-labelledby="likes-title">
         <header className="section__row">
           <h2 id="likes-title">{t("collection.clusters")}</h2>
-          <span className="mono muted">
-            {t("collection.clustersCount", { n: v.clusters.length })}
-          </span>
+          <span className="mono muted">{t("collection.clustersCount", { n: v.clusters.length })}</span>
         </header>
         {v.clusters.length === 0 ? (
-          <EmptyState
-            title={t("collection.emptyTitle")}
-            body={t("collection.emptyBody")}
-            as="h3"
-          >
+          <EmptyState title={t("collection.emptyTitle")} body={t("collection.emptyBody")} as="h3">
             <Link className="btn" href="/start">
               {t("collection.rateMore")}
             </Link>
           </EmptyState>
-        ) : layout === "index" ? (
-          <IndexList
-            clusters={v.clusters}
-            versionId={versionId}
-            canGuide={status === "approved"}
-          />
-        ) : layout === "field" ? (
-          <FieldPlates
-            clusters={v.clusters}
-            versionId={versionId}
-            canGuide={status === "approved"}
-          />
         ) : (
-          <div className="plates">
-            {v.clusters.map((c, i) => (
-              <Plate key={c.id} c={c} versionId={versionId} index={i} />
-            ))}
-          </div>
+          layout === "index" ? (
+            <IndexList clusters={v.clusters} versionId={versionId} canGuide={status === "approved"} />
+          ) : layout === "field" ? (
+            <FieldPlates clusters={v.clusters} versionId={versionId} canGuide={status === "approved"} />
+          ) : (
+            <div className="plates">
+              {v.clusters.map((c, i) => (
+                <Plate key={c.id} c={c} versionId={versionId} index={i} />
+              ))}
+            </div>
+          )
         )}
       </section>
 
@@ -217,12 +172,7 @@ export function CollectionScreen({
             <p>{t("collection.avoidLead")}</p>
           </header>
           {layout === "index" || layout === "field" ? (
-            <IndexList
-              clusters={v.avoid}
-              versionId={versionId}
-              avoid
-              canGuide={false}
-            />
+            <IndexList clusters={v.avoid} versionId={versionId} avoid canGuide={false} />
           ) : (
             <div className="plates plates--avoid">
               {v.avoid.map((c, i) => (
@@ -242,10 +192,7 @@ export function CollectionScreen({
           <ul className="thumbs" style={{ ["--cols" as string]: 8 }}>
             {v.unclustered.map((img, j) => (
               <li key={img.id}>
-                <RefImage
-                  image={img}
-                  alt={t("collection.unclusteredAlt", { j: j + 1 })}
-                />
+                <RefImage image={img} alt={t("collection.unclusteredAlt", { j: j + 1 })} />
               </li>
             ))}
           </ul>
@@ -269,9 +216,7 @@ export function CollectionScreen({
             {t("collection.rateMore")}
           </Link>
         </div>
-        {status === "draft" ? (
-          <p className="muted">{t("collection.guideLocked")}</p>
-        ) : null}
+        {status === "draft" ? <p className="muted">{t("collection.guideLocked")}</p> : null}
       </div>
     </div>
   );

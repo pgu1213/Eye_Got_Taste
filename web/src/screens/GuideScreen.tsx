@@ -1,22 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import {
-  type CSSProperties,
-  type FormEvent,
-  type KeyboardEvent,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
-import {
-  type ApiFailure,
-  api,
-  type Schemas,
-  toFailure,
-  unwrap,
-} from "@/api/client";
+import { type CSSProperties, type FormEvent, type KeyboardEvent, useEffect, useMemo, useRef, useState } from "react";
+import { type ApiFailure, api, type Schemas, toFailure, unwrap } from "@/api/client";
 import { Icon } from "@/components/Icon";
 import { Markdown } from "@/components/Markdown";
 import { ErrorState, InlineError, Loading } from "@/components/States";
@@ -24,11 +10,7 @@ import { TierTag } from "@/components/Tags";
 import { useToast } from "@/components/Toast";
 import { fmtDate, t } from "@/lib/i18n";
 import { useResource } from "@/lib/useResource";
-import {
-  GuideRequestFirst,
-  GuideSpread,
-  GuideTabs,
-} from "@/screens/alts/GuideAlts";
+import { GuideRequestFirst, GuideSpread, GuideTabs } from "@/screens/alts/GuideAlts";
 
 type Guide = Schemas["GuideOut"];
 type Validator = Schemas["ValidatorResult"];
@@ -75,21 +57,14 @@ export function asRow(x: Record<string, unknown>): EvidenceRow {
     rule_status: typeof x.rule_status === "string" ? x.rule_status : null,
     references: Array.isArray(x.references) ? x.references.map(String) : [],
     adjusted: typeof x.adjusted === "boolean" ? x.adjusted : null,
-    attributes: Array.isArray(x.attributes)
-      ? (x.attributes as EvidenceRow["attributes"])
-      : [],
+    attributes: Array.isArray(x.attributes) ? (x.attributes as EvidenceRow["attributes"]) : [],
   };
 }
 
 export function Preview({ guide }: { guide: Guide }) {
   const style = useMemo(() => cssVars(guide.css) as CSSProperties, [guide.css]);
   return (
-    <div
-      className="pv"
-      style={style}
-      role="img"
-      aria-label={t("guide.previewLead")}
-    >
+    <div className="pv" style={style} role="img" aria-label={t("guide.previewLead")}>
       <div className="pv__nav" aria-hidden="true">
         <span className="pv__brand">Studio</span>
         <span className="pv__links">
@@ -103,9 +78,7 @@ export function Preview({ guide }: { guide: Guide }) {
         <p className="pv__body">{t("guide.pvBody")}</p>
         <div className="pv__actions">
           <span className="pv__btn">{t("guide.pvPrimary")}</span>
-          <span className="pv__btn pv__btn--ghost">
-            {t("guide.pvSecondary")}
-          </span>
+          <span className="pv__btn pv__btn--ghost">{t("guide.pvSecondary")}</span>
         </div>
       </div>
       <div className="pv__grid" aria-hidden="true">
@@ -152,12 +125,7 @@ export function ValidationList({ items }: { items: Validator[] }) {
 export function EvidenceTable({ guide }: { guide: Guide }) {
   const rows = guide.evidence.map(asRow);
   return (
-    <div
-      className="table-wrap"
-      tabIndex={0}
-      role="region"
-      aria-label={t("guide.evidence")}
-    >
+    <div className="table-wrap" tabIndex={0} role="region" aria-label={t("guide.evidence")}>
       <table className="table evidence-table">
         <caption className="sr-only">{t("guide.evidence")}</caption>
         <thead>
@@ -177,45 +145,25 @@ export function EvidenceTable({ guide }: { guide: Guide }) {
               </th>
               <td className="evidence-table__value">
                 {r.type === "color" ? (
-                  <span
-                    className="swatch"
-                    style={{ background: r.value }}
-                    aria-hidden="true"
-                  />
+                  <span className="swatch" style={{ background: r.value }} aria-hidden="true" />
                 ) : null}
                 <span className="mono">{r.value}</span>
               </td>
               <td>
-                <span
-                  className={r.from_taste ? "evidence-table__taste" : "muted"}
-                >
+                <span className={r.from_taste ? "evidence-table__taste" : "muted"}>
                   {r.from_taste ? t("guide.fromTaste") : t("guide.default")}
                 </span>
                 {r.rule_status === "draft" ? (
-                  <span className="tag evidence-table__flag">
-                    {t("guide.draftRule")}
-                  </span>
+                  <span className="tag evidence-table__flag">{t("guide.draftRule")}</span>
                 ) : null}
-                {r.adjusted ? (
-                  <span className="evidence-table__note muted">
-                    {t("guide.adjusted")}
-                  </span>
-                ) : null}
+                {r.adjusted ? <span className="evidence-table__note muted">{t("guide.adjusted")}</span> : null}
                 {r.attributes.length ? (
                   <span className="evidence-table__attrs">
-                    {r.attributes
-                      .map((a) => `${a.label.ko}: ${a.pole_label.ko}`)
-                      .join(", ")}
+                    {r.attributes.map((a) => `${a.label.ko}: ${a.pole_label.ko}`).join(", ")}
                   </span>
                 ) : null}
               </td>
-              <td>
-                {r.tier ? (
-                  <TierTag tier={r.tier} />
-                ) : (
-                  <span className="muted">-</span>
-                )}
-              </td>
+              <td>{r.tier ? <TierTag tier={r.tier} /> : <span className="muted">-</span>}</td>
               <td>
                 {r.references.length ? (
                   <span className="ref-strip">
@@ -230,9 +178,7 @@ export function EvidenceTable({ guide }: { guide: Guide }) {
                         loading="lazy"
                       />
                     ))}
-                    <span className="mono muted">
-                      {t("guide.refsCount", { n: r.references.length })}
-                    </span>
+                    <span className="mono muted">{t("guide.refsCount", { n: r.references.length })}</span>
                   </span>
                 ) : (
                   <span className="muted">-</span>
@@ -325,39 +271,20 @@ export function Briefs({ guide }: { guide: Guide }) {
             </button>
           ))}
         </div>
-        <div
-          className="seg"
-          role="group"
-          aria-label={t("guide.langKo") + " / " + t("guide.langEn")}
-        >
+        <div className="seg" role="group" aria-label={t("guide.langKo") + " / " + t("guide.langEn")}>
           {(["ko", "en"] as const).map((l) => (
-            <button
-              key={l}
-              type="button"
-              aria-pressed={lang === l}
-              onClick={() => setLang(l)}
-            >
+            <button key={l} type="button" aria-pressed={lang === l} onClick={() => setLang(l)}>
               {l === "ko" ? t("guide.langKo") : t("guide.langEn")}
             </button>
           ))}
         </div>
       </div>
-      <div
-        id="brief-panel"
-        role="tabpanel"
-        aria-labelledby={`brief-tab-${target}`}
-        className="briefs__panel"
-      >
+      <div id="brief-panel" role="tabpanel" aria-labelledby={`brief-tab-${target}`} className="briefs__panel">
         {text === undefined && !err ? <Loading /> : null}
         {text !== undefined ? (
           <>
             <div className="briefs__tools">
-              <button
-                type="button"
-                className="btn btn--sm"
-                onClick={copy}
-                data-testid="copy-brief"
-              >
+              <button type="button" className="btn btn--sm" onClick={copy} data-testid="copy-brief">
                 <Icon name={copied ? "check" : "copy"} />
                 {copied ? t("guide.copied") : t("guide.copy")}
               </button>
@@ -373,28 +300,16 @@ export function Briefs({ guide }: { guide: Guide }) {
   );
 }
 
-function GuideView({
-  guide,
-  titleOf,
-}: {
-  guide: Guide;
-  titleOf: (id: string | null) => string;
-}) {
+function GuideView({ guide, titleOf }: { guide: Guide; titleOf: (id: string | null) => string }) {
   return (
     <div className="guide-view">
       <header className="guide-view__head">
         <h2>
           {titleOf(guide.primary_cluster_id)}
-          {guide.secondary_cluster_id ? (
-            <span className="muted">
-              {" "}
-              + {titleOf(guide.secondary_cluster_id)}
-            </span>
-          ) : null}
+          {guide.secondary_cluster_id ? <span className="muted"> + {titleOf(guide.secondary_cluster_id)}</span> : null}
         </h2>
         <p className="mono muted guide-view__meta">
-          {t("guide.kb", { v: guide.kb_version })} ·{" "}
-          {t("guide.hash", { hash: guide.content_hash.slice(0, 12) })} ·{" "}
+          {t("guide.kb", { v: guide.kb_version })} · {t("guide.hash", { hash: guide.content_hash.slice(0, 12) })} ·{" "}
           {fmtDate(guide.created_at)}
         </p>
       </header>
@@ -434,19 +349,11 @@ function GuideView({
       <section className="section" aria-labelledby="dl-title">
         <h2 id="dl-title">{t("guide.downloads")}</h2>
         <div className="actions" style={{ marginTop: 16 }}>
-          <a
-            className="btn btn--ghost"
-            href={`/api/v1/guides/${guide.id}/tokens?format=dtcg`}
-            download
-          >
+          <a className="btn btn--ghost" href={`/api/v1/guides/${guide.id}/tokens?format=dtcg`} download>
             <Icon name="download" />
             {t("guide.dtcg")}
           </a>
-          <a
-            className="btn btn--ghost"
-            href={`/api/v1/guides/${guide.id}/tokens?format=css`}
-            download
-          >
+          <a className="btn btn--ghost" href={`/api/v1/guides/${guide.id}/tokens?format=css`} download>
             <Icon name="download" />
             {t("guide.css")}
           </a>
@@ -528,25 +435,19 @@ export function GuideScreen({
   const { version, guides } = data.data;
   const likes = version.clusters;
   const approved = version.version.status === "approved";
-  const titleOf = (id: string | null) =>
-    likes.find((c) => c.id === id)?.title.ko ?? "";
+  const titleOf = (id: string | null) => likes.find((c) => c.id === id)?.title.ko ?? "";
   const want = wanted && likes.some((c) => c.id === wanted) ? wanted : null;
   // 묶음을 정해서 왔으면 그 묶음이 주 묶음인 가이드를 보여 주고, 없으면 만들기 양식을 그 묶음으로 채워 둔다
   const current =
     guides.find((g) => g.id === selected) ??
     (want
-      ? (guides.find(
-          (g) => g.primary_cluster_id === want && !g.secondary_cluster_id,
-        ) ??
+      ? (guides.find((g) => g.primary_cluster_id === want && !g.secondary_cluster_id) ??
         guides.find((g) => g.primary_cluster_id === want) ??
         null)
       : (guides[0] ?? null));
   // 고르기 전에는 지금 보고 있는 가이드의 조합을 보여 준다
-  const prim =
-    primary ?? want ?? current?.primary_cluster_id ?? likes[0]?.id ?? null;
-  const secondary =
-    secondaryPick ??
-    (primary === null ? (current?.secondary_cluster_id ?? "") : "");
+  const prim = primary ?? want ?? current?.primary_cluster_id ?? likes[0]?.id ?? null;
+  const secondary = secondaryPick ?? (primary === null ? (current?.secondary_cluster_id ?? "") : "");
 
   const create = async (e: FormEvent) => {
     e.preventDefault();
@@ -575,8 +476,7 @@ export function GuideScreen({
     } catch (x) {
       const f = toFailure(x);
       const detail = f.detail as { validation?: Validator[] } | undefined;
-      if (f.code === "validation_failed" && detail?.validation)
-        setBlocked(detail.validation);
+      if (f.code === "validation_failed" && detail?.validation) setBlocked(detail.validation);
       else setErr(f);
     } finally {
       setBusy(false);
@@ -605,8 +505,7 @@ export function GuideScreen({
                 <span>
                   <span className="choice__title">{c.title.ko}</span>
                   <span className="choice__body" style={{ display: "block" }}>
-                    {t("collection.size", { n: c.size })} ·{" "}
-                    {t("collection.strengthLabel")}{" "}
+                    {t("collection.size", { n: c.size })} · {t("collection.strengthLabel")}{" "}
                     {t(`strength.${c.display_tier}`)}
                   </span>
                 </span>
@@ -708,9 +607,7 @@ export function GuideScreen({
               <li key={g.id}>
                 <span>
                   {titleOf(g.primary_cluster_id)}
-                  {g.secondary_cluster_id
-                    ? ` + ${titleOf(g.secondary_cluster_id)}`
-                    : ""}
+                  {g.secondary_cluster_id ? ` + ${titleOf(g.secondary_cluster_id)}` : ""}
                   <span className="mono muted"> · {fmtDate(g.created_at)}</span>
                 </span>
                 <button
@@ -736,11 +633,7 @@ export function GuideScreen({
         ) : layout === "spread" ? (
           <GuideSpread guide={current} titleOf={titleOf} key={current.id} />
         ) : layout === "request" ? (
-          <GuideRequestFirst
-            guide={current}
-            titleOf={titleOf}
-            key={current.id}
-          />
+          <GuideRequestFirst guide={current} titleOf={titleOf} key={current.id} />
         ) : (
           <GuideView guide={current} titleOf={titleOf} key={current.id} />
         )

@@ -16,9 +16,7 @@ type Show = Schemas["ShowcaseItem"];
 
 function Actions() {
   const { me } = useAppData();
-  const active = me?.sessions.find(
-    (s) => s.state === "active" && s.entry_path !== "transfer",
-  );
+  const active = me?.sessions.find((s) => s.state === "active" && s.entry_path !== "transfer");
   const draft = me?.profile.drafts[0];
   const approved = me?.profile.approved;
   return (
@@ -53,12 +51,8 @@ function Actions() {
       )}
       {draft || approved ? (
         <p className="hero__links">
-          {draft ? (
-            <Link href={`/p/${draft.id}/review`}>{t("home.review")}</Link>
-          ) : null}
-          {approved ? (
-            <Link href={`/p/${approved.id}`}>{t("home.collection")}</Link>
-          ) : null}
+          {draft ? <Link href={`/p/${draft.id}/review`}>{t("home.review")}</Link> : null}
+          {approved ? <Link href={`/p/${approved.id}`}>{t("home.collection")}</Link> : null}
         </p>
       ) : null}
     </div>
@@ -69,27 +63,13 @@ function Title({ mark = true }: { mark?: boolean }) {
   return (
     <h1 className="l-title">
       {t("home.titleBefore")}
-      {mark ? (
-        <span className="mark mark--draw">{t("home.titleMark")}</span>
-      ) : (
-        t("home.titleMark")
-      )}
+      {mark ? <span className="mark mark--draw">{t("home.titleMark")}</span> : t("home.titleMark")}
       {t("home.titleAfter")}
     </h1>
   );
 }
 
-function Img({
-  s,
-  sizes,
-  alt,
-  fit = "contain",
-}: {
-  s: Show;
-  sizes: string;
-  alt: string;
-  fit?: "contain" | "cover";
-}) {
+function Img({ s, sizes, alt, fit = "contain" }: { s: Show; sizes: string; alt: string; fit?: "contain" | "cover" }) {
   const im = s.image;
   return (
     <img
@@ -109,12 +89,7 @@ function Img({
 function Credit({ s }: { s: Show }) {
   if (!s.image.source) return null;
   return s.image.source_url ? (
-    <a
-      className="l-credit mono"
-      href={s.image.source_url}
-      target="_blank"
-      rel="noreferrer"
-    >
+    <a className="l-credit mono" href={s.image.source_url} target="_blank" rel="noreferrer">
       {s.image.source}
       <Icon name="external" />
     </a>
@@ -129,8 +104,8 @@ function KbLine() {
   return (
     <p className="l-kb mono">
       {t("footer.kb", { version: meta.kb_version })} ·{" "}
-      {t("footer.refs", { n: meta.release.references.toLocaleString("ko-KR") })}{" "}
-      · 시카고 미술관, 클리블랜드 미술관 · 모두 CC0
+      {t("footer.refs", { n: meta.release.references.toLocaleString("ko-KR") })} · 시카고 미술관, 클리블랜드 미술관 ·
+      모두 CC0
     </p>
   );
 }
@@ -180,19 +155,12 @@ export function HomeContents() {
                 <ul>
                   {g.map((s, i) => (
                     <li key={s.image.id}>
-                      <Img
-                        s={s}
-                        sizes="120px"
-                        alt={`묶음 ${gi + 1}의 이미지 ${i + 1}`}
-                        fit="cover"
-                      />
+                      <Img s={s} sizes="120px" alt={`묶음 ${gi + 1}의 이미지 ${i + 1}`} fit="cover" />
                     </li>
                   ))}
                 </ul>
                 <figcaption className="mono">
-                  {gi === 0
-                    ? "묶음 A · 곧은 선, 좌우 대칭"
-                    : "묶음 B · 선명한 색, 평면적인"}
+                  {gi === 0 ? "묶음 A · 곧은 선, 좌우 대칭" : "묶음 B · 선명한 색, 평면적인"}
                 </figcaption>
               </figure>
             ))}
@@ -217,13 +185,7 @@ export function HomeContents() {
               <div key={k}>
                 <dt className="mono">{k}</dt>
                 <dd className="mono">
-                  {v?.startsWith("#") ? (
-                    <span
-                      className="swatch"
-                      style={{ background: v }}
-                      aria-hidden="true"
-                    />
-                  ) : null}
+                  {v?.startsWith("#") ? <span className="swatch" style={{ background: v }} aria-hidden="true" /> : null}
                   {v}
                 </dd>
               </div>
@@ -253,36 +215,24 @@ export function HomeAnnotated() {
       {cur ? (
         <figure className="anno__plate" aria-labelledby="anno-cap">
           <div className="anno__frame">
-            <Img
-              s={cur}
-              sizes="(min-width: 1000px) 36vw, 92vw"
-              alt="지식 베이스의 예시 이미지"
-            />
+            <Img s={cur} sizes="(min-width: 1000px) 36vw, 92vw" alt="지식 베이스의 예시 이미지" />
           </div>
           <figcaption className="anno__notes" id="anno-cap">
             <p className="anno__label">이 이미지에서 찾은 특징</p>
             <ol>
               {cur.notes.slice(0, 4).map((n, i) => (
                 <li key={n.attribute}>
-                  <span className="anno__i mono">
-                    {String(i + 1).padStart(2, "0")}
-                  </span>
+                  <span className="anno__i mono">{String(i + 1).padStart(2, "0")}</span>
                   <span className="anno__pole">{n.pole_label.ko}</span>
                   {/* 방향 이름과 속성 이름이 거의 같으면(기하학적인, 기하학성) 한 번만 보인다 */}
-                  {n.pole_label.ko.slice(0, 2) ===
-                  n.attribute_label.ko.slice(0, 2) ? null : (
+                  {n.pole_label.ko.slice(0, 2) === n.attribute_label.ko.slice(0, 2) ? null : (
                     <span className="anno__attr">{n.attribute_label.ko}</span>
                   )}
-                  <span className={`tag tag--tier-${n.tier}`}>
-                    {n.tier_label}
-                  </span>
+                  <span className={`tag tag--tier-${n.tier}`}>{n.tier_label}</span>
                 </li>
               ))}
             </ol>
-            <p className="anno__foot">
-              좋다고 한 이미지들에서 같은 특징이 되풀이되면 하나의 취향 묶음이
-              돼요.
-            </p>
+            <p className="anno__foot">좋다고 한 이미지들에서 같은 특징이 되풀이되면 하나의 취향 묶음이 돼요.</p>
             <Credit s={cur} />
           </figcaption>
         </figure>
@@ -332,22 +282,12 @@ export function HomeContact() {
       <div className="wrap">
         <ul className="contact__sheet" aria-label="평가할 이미지 예">
           {show.slice(0, 16).map((s, i) => (
-            <li
-              key={s.image.id}
-              className={picked.has(i) ? "is-picked" : undefined}
-            >
-              <Img
-                s={s}
-                sizes="(min-width: 1000px) 150px, 30vw"
-                alt={`예시 이미지 ${i + 1}`}
-                fit="cover"
-              />
+            <li key={s.image.id} className={picked.has(i) ? "is-picked" : undefined}>
+              <Img s={s} sizes="(min-width: 1000px) 150px, 30vw" alt={`예시 이미지 ${i + 1}`} fit="cover" />
               <span className="contact__idx mono" aria-hidden="true">
                 {String(i + 1).padStart(2, "0")}
               </span>
-              {picked.has(i) ? (
-                <span className="contact__score mono">+2</span>
-              ) : null}
+              {picked.has(i) ? <span className="contact__score mono">+2</span> : null}
             </li>
           ))}
         </ul>

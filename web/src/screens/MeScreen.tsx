@@ -49,9 +49,7 @@ export function MeScreen() {
   const me = data.data;
   const user = me.user;
   const active = me.sessions.filter((s) => s.state !== "finished");
-  const finished = me.sessions.filter(
-    (s) => s.state === "finished" && s.finished_version_id,
-  );
+  const finished = me.sessions.filter((s) => s.state === "finished" && s.finished_version_id);
   const { approved, drafts, history } = me.profile;
   const hasAnything = !!user || me.sessions.length > 0 || history.length > 0;
 
@@ -91,17 +89,10 @@ export function MeScreen() {
           <div className="stack" style={{ marginTop: 16 }}>
             <p>
               {t("me.signedIn", { email: user.email })}{" "}
-              {user.role === "admin" ? (
-                <span className="tag">{t("me.role_admin")}</span>
-              ) : null}
+              {user.role === "admin" ? <span className="tag">{t("me.role_admin")}</span> : null}
             </p>
             <div className="actions">
-              <button
-                type="button"
-                className="btn btn--ghost btn--sm"
-                onClick={logout}
-                disabled={busy}
-              >
+              <button type="button" className="btn btn--ghost btn--sm" onClick={logout} disabled={busy}>
                 {t("me.logout")}
               </button>
             </div>
@@ -141,14 +132,9 @@ export function MeScreen() {
               <li key={s.id}>
                 <span className="me-list__main">
                   <span className="me-list__title">
-                    {t("me.sessionLine", {
-                      path: tMaybe(`entry.${s.entry_path}`, s.entry_path),
-                      n: s.ratings,
-                    })}
+                    {t("me.sessionLine", { path: tMaybe(`entry.${s.entry_path}`, s.entry_path), n: s.ratings })}
                   </span>
-                  <span className="me-list__meta mono">
-                    {fmtDate(s.updated_at)}
-                  </span>
+                  <span className="me-list__meta mono">{fmtDate(s.updated_at)}</span>
                 </span>
                 <Link className="btn btn--sm" href={`/s/${s.id}/rate`}>
                   {t("me.continue")}
@@ -172,11 +158,7 @@ export function MeScreen() {
               <li key={v.id}>
                 <span className="me-list__main">
                   <span className="me-list__title">
-                    {t("me.draftLine", {
-                      n: v.number,
-                      c: v.cluster_count,
-                      date: fmtDate(v.created_at),
-                    })}
+                    {t("me.draftLine", { n: v.number, c: v.cluster_count, date: fmtDate(v.created_at) })}
                   </span>
                 </span>
                 <span className="actions">
@@ -203,15 +185,10 @@ export function MeScreen() {
                   {t("collection.version", { n: approved.number })} ·{" "}
                   {t("collection.clustersCount", { n: approved.cluster_count })}
                 </span>
-                <span className="me-list__meta mono">
-                  {fmtDate(approved.decided_at ?? approved.created_at)}
-                </span>
+                <span className="me-list__meta mono">{fmtDate(approved.decided_at ?? approved.created_at)}</span>
               </span>
               <span className="actions">
-                <Link
-                  className="btn btn--ghost btn--sm"
-                  href={`/p/${approved.id}`}
-                >
+                <Link className="btn btn--ghost btn--sm" href={`/p/${approved.id}`}>
                   {t("home.collection")}
                 </Link>
                 <Link className="btn btn--sm" href={`/p/${approved.id}/guide`}>
@@ -239,12 +216,10 @@ export function MeScreen() {
               <li key={v.id}>
                 <span className="me-list__main">
                   <span className="me-list__title">
-                    {t("collection.version", { n: v.number })}{" "}
-                    <StatusTag value={v.status} />
+                    {t("collection.version", { n: v.number })} <StatusTag value={v.status} />
                   </span>
                   <span className="me-list__meta mono">
-                    {fmtDate(v.created_at)} ·{" "}
-                    {t("collection.clustersCount", { n: v.cluster_count })}
+                    {fmtDate(v.created_at)} · {t("collection.clustersCount", { n: v.cluster_count })}
                   </span>
                 </span>
                 <Link className="btn btn--ghost btn--sm" href={`/p/${v.id}`}>
@@ -260,19 +235,12 @@ export function MeScreen() {
         <section className="section" aria-labelledby="delete-title">
           <div className="me__danger">
             <h2 id="delete-title">{t("me.deleteTitle")}</h2>
-            <p className="muted">
-              {user ? t("me.deleteBody") : t("me.deleteAnonBody")}
-            </p>
+            <p className="muted">{user ? t("me.deleteBody") : t("me.deleteAnonBody")}</p>
             {confirming ? (
               <div className="confirm" role="group" aria-labelledby="confirm-q">
                 <strong id="confirm-q">{t("me.deleteConfirm")}</strong>
                 <div className="actions">
-                  <button
-                    type="button"
-                    className="btn btn--danger btn--sm"
-                    onClick={remove}
-                    disabled={busy}
-                  >
+                  <button type="button" className="btn btn--danger btn--sm" onClick={remove} disabled={busy}>
                     {t("me.deleteYes")}
                   </button>
                   <button

@@ -7,8 +7,7 @@ import { useResource } from "@/lib/useResource";
 
 export function show(v: unknown): string {
   if (v === null || v === undefined) return "-";
-  if (typeof v === "number")
-    return Number.isInteger(v) ? String(v) : v.toFixed(3);
+  if (typeof v === "number") return Number.isInteger(v) ? String(v) : v.toFixed(3);
   if (typeof v === "string" || typeof v === "boolean") return String(v);
   return JSON.stringify(v);
 }
@@ -31,8 +30,7 @@ function KV({ obj }: { obj: Record<string, unknown> }) {
 export function AdminOverview() {
   const data = useResource(() => unwrap(api.GET("/api/v1/admin/overview")), []);
   const head = <h1 className="admin__title">{t("admin.overview")}</h1>;
-  if (data.status === "error")
-    return <ErrorState error={data.error} onRetry={data.reload} />;
+  if (data.status === "error") return <ErrorState error={data.error} onRetry={data.reload} />;
   if (data.status === "loading")
     return (
       <>

@@ -23,10 +23,7 @@ type Row = {
 export function AdminAgreement() {
   const [round, setRound] = useState(1);
   const data = useResource(
-    () =>
-      unwrap(
-        api.GET("/api/v1/admin/agreement", { params: { query: { round } } }),
-      ),
+    () => unwrap(api.GET("/api/v1/admin/agreement", { params: { query: { round } } })),
     [round],
   );
   return (
@@ -36,12 +33,7 @@ export function AdminAgreement() {
       <div className="admin-filters">
         <div className="field">
           <label htmlFor="agree-round">{t("admin.annotRound")}</label>
-          <select
-            id="agree-round"
-            className="select"
-            value={round}
-            onChange={(e) => setRound(Number(e.target.value))}
-          >
+          <select id="agree-round" className="select" value={round} onChange={(e) => setRound(Number(e.target.value))}>
             {[1, 2, 3].map((r) => (
               <option key={r} value={r}>
                 {r}
@@ -58,38 +50,19 @@ export function AdminAgreement() {
         <EmptyState title={t("admin.agreeNone")} />
       ) : (
         <>
-          {data.data.status === "insufficient" ? (
-            <p className="notice">{t("admin.agreeInsufficient")}</p>
-          ) : null}
-          <div
-            className="table-wrap"
-            tabIndex={0}
-            role="region"
-            aria-label={t("admin.agreeTitle")}
-          >
+          {data.data.status === "insufficient" ? <p className="notice">{t("admin.agreeInsufficient")}</p> : null}
+          <div className="table-wrap" tabIndex={0} role="region" aria-label={t("admin.agreeTitle")}>
             <table className="table">
               <caption className="sr-only">{t("admin.agreeTitle")}</caption>
               <thead>
                 <tr>
                   <th scope="col">{t("admin.colAttr")}</th>
-                  <th scope="col" className="num">
-                    {t("admin.colAlpha")}
-                  </th>
-                  <th scope="col" className="num">
-                    {t("admin.colCi")}
-                  </th>
-                  <th scope="col" className="num">
-                    {t("admin.colItems")}
-                  </th>
-                  <th scope="col" className="num">
-                    {t("admin.colAnnot")}
-                  </th>
-                  <th scope="col" className="num">
-                    {t("admin.colMissing")}
-                  </th>
-                  <th scope="col" className="num">
-                    {t("admin.colHuman")}
-                  </th>
+                  <th scope="col" className="num">{t("admin.colAlpha")}</th>
+                  <th scope="col" className="num">{t("admin.colCi")}</th>
+                  <th scope="col" className="num">{t("admin.colItems")}</th>
+                  <th scope="col" className="num">{t("admin.colAnnot")}</th>
+                  <th scope="col" className="num">{t("admin.colMissing")}</th>
+                  <th scope="col" className="num">{t("admin.colHuman")}</th>
                   <th scope="col">{t("admin.colDecision")}</th>
                 </tr>
               </thead>

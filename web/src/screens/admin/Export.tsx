@@ -1,13 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import {
-  type ApiFailure,
-  api,
-  type Schemas,
-  toFailure,
-  unwrap,
-} from "@/api/client";
+import { type ApiFailure, api, type Schemas, toFailure, unwrap } from "@/api/client";
 import { Icon } from "@/components/Icon";
 import { InlineError } from "@/components/States";
 import { t } from "@/lib/i18n";
@@ -27,9 +21,7 @@ export function AdminExport() {
       setBusy(false);
     }
   };
-  const href = out
-    ? `data:text/plain;charset=utf-8,${encodeURIComponent(out.content)}`
-    : undefined;
+  const href = out ? `data:text/plain;charset=utf-8,${encodeURIComponent(out.content)}` : undefined;
   return (
     <>
       <h1 className="admin__title">{t("admin.exportTitle")}</h1>

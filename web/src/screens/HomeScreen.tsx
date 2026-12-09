@@ -28,18 +28,13 @@ function Sample() {
           <div key={a}>
             <dt>{t(`home.${a}`)}</dt>
             <dd>
-              <span
-                className="mark mark--draw"
-                style={{ ["--i" as string]: i }}
-              >
+              <span className="mark mark--draw" style={{ ["--i" as string]: i }}>
                 {t(`home.${p}`)}
               </span>{" "}
               <span className="specimen__side">{t("home.sampleSide")}</span>
             </dd>
             <dd>
-              <span className={`tag tag--tier-${tier}`}>
-                {t(`tier.${tier}`)}
-              </span>
+              <span className={`tag tag--tier-${tier}`}>{t(`tier.${tier}`)}</span>
             </dd>
           </div>
         ))}
@@ -51,11 +46,7 @@ function Sample() {
           ["color.accent", "#C24B71"],
         ].map(([k, v]) => (
           <li key={k}>
-            <span
-              className="swatch"
-              style={{ background: v }}
-              aria-hidden="true"
-            />
+            <span className="swatch" style={{ background: v }} aria-hidden="true" />
             <code>{k}</code>
             <span className="mono">{v}</span>
           </li>
@@ -70,9 +61,7 @@ function Sample() {
 
 export function HomeScreen() {
   const { me } = useAppData();
-  const active = me?.sessions.find(
-    (s) => s.state === "active" && s.entry_path !== "transfer",
-  );
+  const active = me?.sessions.find((s) => s.state === "active" && s.entry_path !== "transfer");
   const draft = me?.profile.drafts[0];
   const approved = me?.profile.approved;
 
@@ -111,22 +100,15 @@ export function HomeScreen() {
           </div>
           {active ? (
             <p className="hero__note mono">
-              {t("home.resumeMeta", {
-                n: active.ratings,
-                date: fmtDate(active.updated_at),
-              })}
+              {t("home.resumeMeta", { n: active.ratings, date: fmtDate(active.updated_at) })}
             </p>
           ) : (
             <p className="hero__note">{t("home.timeNote")}</p>
           )}
           {draft || approved ? (
             <p className="hero__links">
-              {draft ? (
-                <Link href={`/p/${draft.id}/review`}>{t("home.review")}</Link>
-              ) : null}
-              {approved ? (
-                <Link href={`/p/${approved.id}`}>{t("home.collection")}</Link>
-              ) : null}
+              {draft ? <Link href={`/p/${draft.id}/review`}>{t("home.review")}</Link> : null}
+              {approved ? <Link href={`/p/${approved.id}`}>{t("home.collection")}</Link> : null}
             </p>
           ) : null}
         </div>

@@ -2,13 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { type FormEvent, useState } from "react";
-import {
-  api,
-  type Schemas,
-  toFailure,
-  unwrap,
-  type ApiFailure,
-} from "@/api/client";
+import { api, type Schemas, toFailure, unwrap, type ApiFailure } from "@/api/client";
 import { useAppData } from "@/components/AppData";
 import { Icon } from "@/components/Icon";
 import { ErrorState, InlineError, Loading } from "@/components/States";
@@ -66,10 +60,7 @@ export function StartScreen({
   const likes = data.data.version?.clusters ?? [];
   // 컬렉션의 '더 파고들기'에서 온 경우 그 묶음을 미리 고른다. 승인본이 없거나 묶음이 없으면 기본값으로 돌아간다
   const path: Path = pathPick !== "new" && !approved ? "new" : pathPick;
-  const focusId =
-    (focus && likes.some((c) => c.id === focus) ? focus : null) ??
-    likes[0]?.id ??
-    null;
+  const focusId = (focus && likes.some((c) => c.id === focus) ? focus : null) ?? likes[0]?.id ?? null;
 
   const onSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -125,9 +116,7 @@ export function StartScreen({
               const disabled = p.needs && !approved;
               return (
                 <li key={p.id}>
-                  <label
-                    className={`choice${disabled ? " choice--disabled" : ""}`}
-                  >
+                  <label className={`choice${disabled ? " choice--disabled" : ""}`}>
                     <input
                       type="radio"
                       name="path"
@@ -138,22 +127,12 @@ export function StartScreen({
                       onChange={() => setPath(p.id)}
                     />
                     <span>
-                      <span className="choice__title">
-                        {t(`entry.${p.id}`)}
-                      </span>
-                      <span
-                        className="choice__body"
-                        id={`path-${p.id}-body`}
-                        style={{ display: "block" }}
-                      >
+                      <span className="choice__title">{t(`entry.${p.id}`)}</span>
+                      <span className="choice__body" id={`path-${p.id}-body`} style={{ display: "block" }}>
                         {p.body}
                       </span>
                       {disabled ? (
-                        <span
-                          className="choice__why"
-                          id={`path-${p.id}-why`}
-                          style={{ display: "block" }}
-                        >
+                        <span className="choice__why" id={`path-${p.id}-why`} style={{ display: "block" }}>
                           {t("start.needsApproved")}
                         </span>
                       ) : null}
@@ -184,12 +163,8 @@ export function StartScreen({
                       />
                       <span>
                         <span className="choice__title">{c.title.ko}</span>
-                        <span
-                          className="choice__body"
-                          style={{ display: "block" }}
-                        >
-                          {t("collection.size", { n: c.size })} ·{" "}
-                          {t("collection.strengthLabel")}{" "}
+                        <span className="choice__body" style={{ display: "block" }}>
+                          {t("collection.size", { n: c.size })} · {t("collection.strengthLabel")}{" "}
                           {t(`strength.${c.strength}`)}
                         </span>
                       </span>
@@ -218,10 +193,7 @@ export function StartScreen({
                   <span>
                     <span className="choice__title">{d.label.ko}</span>
                     {d.open ? null : (
-                      <span
-                        className="choice__body"
-                        style={{ display: "block" }}
-                      >
+                      <span className="choice__body" style={{ display: "block" }}>
                         {t("start.soon")}
                       </span>
                     )}
@@ -237,9 +209,7 @@ export function StartScreen({
             {busy ? t("start.starting") : submitLabel}
             <Icon name="arrowRight" />
           </button>
-          {data.data.current.profile_id ? null : (
-            <p className="muted start__note">{t("start.anonNote")}</p>
-          )}
+          {data.data.current.profile_id ? null : <p className="muted start__note">{t("start.anonNote")}</p>}
           <InlineError error={err} />
         </div>
       </form>

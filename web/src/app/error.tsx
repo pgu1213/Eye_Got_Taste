@@ -3,12 +3,7 @@
 import Link from "next/link";
 import { t } from "@/lib/i18n";
 
-export default function ErrorPage({
-  reset,
-}: {
-  error: Error;
-  reset: () => void;
-}) {
+export default function ErrorPage({ reset }: { error: Error; reset: () => void }) {
   return (
     <main id="main" className="wrap">
       <div className="state">

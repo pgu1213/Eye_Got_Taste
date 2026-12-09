@@ -6,12 +6,7 @@ import { useState } from "react";
 import { type ApiFailure, api, toFailure, unwrap } from "@/api/client";
 import { Icon } from "@/components/Icon";
 import { RefImage } from "@/components/RefImage";
-import {
-  EmptyState,
-  ErrorState,
-  InlineError,
-  Loading,
-} from "@/components/States";
+import { EmptyState, ErrorState, InlineError, Loading } from "@/components/States";
 import { TierTag } from "@/components/Tags";
 import { t } from "@/lib/i18n";
 import { useResource } from "@/lib/useResource";
@@ -32,11 +27,7 @@ export function InterimScreen({ sessionId }: { sessionId: string }) {
   const head = (
     <header className="page-head">
       <h1>{t("interim.title")}</h1>
-      {data.status === "ok" ? (
-        <p className="lead">
-          {t("interim.lead", { likes: data.data.interim.likes })}
-        </p>
-      ) : null}
+      {data.status === "ok" ? <p className="lead">{t("interim.lead", { likes: data.data.interim.likes })}</p> : null}
     </header>
   );
 
@@ -63,13 +54,9 @@ export function InterimScreen({ sessionId }: { sessionId: string }) {
     setErr(null);
     try {
       const out = await unwrap(
-        api.POST("/api/v1/sessions/{session_id}/finish", {
-          params: { path: { session_id: sessionId } },
-        }),
+        api.POST("/api/v1/sessions/{session_id}/finish", { params: { path: { session_id: sessionId } } }),
       );
-      router.push(
-        out.profile_version_id ? `/p/${out.profile_version_id}` : "/me",
-      );
+      router.push(out.profile_version_id ? `/p/${out.profile_version_id}` : "/me");
     } catch (e) {
       setErr(toFailure(e));
       setBusy(false);
@@ -80,14 +67,7 @@ export function InterimScreen({ sessionId }: { sessionId: string }) {
     <div className="interim__actions">
       <div className="actions">
         {session.state === "finished" ? (
-          <Link
-            className="btn"
-            href={
-              session.finished_version_id
-                ? `/p/${session.finished_version_id}`
-                : "/me"
-            }
-          >
+          <Link className="btn" href={session.finished_version_id ? `/p/${session.finished_version_id}` : "/me"}>
             {t("rate.toCollection")}
           </Link>
         ) : (
@@ -95,12 +75,7 @@ export function InterimScreen({ sessionId }: { sessionId: string }) {
             <Link className="btn btn--ghost" href={`/s/${sessionId}/rate`}>
               {t("interim.continue")}
             </Link>
-            <button
-              type="button"
-              className="btn"
-              onClick={finish}
-              disabled={!g.finish_available || busy}
-            >
+            <button type="button" className="btn" onClick={finish} disabled={!g.finish_available || busy}>
               {busy ? t("rate.finishing") : t("interim.finish")}
               <Icon name="arrowRight" />
             </button>
@@ -109,10 +84,7 @@ export function InterimScreen({ sessionId }: { sessionId: string }) {
       </div>
       {session.state !== "finished" && !g.finish_available ? (
         <p className="muted interim__locked">
-          {t("interim.finishLocked", {
-            min: session.finish_min_ratings,
-            n: session.counts.ratings,
-          })}
+          {t("interim.finishLocked", { min: session.finish_min_ratings, n: session.counts.ratings })}
         </p>
       ) : null}
       <InlineError error={err} />
@@ -130,17 +102,12 @@ export function InterimScreen({ sessionId }: { sessionId: string }) {
             <li key={grp.key} className="interim__group">
               <div className="interim__group-head">
                 <h2>{t("interim.group", { i: i + 1 })}</h2>
-                <span className="mono muted">
-                  {t("interim.size", { n: grp.size })}
-                </span>
+                <span className="mono muted">{t("interim.size", { n: grp.size })}</span>
               </div>
               <ul className="thumbs" style={{ ["--cols" as string]: 4 }}>
                 {grp.images.map((img, j) => (
                   <li key={img.id}>
-                    <RefImage
-                      image={img}
-                      alt={t("interim.imageAlt", { i: i + 1, j: j + 1 })}
-                    />
+                    <RefImage image={img} alt={t("interim.imageAlt", { i: i + 1, j: j + 1 })} />
                   </li>
                 ))}
               </ul>
@@ -157,10 +124,7 @@ export function InterimScreen({ sessionId }: { sessionId: string }) {
         </ol>
       )}
       {interim.unclustered.length ? (
-        <section
-          className="section interim__loose"
-          aria-labelledby="loose-title"
-        >
+        <section className="section interim__loose" aria-labelledby="loose-title">
           <header>
             <h2 id="loose-title">{t("interim.unclustered")}</h2>
             <p>{t("interim.unclusteredBody")}</p>
@@ -168,10 +132,7 @@ export function InterimScreen({ sessionId }: { sessionId: string }) {
           <ul className="thumbs" style={{ ["--cols" as string]: 8 }}>
             {interim.unclustered.map((img, j) => (
               <li key={img.id}>
-                <RefImage
-                  image={img}
-                  alt={t("collection.unclusteredAlt", { j: j + 1 })}
-                />
+                <RefImage image={img} alt={t("collection.unclusteredAlt", { j: j + 1 })} />
               </li>
             ))}
           </ul>
