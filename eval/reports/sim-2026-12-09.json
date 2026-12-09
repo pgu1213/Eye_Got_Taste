@@ -1,0 +1,103 @@
+{
+ "date": "2026-12-09",
+ "release": "data/release/0.1.0",
+ "users": 73,
+ "seeds": [
+  1,
+  2
+ ],
+ "grid": "targeted",
+ "note": "전체 격자(200명)가 작업 공간 재시작으로 끊겨, 기본값과 빠른 격자 상위 조합만 씨앗 1(28명)과 2(45명)로 나눠 잼. 구간은 부트스트랩 2,000번.",
+ "criteria": {
+  "gain_vs_random": ">= 0.20",
+  "mixing_rate": "<= 0.05",
+  "two_regions_found_within_40": ">= 0.80"
+ },
+ "baselines": [
+  {
+   "policy": "random",
+   "cluster_percentile": 85.0,
+   "users": 73,
+   "ratings_to_find_all_median": 34
+  }
+ ],
+ "engine": [
+  {
+   "policy": "engine",
+   "cluster_percentile": 85.0,
+   "slot_cycle": "fit",
+   "length_scale": 0.25,
+   "users": 73,
+   "ratings_to_find_all_median": 22,
+   "gain_vs_random": 0.3529,
+   "gain_vs_random_ci95": [
+    0.25,
+    0.4286
+   ],
+   "mixing_rate": 0.0233,
+   "ari_mean": 0.595,
+   "two_regions_found_within_40": 0.9744,
+   "finish_recommended_median": 30,
+   "passes": true
+  },
+  {
+   "policy": "engine",
+   "cluster_percentile": 85.0,
+   "slot_cycle": "default",
+   "length_scale": 0.35,
+   "users": 73,
+   "ratings_to_find_all_median": 26,
+   "gain_vs_random": 0.2353,
+   "gain_vs_random_ci95": [
+    0.0909,
+    0.2941
+   ],
+   "mixing_rate": 0.0329,
+   "ari_mean": 0.4916,
+   "two_regions_found_within_40": 0.9744,
+   "finish_recommended_median": 30,
+   "passes": true
+  },
+  {
+   "policy": "engine",
+   "cluster_percentile": 85.0,
+   "slot_cycle": "info",
+   "length_scale": 0.25,
+   "users": 73,
+   "ratings_to_find_all_median": 28,
+   "gain_vs_random": 0.1765,
+   "gain_vs_random_ci95": [
+    0.0645,
+    0.2571
+   ],
+   "mixing_rate": 0.0312,
+   "ari_mean": 0.4805,
+   "two_regions_found_within_40": 0.8974,
+   "finish_recommended_median": 30,
+   "passes": false
+  }
+ ],
+ "best": {
+  "policy": "engine",
+  "cluster_percentile": 85.0,
+  "slot_cycle": "fit",
+  "length_scale": 0.25,
+  "users": 73,
+  "ratings_to_find_all_median": 22,
+  "gain_vs_random": 0.3529,
+  "gain_vs_random_ci95": [
+   0.25,
+   0.4286
+  ],
+  "mixing_rate": 0.0233,
+  "ari_mean": 0.595,
+  "two_regions_found_within_40": 0.9744,
+  "finish_recommended_median": 30,
+  "passes": true
+ },
+ "chosen": {
+  "slot_cycle": "fit",
+  "length_scale": 0.25,
+  "cluster_percentile": 85.0
+ }
+}

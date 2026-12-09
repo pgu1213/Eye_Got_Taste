@@ -9,14 +9,14 @@ import hashlib
 import json
 from dataclasses import asdict, dataclass, field
 
-DEFAULT_SLOT_CYCLE: tuple[str, ...] = ("fit", "info", "novel", "fit", "info", "diverse", "fit", "novel")
+DEFAULT_SLOT_CYCLE: tuple[str, ...] = ("fit", "fit", "info", "fit", "novel", "fit", "diverse", "fit")
 
 
 @dataclass(frozen=True)
 class EngineConfig:
-    version: str = "0.1.0"
+    version: str = "0.2.0"
     # 선호 모델 (가우시안 과정)
-    length_scale: float = 0.35
+    length_scale: float = 0.25
     attr_gamma: float = 0.5
     noise_var: float = 0.3
     reason_saturation: float = 3.0
