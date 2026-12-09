@@ -1,0 +1,118 @@
+# 데이터 갈래 실행 절차 (W2~W4)
+
+2026-12-09 · 코드는 브랜치 `claude/project-thread-4iyfg5`에 있음 · 결과물 마감 2026-12-10 14:00 KST
+
+이 문서는 수집과 임베딩을 실제로 돌릴 스레드가 위에서부터 그대로 따라 하는 순서입니다. 코드는 네트워크가 막힌 기본 환경에서 가짜 미술관(`tests/pipeline/fake_sources.py`)으로 수집부터 릴리스 재현 검사까지 끝까지 돌려 보았고, 실제 API 응답으로 돌린 적은 아직 없습니다.
+
+## 0. 시작 전 확인
+
+- 세션이 클라우드 환경 `Eye_Got_Taste`에서 시작됐는지 확인합니다. 아래가 모두 200이어야 합니다.
+
+```bash
+for u in https://api.artic.edu/api/v1/artworks?limit=1 \
+         "https://openaccess-api.clevelandart.org/api/artworks/?limit=1" \
+         https://huggingface.co/api/models/google/siglip2-base-patch16-224 \
+         "https://vocab.getty.edu/sparql.json?query=ASK%7B%7D" \
+         "https://query.wikidata.org/sparql?query=ASK%7B%7D&format=json"; do
+  curl -s -o /dev/null -w "%{http_code} $u\n" --max-time 20 "$u"; done
+```
+
+- 브랜치를 받고 의존성을 설치합니다. `torch`는 PyPI 휠로 받아지며 `.venv`가 약 6GB가 됩니다.
+
+```bash
+git fetch origin claude/project-thread-4iyfg5 && git checkout claude/project-thread-4iyfg5
+uv sync --extra embed
+uv run pytest -q tests/pipeline        # 30초 안팎
+```
+
+## 1. 유형 목록 받고 갈래 표 고치기 (약 3분)
+
+```bash
+uv run python -m pipeline source-types
+```
+
+`data/manifests/source_types.json`에 시카고 유형(공개 도메인이면서 이미지가 있는 수)과 클리블랜드 유형(CC0이면서 이미지가 있는 수)이 저장됩니다. `pipeline/sources/strata.yaml`의 값은 초안이므로 이 목록을 보고 고칩니다.
+
+- 값은 반드시 목록에 있는 문자열을 그대로 씁니다. 추측으로 적지 않습니다. `collect`는 목록에 없는 값이 하나라도 있거나 결과가 0건인 선택자가 있으면 멈춥니다.
+- 갈래 여덟 개: painting, print, drawing, textile, design(디자인과 장식 미술), architecture(건축 도면), photograph, poster_book(포스터와 책).
+- 시카고 포스터는 유형이 Print이고 분류 용어가 poster인 경우가 많습니다. `classification_any`, `classification_none`으로 나눕니다.
+- 다 고치면 `status: checked`로 바꾸고 커밋합니다.
+
+## 2. 수집과 권리 장부 (약 20~30분)
+
+```bash
+uv run python -m pipeline collect --target 1000
+```
+
+- 요청은 호스트마다 초당 1회 이하이고, 식별 헤더는 `EyeGotTaste/0.1 (research prototype)`뿐입니다.
+- 끝에 `W2 완료 기준 1, 3: 통과`가 나와야 합니다(장부 800행 이상, 모두 CC0, 상한 위반 0, 중복 쌍 0). 경과는 `data/manifests/collect_report.json`.
+- 800행에 못 미치면 `--pages 6`이나 `--pages 8`로 다시 돌립니다. 이미 받은 응답과 이미지는 다시 받지 않습니다.
+- 시카고 이미지가 대량으로 403이면 `download_failures`를 그대로 보고합니다.
+
+재현 검사(완료 기준 4)는 내려받기 없이 같은 장부가 나오는지 봅니다.
+
+```bash
+uv run python -m pipeline collect --target 1000 --offline   # "보낸 요청 0회"
+git diff --exit-code data/manifests/                        # 차이 없음
+```
+
+## 3. 권리 재확인 (약 1분)
+
+```bash
+uv run python -m pipeline verify-rights --sample 30         # 30/30 통과
+```
+
+결과는 `data/manifests/verify_rights.json`. 여기까지 `data/manifests/`와 `strata.yaml`을 커밋합니다.
+
+## 4. 양식 개념 (약 2분)
+
+```bash
+uv run python -m pipeline styles
+uv run python -m pipeline kb-lint
+```
+
+- 시카고 `style_titles`에서 8장 이상인 용어만 후보로 올리고, Getty AAT 양식과 시대 분면(aat:300264088) 아래에서 이름이 정확히 일치하는 항목이 하나일 때만 `reviewed`입니다. 시작할 때 이 분면 식별자의 이름을 Getty에 물어 확인하고, 다르면 멈춥니다.
+- 결과는 `kb/concepts/styles/*.yaml`. `held`인 것은 `held_reason`(aat_no_match, aat_ambiguous, aat_label_not_verified)이 붙습니다. 커밋합니다.
+
+## 5. 계측과 임베딩 (약 30~45분, 모델 내려받기 포함)
+
+```bash
+uv run python -m pipeline embed
+```
+
+- 계측 12개, CSD ViT-L, SigLIP 2 base, CLIP ViT-B/16을 차례로 돌립니다. 캐시 열쇠는 파일 sha256과 모델 이름이라 중간에 끊겨도 이어집니다.
+- 모델마다 `flip_check`(좌우 반전본과의 코사인 > 다른 그림과의 코사인)가 `ok: true`인지 봅니다. CSD가 거짓이면 가중치가 잘못 실린 것입니다.
+- CSD를 받아 돌리는 데 30분 넘게 막히면 `--models siglip2,clip`으로 진행하고 6단계에 `--style-space siglip2-only`를 붙입니다(명세 W3의 대체 경로).
+- CSD 가중치 열쇠가 안 맞는다는 오류가 나면 오류에 찍힌 열쇠를 보고 `pipeline/embed.py`의 `clean_state_dict`를 고칩니다. 구조는 원 구현과 같게 `backbone.*`(OpenAI CLIP ViT-L/14 시각 인코더, proj 없음), `last_layer_style`, `last_layer_content`입니다.
+- SigLIP 2 프로세서가 토크나이저 패키지를 요구하면 `uv pip install sentencepiece`로 넣고 다시 돌립니다.
+- `data/manifests/models.json`(모델 리비전과 가중치 sha256)을 커밋합니다.
+
+## 6. 릴리스 (약 3분)
+
+```bash
+uv run python -m pipeline release --version 0.1.0
+uv run python -m eval.checks release data/release/0.1.0     # 재현 검사 포함 일곱 조건
+```
+
+## 7. 넘기기
+
+```bash
+mkdir -p /mnt/project-files/kb-release
+tar -C data/release -cf /mnt/project-files/kb-release/0.1.0.tar 0.1.0
+```
+
+보고에는 `data/release/0.1.0/manifest.json`의 `metrics`를 붙입니다: 갈래 분류 정확도 전후와 기회 수준, 양식 이웃 순도 전후, 허브 왜도 전후, 색 속성 6개의 순열 검정 p, 속성별 R², 모델 간 순위 상관, `counts`(reviewed 양식 수, reviewed 속성 수, 쌍이 있는 속성 수). 명세 W4 완료 기준(양식 10개, 속성 14개, 쌍이 있는 속성 8개)에 못 미치는 값은 실제 수를 그대로 적습니다. 그다음 구현 스레드에 알립니다.
+
+## 해석해서 정한 것
+
+명세가 정하지 않은 부분은 아래처럼 정했습니다. 실제 데이터에서 문제가 되면 바꾸고 이유를 남깁니다.
+
+- 짧은 변 600px, 가로세로 비 2.2 규칙은 기관이 알려 준 원본 크기에 적용합니다(시카고 `thumbnail.width/height`, 클리블랜드 `images.full`). 내려받는 파일은 명세대로 시카고 843px 폭, 클리블랜드 web 크기라서 가로로 긴 그림은 짧은 변이 600px보다 작을 수 있습니다. 원본 크기가 없을 때만 받은 파일 크기로 판단합니다.
+- 작가 미상(Unknown, Anonymous, Unidentified로 시작)은 한 사람이 아니므로 작가 5장 상한에서 뺍니다. 연대가 없는 것은 `unknown` 세기로 묶어 35% 상한을 받습니다.
+- 목표 수보다 적게 모이면 실제 수 기준으로 상한을 다시 계산해 넘친 것을 뒤에서부터 뺍니다.
+- 누드 제외는 시카고 `subject_titles`와 두 출처의 제목에 nude가 들어간 것입니다. 클리블랜드는 주제 필드가 없어 제목만 봅니다.
+- 한 레코드가 여러 갈래 질의에 걸리면 `strata.yaml`의 `priority` 앞쪽 갈래로 정합니다.
+- 페이지 위치는 결과 수 안에서 고정 씨앗으로 고릅니다(시카고는 Elasticsearch 상한 때문에 앞 10,000건 안에서). 갈래마다 씨앗으로 섞은 뒤 갈래를 번갈아 세워 그 순서로 고릅니다.
+- 양식 이름 일치는 AAT 우선 이름과 다른 이름의 영어 표기가 대소문자를 무시하고 같은 것입니다. 한국어 이름과 정의는 Wikidata에서 가져오고, 없으면 영어를 그대로 두고 `text_sources`에 `fallback_en`으로 표시합니다.
+- 클리블랜드 기록에는 양식 필드가 없어 양식 개념과 EXEMPLIFIES는 시카고 기록에서만 나옵니다.
+- 양식 사이의 IS_A(AAT 상위), RELATED_TO(AAT 연관), INFLUENCED_BY(Wikidata P737)는 양쪽이 모두 양식 목록에 있을 때만 만듭니다.

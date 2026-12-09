@@ -1,0 +1,56 @@
+# 수집 갈래와 기관 유형 값의 대응 (구현 명세 W2).
+#
+# 유형 값은 추측으로 적지 않는다. 아래 값은 초안이며, 수집 전에 반드시
+#   uv run python -m pipeline source-types
+# 로 API의 실제 목록(data/manifests/source_types.json)을 받아 대조하고 고친다.
+# collect는 (1) 목록에 없는 유형 값이 있거나 (2) 결과가 0건인 선택자가 있으면 멈춘다.
+#
+# 선택자 하나가 질의 하나다. 한 갈래에 선택자를 여러 개 둘 수 있다.
+#   aic:       artwork_type_title (필수, 목록), classification_any (선택, 분류 용어 중 하나라도),
+#              classification_none (선택, 이 분류 용어가 붙은 것은 제외)
+#   cleveland: type (필수, 목록. 값마다 따로 질의)
+#
+# 한 레코드가 여러 갈래에 걸리면 priority에서 앞선 갈래로 정한다.
+status: draft  # source-types와 대조한 뒤 checked로 바꾼다
+priority: [poster_book, architecture, photograph, textile, design, drawing, print, painting]
+strata:
+  painting:
+    aic:
+      - {artwork_type_title: [Painting]}
+    cleveland:
+      - {type: [Painting]}
+  print:
+    aic:
+      - {artwork_type_title: [Print], classification_none: [poster, posters]}
+    cleveland:
+      - {type: [Print]}
+  drawing:
+    aic:
+      - {artwork_type_title: [Drawing and Watercolor]}
+    cleveland:
+      - {type: [Drawing]}
+  textile:
+    aic:
+      - {artwork_type_title: [Textile]}
+    cleveland:
+      - {type: [Textile]}
+  design:
+    aic:
+      - {artwork_type_title: [Design]}
+    cleveland:
+      - {type: [Ceramic, Glass, Metalwork, Furniture and woodwork, Jewelry]}
+  architecture:
+    aic:
+      - {artwork_type_title: [Architectural Drawing]}
+    cleveland: []
+  photograph:
+    aic:
+      - {artwork_type_title: [Photograph]}
+    cleveland:
+      - {type: [Photograph]}
+  poster_book:
+    aic:
+      - {artwork_type_title: [Book]}
+      - {artwork_type_title: [Print], classification_any: [poster, posters]}
+    cleveland:
+      - {type: [Book Binding, Manuscript]}

@@ -1,5 +1,7 @@
 # 데이터 갈래(W2~W4) 인수인계
 
+> 2026-12-09 갱신: 아래 표의 파일은 모두 브랜치 `claude/project-thread-4iyfg5`에 만들어 두었습니다. 실행 순서는 `docs/data-lane-run.md`를 따릅니다.
+
 2026-12-09 · 구현 스레드가 작성 · 데이터 갈래 스레드는 `Eye_Got_Taste` 환경에서 시작해야 합니다(미술관 API, Hugging Face, Getty, Wikidata 허용).
 
 ## 이미 있는 것 (브랜치 `claude/project-thread-ac4qw4`)
