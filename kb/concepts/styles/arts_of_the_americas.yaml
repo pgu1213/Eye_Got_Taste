@@ -1,0 +1,25 @@
+id: style.arts_of_the_americas
+kind: style
+term: Arts of the Americas
+label:
+  ko: Arts of the Americas
+  en: Arts of the Americas
+definition:
+  ko: Style or period term 'Arts of the Americas' used in institution records.
+  en: Style or period term 'Arts of the Americas' used in institution records.
+status: held
+tier: C
+aat_id: null
+wikidata_id: null
+reference_count: 12
+sources:
+- type: institution
+  field: aic.style_titles
+  term: Arts of the Americas
+  count: 12
+text_sources:
+  label_en: institution_term
+  definition_en: fallback_template
+  label_ko: fallback_en
+  definition_ko: fallback_en
+held_reason: aat_no_match

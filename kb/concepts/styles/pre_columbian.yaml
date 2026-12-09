@@ -1,0 +1,41 @@
+id: style.pre_columbian
+kind: style
+term: Pre-Columbian
+label:
+  ko: 콜롬버스 이전의 시대
+  en: Pre-Columbian
+definition:
+  ko: 유럽과의 접촉 이전의 아메리카의 역사
+  en: Refers to the aboriginal Native American cultures that developed in North, South
+    and Central America before the arrival of Europeans beginning in the late 15th
+    century CE. The term is sometimes used more narrowly to only refer to early cultures
+    from Mexico and Central and South America.
+status: reviewed
+tier: C
+aat_id: '300016619'
+wikidata_id: Q202390
+reference_count: 10
+sources:
+- type: institution
+  field: aic.style_titles
+  term: Pre-Columbian
+  count: 10
+- type: aat
+  id: '300016619'
+  url: http://vocab.getty.edu/page/aat/300016619
+  match: exact_label_without_qualifier
+  pref_label: Pre-Columbian (American)
+  verified: true
+- type: wikidata
+  id: Q202390
+  via: P1014
+text_sources:
+  label_en: aat_pref_label
+  definition_en: aat_scope_note
+  label_ko: wikidata
+  definition_ko: wikidata_description
+aat_broader:
+- '300016617'
+aat_related:
+- '300457750'
+wikidata_influenced_by: []

@@ -1,0 +1,25 @@
+id: style.19th_century
+kind: style
+term: 19th century
+label:
+  ko: 19th century
+  en: 19th century
+definition:
+  ko: Style or period term '19th century' used in institution records.
+  en: Style or period term '19th century' used in institution records.
+status: held
+tier: C
+aat_id: null
+wikidata_id: null
+reference_count: 75
+sources:
+- type: institution
+  field: aic.style_titles
+  term: 19th century
+  count: 75
+text_sources:
+  label_en: institution_term
+  definition_en: fallback_template
+  label_ko: fallback_en
+  definition_ko: fallback_en
+held_reason: aat_no_match

@@ -1,0 +1,39 @@
+id: style.andean
+kind: style
+term: andean
+label:
+  ko: Andean
+  en: Andean
+definition:
+  ko: Andean refers to the cultures, styles, and expressions rooted in the Indigenous
+    cultural heritage of the Andes, the continental mountain range of South America
+    that transcends political boundaries. It encompasses both the native peoples of
+    the pre-Hispanic era and the contemporary inhabitants of the region.
+  en: Andean refers to the cultures, styles, and expressions rooted in the Indigenous
+    cultural heritage of the Andes, the continental mountain range of South America
+    that transcends political boundaries. It encompasses both the native peoples of
+    the pre-Hispanic era and the contemporary inhabitants of the region.
+status: reviewed
+tier: C
+aat_id: '300457751'
+wikidata_id: null
+reference_count: 12
+sources:
+- type: institution
+  field: aic.style_titles
+  term: andean
+  count: 12
+- type: aat
+  id: '300457751'
+  url: http://vocab.getty.edu/page/aat/300457751
+  match: exact_label
+  pref_label: Andean
+  verified: true
+text_sources:
+  label_en: aat_pref_label
+  definition_en: aat_scope_note
+  label_ko: fallback_en
+  definition_ko: fallback_en
+aat_broader:
+- '300107964'
+aat_related: []
