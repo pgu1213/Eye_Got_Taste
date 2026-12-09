@@ -11,6 +11,7 @@ import { t } from "@/lib/i18n";
 
 /*
  * S04 비교 (베르니 시안, 2026-12-09): 형태는 비슷하고 특징 하나가 다른 두 이미지를 나란히 두고 고르게 한다.
+ * 고르는 것은 이미지 자체를 눌러서 한다(베르니, 2026-12-10). 별도의 '이쪽이 좋아요' 버튼은 두지 않는다.
  * 무엇을 비교하는지(정답 라벨)는 보여 주지 않는다. 둘 다 좋아요, 둘 다 별로예요, 잘 모르겠어요는
  * 방향 정보가 없어 선호 계산에는 쓰지 않고 기록만 한다.
  */
@@ -130,8 +131,17 @@ export function CompareScreen({ sessionId }: { sessionId: string }) {
         <div className="compare__pair">
           {sides.map(([key, img, alt, kbd]) => (
             <div key={`${key}-${img.id}`} className="compare__side">
-              <div className="compare__frame">
+              <button
+                type="button"
+                className="compare__frame"
+                aria-label={key === "a" ? t("compare.pickA") : t("compare.pickB")}
+                aria-keyshortcuts={kbd}
+                data-chosen={chosen === key || undefined}
+                onClick={() => choose(key)}
+                disabled={busy}
+              >
                 <RefImage
+                  as="span"
                   image={img}
                   alt={alt}
                   fit="contain"
@@ -139,20 +149,9 @@ export function CompareScreen({ sessionId }: { sessionId: string }) {
                   byline={false}
                   sizes="(min-width: 720px) 50vw, 100vw"
                 />
-              </div>
-              <div className="compare__row">
-                <button
-                  type="button"
-                  className={`pill ${chosen === key ? "pill--solid" : ""}`}
-                  aria-pressed={chosen === key}
-                  aria-keyshortcuts={kbd}
-                  onClick={() => choose(key)}
-                  disabled={busy}
-                >
-                  {t("compare.pick")}
-                  <span className="sr-only">{key === "a" ? t("compare.a") : t("compare.b")}</span>
-                </button>
-                {img.source_url ? (
+              </button>
+              {img.source_url ? (
+                <div className="compare__row">
                   <a className="compare__src" href={img.source_url} target="_blank" rel="noreferrer">
                     {t("compare.source")}
                     {img.attribution ? <span className="compare__by">{img.attribution}</span> : null}
@@ -161,8 +160,8 @@ export function CompareScreen({ sessionId }: { sessionId: string }) {
                     </span>
                     <Icon name="external" />
                   </a>
-                ) : null}
-              </div>
+                </div>
+              ) : null}
             </div>
           ))}
         </div>

@@ -512,7 +512,7 @@ body:has(.eval-zone) {
   height: 18px;
 }
 
-/* ---- S04 비교: 두 이미지를 나란히, 각각 아래에 '이쪽이 좋아요'와 출처, 가운데에 나머지 답 ---- */
+/* ---- S04 비교: 두 이미지를 나란히, 이미지 자체를 눌러 고른다. 아래에 출처, 가운데에 나머지 답 ---- */
 .compare {
   display: grid;
   gap: var(--s-5);
@@ -539,12 +539,30 @@ body:has(.eval-zone) {
 
 .compare__side {
   display: grid;
-  gap: var(--s-3);
+  gap: var(--s-2);
 }
 
+/* 이미지 판이 곧 선택 버튼이다. 글자 없이, 테두리와 살짝 다가오는 이미지로 누를 수 있음을 알린다 */
 .compare__frame {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
   border: 1px solid var(--n-rule);
   background: var(--n-surface);
+  text-align: inherit;
+  transition: transform var(--dur-press) var(--ease-out);
+}
+
+/* 두꺼운 테두리는 겉 테두리 위에 겹쳐 그려서 판 크기가 변하지 않게 한다 */
+.compare__frame::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border: 2px solid var(--n-ink);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--dur-fast) var(--ease-out);
 }
 
 .compare__frame .ref-img {
@@ -553,15 +571,53 @@ body:has(.eval-zone) {
   background: var(--n-surface);
 }
 
+.compare__frame .ref-img img {
+  transition:
+    opacity var(--dur) var(--ease-out),
+    transform var(--dur) var(--ease-out);
+}
+
 @media (min-width: 720px) {
   .compare__frame .ref-img {
     height: clamp(300px, calc(100dvh - 360px), 560px);
   }
 }
 
+@media (hover: hover) and (pointer: fine) {
+  .compare__frame:hover:not(:disabled)::after {
+    opacity: 1;
+  }
+
+  .compare__frame:hover:not(:disabled) .ref-img img {
+    transform: scale(1.02);
+  }
+}
+
+.compare__frame:active:not(:disabled) {
+  transform: scale(0.99);
+}
+
+.compare__frame:focus-visible {
+  outline-offset: 4px;
+}
+
+.compare__frame:focus-visible::after,
+.compare__frame[data-chosen]::after {
+  opacity: 1;
+}
+
+.compare__frame:disabled {
+  cursor: default;
+}
+
+/* 고른 직후 다음 쌍을 받는 동안: 고르지 않은 쪽을 옅게 */
+.compare__frame:disabled:not([data-chosen]) {
+  opacity: 0.55;
+}
+
 .compare__row {
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-end;
   align-items: center;
   gap: var(--s-3);
 }
@@ -594,11 +650,19 @@ body:has(.eval-zone) {
   content: "· ";
 }
 
+/* 나머지 답 세 개: 큰 화면에서 글자, 높이, 여백을 같은 비율로 함께 키운다 (14px → 17px) */
 .compare__more {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: var(--s-2);
+  gap: 0.6em;
+  font-size: clamp(0.875rem, 0.55rem + 0.4vw, 1.0625rem);
+}
+
+.compare__more .pill {
+  min-height: 3.15em;
+  padding-inline: 1.7em;
+  font-size: 1em;
 }
 
 .rate-done {

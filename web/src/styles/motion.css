@@ -15,7 +15,9 @@
   .quick-guide__more:hover .icon,
   .scale__btn:active,
   .chip:active,
-  .pill:active:not(:disabled) {
+  .pill:active:not(:disabled),
+  .compare__frame:active:not(:disabled),
+  .compare__frame:hover .ref-img img {
     transform: none;
   }
 
