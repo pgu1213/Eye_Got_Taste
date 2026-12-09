@@ -40,6 +40,8 @@ class ImageRef(Model):
     height: int | None = None
     source: str | None = None
     source_url: str | None = None
+    # 저작자 표시가 필요한 라이선스일 때만: "작가 · CC BY 4.0"
+    attribution: str | None = None
 
 
 class Ok(Model):

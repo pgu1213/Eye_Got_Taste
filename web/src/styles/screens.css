@@ -253,6 +253,13 @@ body:has(.eval-zone) {
 
 .rate__credit {
   left: var(--s-3);
+  max-width: calc(100% - 160px);
+}
+
+.rate__by {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .rate__flag {
@@ -574,6 +581,17 @@ body:has(.eval-zone) {
     color: var(--n-ink);
     text-decoration: underline;
   }
+}
+
+.compare__by {
+  max-width: 24ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.compare__by::before {
+  content: "· ";
 }
 
 .compare__more {

@@ -441,6 +441,7 @@ export function RateScreen({ sessionId }: { sessionId: string }) {
               eager
               sizes="(min-width: 1200px) 1100px, 100vw"
               showMessages
+              byline={false}
               onState={setImgState}
             />
           ) : null}
@@ -448,10 +449,14 @@ export function RateScreen({ sessionId }: { sessionId: string }) {
             image.source_url ? (
               <a className="rate__credit" href={image.source_url} target="_blank" rel="noreferrer">
                 {t("rate.source", { name: sourceName })}
+                {image.attribution ? <span className="rate__by"> · {image.attribution}</span> : null}
                 <Icon name="external" />
               </a>
             ) : (
-              <span className="rate__credit">{t("rate.source", { name: sourceName })}</span>
+              <span className="rate__credit">
+                {t("rate.source", { name: sourceName })}
+                {image.attribution ? <span className="rate__by"> · {image.attribution}</span> : null}
+              </span>
             )
           ) : null}
           <button

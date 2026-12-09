@@ -51,6 +51,19 @@ SHOWCASE_IDS = (
 )
 
 
+# 저작자 표시가 필요 없는 라이선스 (그 밖의 것은 작가와 라이선스를 이미지 곁에 보여 준다)
+NO_ATTRIBUTION = {"cc0", "pd", "public domain", "public-domain", "pdm", "cc-pd", "cc-pdm"}
+
+
+def attribution(creator: str, license_name: str) -> str | None:
+    """CC BY 같은 라이선스면 '작가 · 라이선스'를 돌려준다. 퍼블릭 도메인이면 None."""
+    lic = (license_name or "").strip()
+    if not lic or lic.lower() in NO_ATTRIBUTION:
+        return None
+    who = (creator or "").strip()
+    return f"{who} · {lic}" if who else lic
+
+
 def _era(year: int | None) -> int:
     """랜딩에서 시대를 고르게 섞기 위한 구간 번호."""
     if year is None:
@@ -65,6 +78,10 @@ def _era(year: int | None) -> int:
 SOURCE_NAMES = {
     "aic": "시카고 미술관",
     "cleveland": "클리블랜드 미술관",
+    "met": "메트로폴리탄 미술관",
+    "wikimedia": "Wikimedia Commons",
+    "commons": "Wikimedia Commons",
+    "unsplash": "Unsplash",
     "fixture": "견본",
 }
 
@@ -96,6 +113,7 @@ class AppState:
             "height": img.get("height"),
             "source": SOURCE_NAMES.get(ref.source, ref.source) if ref else None,
             "source_url": (ref.source_url or None) if ref else None,
+            "attribution": attribution(ref.creator, ref.rights.license) if ref else None,
         }
 
     def media_path(self, reference_id: str, width: int) -> Any:

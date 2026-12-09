@@ -868,6 +868,22 @@
   opacity: 1;
 }
 
+/* CC BY 같은 라이선스의 저작자 표시: 이미지 아래쪽에 작게 */
+.ref-img__by {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  max-width: 100%;
+  padding: 2px 6px;
+  overflow: hidden;
+  background: rgb(255 255 255 / 0.9);
+  color: #4a4a4a;
+  font-size: 0.6875rem;
+  line-height: 1.4;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
 .ref-img__msg {
   position: absolute;
   inset: 0;

@@ -13,6 +13,8 @@ type Props = {
   eager?: boolean;
   onState?: (s: "loading" | "loaded" | "error") => void;
   showMessages?: boolean;
+  /** 저작자 표시를 화면이 따로 보여 주면 false (평가, 비교) */
+  byline?: boolean;
 };
 
 /** 참조 이미지 한 장. 불러오는 중과 실패 상태를 직접 보여 준다. */
@@ -25,6 +27,7 @@ export function RefImage({
   eager,
   onState,
   showMessages = false,
+  byline = true,
 }: Props) {
   const [state, setState] = useState<"loading" | "loaded" | "error">("loading");
   const ref = useRef<HTMLImageElement>(null);
@@ -68,6 +71,11 @@ export function RefImage({
       {showMessages && state === "loading" ? (
         <span className="ref-img__msg" aria-hidden="true">
           {t("rate.imageLoading")}
+        </span>
+      ) : null}
+      {byline && image.attribution ? (
+        <span className="ref-img__by" title={image.attribution}>
+          {image.attribution}
         </span>
       ) : null}
       {state === "error" ? (

@@ -1475,6 +1475,17 @@
       "ImageRef": {
         "additionalProperties": false,
         "properties": {
+          "attribution": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Attribution"
+          },
           "height": {
             "anyOf": [
               {

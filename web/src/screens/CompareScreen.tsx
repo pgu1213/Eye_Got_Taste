@@ -131,7 +131,14 @@ export function CompareScreen({ sessionId }: { sessionId: string }) {
           {sides.map(([key, img, alt, kbd]) => (
             <div key={`${key}-${img.id}`} className="compare__side">
               <div className="compare__frame">
-                <RefImage image={img} alt={alt} fit="contain" eager sizes="(min-width: 720px) 50vw, 100vw" />
+                <RefImage
+                  image={img}
+                  alt={alt}
+                  fit="contain"
+                  eager
+                  byline={false}
+                  sizes="(min-width: 720px) 50vw, 100vw"
+                />
               </div>
               <div className="compare__row">
                 <button
@@ -148,6 +155,7 @@ export function CompareScreen({ sessionId }: { sessionId: string }) {
                 {img.source_url ? (
                   <a className="compare__src" href={img.source_url} target="_blank" rel="noreferrer">
                     {t("compare.source")}
+                    {img.attribution ? <span className="compare__by">{img.attribution}</span> : null}
                     <span className="sr-only">
                       {key === "a" ? t("compare.a") : t("compare.b")} {img.source ?? ""}
                     </span>

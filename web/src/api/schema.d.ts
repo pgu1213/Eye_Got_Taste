@@ -1155,6 +1155,8 @@ export interface components {
         };
         /** ImageRef */
         ImageRef: {
+            /** Attribution */
+            attribution?: string | null;
             /** Height */
             height?: number | null;
             /** Id */
