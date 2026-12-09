@@ -36,6 +36,7 @@
   font-size: var(--t-small);
   font-weight: 600;
   text-decoration: none;
+  white-space: nowrap;
 }
 
 .site-nav a[aria-current="page"] {
@@ -205,6 +206,222 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--s-3);
+}
+
+/* ---- 시작 동선: 첫 화면의 큰 버튼 ------------------------------------- */
+.cta {
+  display: grid;
+  gap: var(--s-3);
+  width: 100%;
+  max-width: 34rem;
+}
+
+.cta__main {
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+  min-height: 88px;
+  padding: 0;
+  border: 1px solid var(--ink);
+  border-radius: 0;
+  background: var(--ink);
+  color: var(--offwhite);
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform var(--dur-press) var(--ease-out),
+    background-color var(--dur-fast) var(--ease-out);
+}
+
+.cta__text {
+  flex: 1;
+  display: grid;
+  align-content: center;
+  gap: var(--s-1);
+  padding: var(--s-4) var(--s-5);
+  min-width: 0;
+}
+
+.cta__label {
+  font-family: var(--font-heading);
+  font-size: clamp(1.375rem, 1.15rem + 0.8vw, 1.75rem);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+.cta__sub {
+  font-size: var(--t-small);
+  line-height: 1.45;
+  color: color-mix(in srgb, var(--offwhite) 80%, var(--ink));
+}
+
+.cta__go {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 88px;
+  background: var(--marker);
+  color: var(--on-marker);
+}
+
+.cta__go .icon {
+  width: 30px;
+  height: 30px;
+  stroke-width: 1.8;
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+
+.cta__main:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+.cta__main:disabled {
+  cursor: progress;
+}
+
+.cta__main[aria-busy="true"] .cta__go .icon {
+  animation: cta-wait 700ms var(--ease-in-out) infinite alternate;
+}
+
+@keyframes cta-wait {
+  to {
+    transform: translateX(5px);
+  }
+}
+
+.cta__alt {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 56px;
+  border: 1px solid var(--ink);
+  background: transparent;
+  color: var(--ink);
+  font-size: var(--t-lead);
+  font-weight: 650;
+  text-decoration: none;
+  transition:
+    transform var(--dur-press) var(--ease-out),
+    background-color var(--dur-fast) var(--ease-out);
+}
+
+.cta__alt:active {
+  transform: scale(0.985);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .cta__main:hover:not(:disabled) {
+    background: var(--ink-soft);
+  }
+
+  .cta__main:hover:not(:disabled) .cta__go .icon {
+    transform: translateX(4px);
+  }
+
+  .cta__alt:hover {
+    background: var(--wash);
+  }
+}
+
+.cta__note {
+  font-size: var(--t-small);
+  color: var(--muted-text);
+}
+
+.cta__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2) var(--s-5);
+  font-size: var(--t-small);
+  font-weight: 600;
+}
+
+@media (max-width: 420px) {
+  .cta__main {
+    min-height: 80px;
+  }
+
+  .cta__text {
+    padding-inline: var(--s-4);
+  }
+
+  .cta__go {
+    width: 72px;
+  }
+}
+
+/* ---- 짧은 안내: 첫 화면 아래, 자세한 내용은 이용 안내로 -------------------- */
+.quick-guide {
+  display: grid;
+  gap: var(--s-4);
+  margin-top: var(--s-8);
+  padding-top: var(--s-5);
+  border-top: 1px solid var(--ink);
+}
+
+.quick-guide__title {
+  font-size: var(--t-small);
+  font-weight: 700;
+  color: var(--muted-text);
+}
+
+.quick-guide__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--s-4);
+}
+
+.quick-guide__list li {
+  display: grid;
+  grid-template-columns: 2.25rem minmax(0, 1fr);
+  column-gap: var(--s-2);
+  row-gap: 2px;
+  align-items: baseline;
+}
+
+.quick-guide__no {
+  grid-row: span 2;
+  font-size: var(--t-meta);
+  color: var(--muted-text);
+}
+
+.quick-guide__list strong {
+  font-weight: 700;
+}
+
+.quick-guide__more {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: 44px;
+  font-weight: 650;
+  text-underline-offset: 0.25em;
+}
+
+.quick-guide__more .icon {
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .quick-guide__more:hover .icon {
+    transform: translateX(3px);
+  }
+}
+
+@media (min-width: 860px) {
+  .quick-guide__list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--s-5);
+  }
 }
 
 /* ---- 아이콘 --------------------------------------------------------- */
@@ -413,8 +630,8 @@
 .mark {
   background-image: linear-gradient(var(--marker), var(--marker));
   background-repeat: no-repeat;
-  background-position: 0 88%;
-  background-size: 100% 0.5em;
+  background-position: 0 var(--mark-y);
+  background-size: 100% var(--mark-h);
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
   padding-inline: 0.06em;
@@ -427,10 +644,10 @@
 
 @keyframes mark-draw {
   from {
-    background-size: 0% 0.5em;
+    background-size: 0% var(--mark-h);
   }
   to {
-    background-size: 100% 0.5em;
+    background-size: 100% var(--mark-h);
   }
 }
 

@@ -37,7 +37,8 @@ h2,
 h3,
 h4 {
   margin: 0;
-  font-weight: 700;
+  font-family: var(--font-heading);
+  font-weight: var(--heading-weight);
   letter-spacing: -0.02em;
   line-height: 1.25;
   text-wrap: balance;
@@ -188,6 +189,10 @@ table {
   }
 
   .btn:active:not(:disabled),
+  .cta__main:active:not(:disabled),
+  .cta__alt:active,
+  .cta__main:hover:not(:disabled) .cta__go .icon,
+  .quick-guide__more:hover .icon,
   .scale__btn:active,
   .chip:active,
   .compare__side:active {
@@ -196,6 +201,10 @@ table {
 
   .mark--draw {
     animation: none;
+  }
+
+  .cta__main[aria-busy="true"] .cta__go .icon {
+    animation: loading-pulse 1.6s ease-in-out infinite;
   }
 
   .toast {

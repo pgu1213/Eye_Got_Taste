@@ -8,6 +8,15 @@ importers:
 
   .:
     dependencies:
+      '@fontsource-variable/archivo':
+        specifier: 5.3.1
+        version: 5.3.1
+      '@fontsource-variable/hahmlet':
+        specifier: 5.3.1
+        version: 5.3.1
+      '@fontsource-variable/inter-tight':
+        specifier: 5.3.1
+        version: 5.3.1
       '@fontsource-variable/manrope':
         specifier: 5.3.2
         version: 5.3.2
@@ -17,6 +26,9 @@ importers:
       '@fontsource/ibm-plex-mono':
         specifier: 5.3.2
         version: 5.3.2
+      '@fontsource/ibm-plex-sans-kr':
+        specifier: 5.3.1
+        version: 5.3.1
       '@fontsource/playfair-display':
         specifier: 5.3.1
         version: 5.3.1
@@ -86,6 +98,15 @@ packages:
   '@emnapi/runtime@1.11.3':
     resolution: {integrity: sha512-Xz4Tpyki7XyrpbUK1jR1AhdAdaXyhhY4lZ3neLodmhpuWfy2PAQN5B46sAiU4liOXGLkHypn/qU+jvfWSCYYLA==}
 
+  '@fontsource-variable/archivo@5.3.1':
+    resolution: {integrity: sha512-kslyKExv7f1/M2puYDcNKh7cqWIBkkjKguP4cX2luuXuAW4Ogzz9DFvm6g8p92sozdTBUaxum0KNyrLvZt+DYg==}
+
+  '@fontsource-variable/hahmlet@5.3.1':
+    resolution: {integrity: sha512-vWqc0LzRybdGO/syUlLgjDUyTIlOLQVocpMJ0i1Iqi+Kk2dk3xGbrr+HebLyIX6tjHKcjUS459ew1m+XEcZ0yg==}
+
+  '@fontsource-variable/inter-tight@5.3.1':
+    resolution: {integrity: sha512-+MF6IfFFDb20tp/oy9Cux6tGv363Li5ctAYrEuSiJHvyTDF18fWzBKRDBfCpo1XYe9qYo3KA3zjJT0q6xP5X9g==}
+
   '@fontsource-variable/manrope@5.3.2':
     resolution: {integrity: sha512-j5bkPIJfdCdwLbeqxTn+/eCWEA5MYDC47nQTQI55OaXT6JfjjeHZpSkFpVsEVHaZC9DU63RITWnw0UDoro6raw==}
 
@@ -94,6 +115,9 @@ packages:
 
   '@fontsource/ibm-plex-mono@5.3.2':
     resolution: {integrity: sha512-FTiS2Eikv25AeMo5qslJhEAV4VWzREQE37VzgXCd3ekccNCGaegEhJdj+rPTvAIxNbshImF1GzOcLFQR9d6T/w==}
+
+  '@fontsource/ibm-plex-sans-kr@5.3.1':
+    resolution: {integrity: sha512-IxgGv2ZDqHmhuKcg7Zn8dev3iJFq+rapTM7OW5eenharc9RPuV3cqWoKpTOtRXFugMiffrdu+PgrpCYBm7TvkQ==}
 
   '@fontsource/playfair-display@5.3.1':
     resolution: {integrity: sha512-PiMKXAJBm2zIICOFnOMVF/RR4i3ebwyrS/YSMq6w1qLEkQchKAJjHuDG73ikB0VPQ5yZk/h2K6tUxX+oFrubiQ==}
@@ -1006,11 +1030,19 @@ snapshots:
       tslib: 2.9.1
     optional: true
 
+  '@fontsource-variable/archivo@5.3.1': {}
+
+  '@fontsource-variable/hahmlet@5.3.1': {}
+
+  '@fontsource-variable/inter-tight@5.3.1': {}
+
   '@fontsource-variable/manrope@5.3.2': {}
 
   '@fontsource/gowun-batang@5.3.1': {}
 
   '@fontsource/ibm-plex-mono@5.3.2': {}
+
+  '@fontsource/ibm-plex-sans-kr@5.3.1': {}
 
   '@fontsource/playfair-display@5.3.1': {}
 

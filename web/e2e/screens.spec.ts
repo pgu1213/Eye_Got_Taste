@@ -103,6 +103,7 @@ test("화면 9종: 접근성과 360·1440 가로 넘침, 스크린샷", async ({
 
   await shoot(browser, userState, [
     { id: "S01-landing", path: "/", ready: "h1" },
+    { id: "S01-howto", path: "/how-it-works", ready: ".howto__sec" },
     { id: "S02-start", path: "/start", ready: "form.start" },
     { id: "S03-rate", path: `/s/${d.sRate}/rate`, ready: ".rate__frame .ref-img[data-state='loaded']" },
     ...(d.sCompare ? [{ id: "S04-compare", path: `/s/${d.sCompare}/compare`, ready: ".compare__side" }] : []),

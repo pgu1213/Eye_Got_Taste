@@ -23,15 +23,13 @@ test("주 경로: 랜딩에서 요청서 복사까지 키보드로", async ({ pa
   const names = styleNames();
   const texts: string[] = [];
 
-  // S01 랜딩
+  // S01 랜딩: 승인한 프로필이 없으면 큰 시작 버튼이 목적 선택 없이 바로 평가로 보낸다
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-  await page.getByRole("link", { name: /시작하기|이어서 평가하기/ }).first().click();
-
-  // S02 목적 선택: 기본값(처음부터 찾기, 웹·앱)으로 키보드 제출
-  await expect(page).toHaveURL(/\/start$/);
-  const submit = page.getByRole("button", { name: /평가 시작/ });
-  await submit.focus();
+  const nav = page.getByRole("navigation", { name: "주 메뉴" });
+  await expect(nav.getByRole("link", { name: "이용 안내" })).toBeVisible();
+  const start = page.getByRole("button", { name: /시작하기/ });
+  await start.focus();
   await page.keyboard.press("Enter");
   await page.waitForURL(/\/s\/[^/]+\/rate$/);
   const sessionId = page.url().split("/s/")[1]?.split("/")[0] ?? "";

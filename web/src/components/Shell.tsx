@@ -31,6 +31,9 @@ export function SiteHeader() {
         <nav className="site-nav" aria-label={t("nav.main")}>
           <ul>
             <li>
+              <NavLink href="/how-it-works">{t("nav.howto")}</NavLink>
+            </li>
+            <li>
               <NavLink href="/me">{t("nav.mine")}</NavLink>
             </li>
             {user?.role === "admin" ? (

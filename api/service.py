@@ -48,6 +48,12 @@ SHOWCASE_IDS = (
     "aic:66406",
     "cleveland:124763",
     "aic:236531",
+    # 17번부터: 석고 아틀리에 컨셉의 소묘와 석고 장식 (컨셉 비교용)
+    "aic:82950",
+    "cleveland:149875",
+    "aic:27318",
+    "aic:72088",
+    "aic:147877",
 )
 
 # 출처 표시용 기관 이름 (PRD: 모든 이미지에 출처 표시)
@@ -172,7 +178,7 @@ class AppState:
         return v, rows, ctx
 
     # ---- 화면용 변환 -----------------------------------------------------
-    def showcase(self, n: int = 16) -> list[dict[str, Any]]:
+    def showcase(self, n: int = 21) -> list[dict[str, Any]]:
         """랜딩에 보여줄 이미지. 고른 목록 중 릴리스에 있는 것을 먼저, 모자라면 갈래마다 돌아가며 채운다."""
         if self._showcase is not None:
             return self._showcase

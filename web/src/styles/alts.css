@@ -289,8 +289,8 @@
 .anno__notes li:first-child .anno__pole {
   background-image: linear-gradient(var(--marker), var(--marker));
   background-repeat: no-repeat;
-  background-position: 0 88%;
-  background-size: 100% 0.5em;
+  background-position: 0 var(--mark-y);
+  background-size: 100% var(--mark-h);
   justify-self: start;
 }
 
@@ -393,7 +393,8 @@
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 
-  .anno__steps {
+  .anno__steps,
+  .anno .quick-guide {
     grid-column: 1 / -1;
   }
 }

@@ -5,61 +5,20 @@
  * L-A 목차, L-B 주석 단 한 장, L-C 밀착 인화지.
  */
 
-import Link from "next/link";
 import { useState } from "react";
 import type { Schemas } from "@/api/client";
 import { useAppData } from "@/components/AppData";
 import { Icon } from "@/components/Icon";
-import { fmtDate, t } from "@/lib/i18n";
+import { QuickGuide, StartCta } from "@/components/StartCta";
+import { t } from "@/lib/i18n";
 
-type Show = Schemas["ShowcaseItem"];
+export type Show = Schemas["ShowcaseItem"];
 
-function Actions() {
-  const { me } = useAppData();
-  const active = me?.sessions.find((s) => s.state === "active" && s.entry_path !== "transfer");
-  const draft = me?.profile.drafts[0];
-  const approved = me?.profile.approved;
-  return (
-    <div className="l-actions">
-      <div className="actions">
-        {active ? (
-          <>
-            <Link className="btn" href={`/s/${active.id}/rate`}>
-              {t("home.resume")}
-              <Icon name="arrowRight" />
-            </Link>
-            <Link className="btn btn--ghost" href="/start">
-              {t("home.start")}
-            </Link>
-          </>
-        ) : (
-          <Link className="btn" href="/start">
-            {t("home.start")}
-            <Icon name="arrowRight" />
-          </Link>
-        )}
-      </div>
-      {active ? (
-        <p className="l-note mono">
-          {t("home.resumeMeta", {
-            n: active.ratings,
-            date: fmtDate(active.updated_at),
-          })}
-        </p>
-      ) : (
-        <p className="l-note">{t("home.timeNote")}</p>
-      )}
-      {draft || approved ? (
-        <p className="hero__links">
-          {draft ? <Link href={`/p/${draft.id}/review`}>{t("home.review")}</Link> : null}
-          {approved ? <Link href={`/p/${approved.id}`}>{t("home.collection")}</Link> : null}
-        </p>
-      ) : null}
-    </div>
-  );
+export function Actions() {
+  return <StartCta />;
 }
 
-function Title({ mark = true }: { mark?: boolean }) {
+export function Title({ mark = true }: { mark?: boolean }) {
   return (
     <h1 className="l-title">
       {t("home.titleBefore")}
@@ -69,7 +28,17 @@ function Title({ mark = true }: { mark?: boolean }) {
   );
 }
 
-function Plate({ s, sizes, alt, fit = "contain" }: { s: Show; sizes: string; alt: string; fit?: "contain" | "cover" }) {
+export function Plate({
+  s,
+  sizes,
+  alt,
+  fit = "contain",
+}: {
+  s: Show;
+  sizes: string;
+  alt: string;
+  fit?: "contain" | "cover";
+}) {
   const im = s.image;
   return (
     <img
@@ -86,7 +55,7 @@ function Plate({ s, sizes, alt, fit = "contain" }: { s: Show; sizes: string; alt
   );
 }
 
-function Credit({ s }: { s: Show }) {
+export function Credit({ s }: { s: Show }) {
   if (!s.image.source) return null;
   return s.image.source_url ? (
     <a className="l-credit mono" href={s.image.source_url} target="_blank" rel="noreferrer">
@@ -98,7 +67,7 @@ function Credit({ s }: { s: Show }) {
   );
 }
 
-function KbLine() {
+export function KbLine() {
   const { meta } = useAppData();
   if (!meta) return null;
   return (
@@ -259,15 +228,7 @@ export function HomeAnnotated() {
           </ul>
         </div>
       ) : null}
-      <ol className="anno__steps">
-        {(["step1", "step2", "step3"] as const).map((s, i) => (
-          <li key={s}>
-            <span className="mono">{String(i + 1).padStart(2, "0")}</span>
-            <h2>{t(`home.${s}Title`)}</h2>
-            <p>{t(`home.${s}Body`)}</p>
-          </li>
-        ))}
-      </ol>
+      <QuickGuide />
     </div>
   );
 }
@@ -302,15 +263,7 @@ export function HomeContact() {
         </div>
       </div>
       <div className="wrap">
-        <ol className="anno__steps">
-          {(["step1", "step2", "step3"] as const).map((s, i) => (
-            <li key={s}>
-              <span className="mono">{String(i + 1).padStart(2, "0")}</span>
-              <h2>{t(`home.${s}Title`)}</h2>
-              <p>{t(`home.${s}Body`)}</p>
-            </li>
-          ))}
-        </ol>
+        <QuickGuide />
         <KbLine />
       </div>
     </div>

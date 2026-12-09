@@ -645,6 +645,140 @@ body:has(.eval-zone) {
   max-width: 36em;
 }
 
+/* ==== 이용 안내 ===================================================== */
+.howto {
+  display: grid;
+  gap: var(--s-6);
+}
+
+.howto__toc ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--s-4);
+  font-size: var(--t-small);
+  font-weight: 600;
+}
+
+.howto__toc a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+}
+
+.howto__body {
+  display: grid;
+  gap: var(--s-8);
+  max-width: 46rem;
+}
+
+.howto__sec {
+  display: grid;
+  gap: var(--s-4);
+  padding-top: var(--s-5);
+  border-top: 1px solid var(--ink);
+  scroll-margin-top: var(--s-6);
+}
+
+.howto__sec h2 {
+  font-size: var(--t-h2);
+}
+
+.howto__sec p {
+  max-width: var(--measure);
+}
+
+.howto__step {
+  display: grid;
+  gap: var(--s-3);
+}
+
+.howto__step + .howto__step {
+  padding-top: var(--s-5);
+  border-top: 1px solid var(--rule);
+}
+
+.howto__step h3 {
+  font-size: var(--t-h3);
+}
+
+.howto__scale {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  border: 1px solid var(--rule-mid);
+  background: var(--surface);
+}
+
+.howto__scale li {
+  display: grid;
+  gap: 2px;
+  justify-items: center;
+  padding: var(--s-3) var(--s-1);
+  border-left: 1px solid var(--rule);
+  font-size: var(--t-small);
+  text-align: center;
+}
+
+.howto__scale li:first-child {
+  border-left: 0;
+}
+
+.howto__scale .mono {
+  font-size: var(--t-lead);
+  font-weight: 600;
+}
+
+.howto__defs {
+  display: grid;
+  gap: var(--s-4);
+  margin: 0;
+}
+
+.howto__defs div {
+  display: grid;
+  gap: var(--s-1);
+}
+
+.howto__defs dt {
+  font-weight: 700;
+}
+
+.howto__defs dd {
+  margin: 0;
+}
+
+.howto__cta {
+  gap: var(--s-5);
+}
+
+@media (min-width: 1000px) {
+  .howto {
+    grid-template-columns: 13rem minmax(0, 1fr);
+    column-gap: var(--s-8);
+  }
+
+  .howto__head {
+    grid-column: 1 / -1;
+  }
+
+  .howto__toc {
+    position: sticky;
+    top: var(--s-6);
+    align-self: start;
+  }
+
+  .howto__toc ol {
+    flex-direction: column;
+    padding-left: var(--s-4);
+    border-left: 1px solid var(--ink);
+  }
+}
+
 /* ==== 목적 선택 ===================================================== */
 .start {
   display: grid;
@@ -1195,8 +1329,7 @@ body:has(.eval-zone) {
 .pv {
   display: grid;
   gap: var(--egt-space-gap, 24px);
-  padding: clamp(20px, 4vw, var(--egt-space-section, 64px))
-    clamp(20px, 4vw, 48px);
+  padding: clamp(20px, 4vw, var(--egt-space-section, 64px)) clamp(20px, 4vw, 48px);
   background: var(--egt-color-background);
   color: var(--egt-color-text);
   font-family: var(--egt-type-body-font-family);

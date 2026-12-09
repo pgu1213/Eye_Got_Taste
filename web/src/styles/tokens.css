@@ -11,6 +11,7 @@
   --muted: #77776f; /* 큰 글자와 선에만. 작은 글자는 --muted-text */
   --muted-text: #62625b; /* Paper 위 5.06:1 */
   --marker: #d5e34d;
+  --on-marker: var(--ink); /* 형광 면 위의 글자와 아이콘 */
 
   /* 지면: 넓은 면은 Off White, 그 위의 판은 흰색, 띠와 구획은 Paper (PRD) */
   --ground: var(--offwhite);
@@ -36,6 +37,12 @@
   --font-display: "Manrope Variable", "Pretendard Variable", sans-serif;
   --font-body: "Pretendard Variable", -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
   --font-mono: "IBM Plex Mono", "Pretendard Variable", ui-monospace, "SFMono-Regular", monospace;
+  --font-heading: var(--font-body);
+  --heading-weight: 700;
+
+  /* 형광 표시의 굵기와 위치 (컨셉마다 바뀜) */
+  --mark-h: 0.5em;
+  --mark-y: 88%;
 
   /* 글자 크기 */
   --t-meta: 0.75rem;
