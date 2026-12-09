@@ -1,0 +1,396 @@
+{
+ "accepted": 1000,
+ "by_source": {
+  "aic": 516,
+  "cleveland": 484
+ },
+ "by_stratum": {
+  "architecture": 87,
+  "design": 152,
+  "drawing": 140,
+  "painting": 141,
+  "photograph": 102,
+  "poster_book": 113,
+  "print": 131,
+  "textile": 134
+ },
+ "candidates": 5851,
+ "checks": {
+  "caps": {
+   "century": 350,
+   "creator": 5,
+   "stratum": 200
+  },
+  "century_max": 350,
+  "century_over": {},
+  "creator_max": 5,
+  "creator_over": {},
+  "duplicate_pairs": 0,
+  "n": 1000,
+  "ok": true,
+  "stratum_max": 152,
+  "stratum_over": {}
+ },
+ "download_failures": [
+  {
+   "error": "https://www.artic.edu/iiif/2/b2105c0f-a4d9-2525-0ee8-18fdf68a88d2/full/843,/0/default.jpg: 403 403 Forbidden\n\nRequests for scales in excess of 100% are not allowed.\n\n\nedu.illinois.library.cantaloupe.r",
+   "id": "aic:113546",
+   "url": "https://www.artic.edu/iiif/2/b2105c0f-a4d9-2525-0ee8-18fdf68a88d2/full/843,/0/default.jpg"
+  },
+  {
+   "error": "https://www.artic.edu/iiif/2/e399eab4-92e4-3012-158c-c7c004de1d3a/full/843,/0/default.jpg: 403 403 Forbidden\n\nRequests for scales in excess of 100% are not allowed.\n\n\nedu.illinois.library.cantaloupe.r",
+   "id": "aic:24290",
+   "url": "https://www.artic.edu/iiif/2/e399eab4-92e4-3012-158c-c7c004de1d3a/full/843,/0/default.jpg"
+  },
+  {
+   "error": "https://www.artic.edu/iiif/2/f12391b3-c035-df36-f4bd-727f4766cca3/full/843,/0/default.jpg: 403 403 Forbidden\n\nRequests for scales in excess of 100% are not allowed.\n\n\nedu.illinois.library.cantaloupe.r",
+   "id": "aic:133203",
+   "url": "https://www.artic.edu/iiif/2/f12391b3-c035-df36-f4bd-727f4766cca3/full/843,/0/default.jpg"
+  }
+ ],
+ "duplicates_dropped": [
+  [
+   "aic:111886",
+   "aic:95964",
+   6
+  ],
+  [
+   "cleveland:151523",
+   "cleveland:151522",
+   0
+  ]
+ ],
+ "filtered": {
+  "aspect_gt_2.2": 382,
+  "nude_subject": 39,
+  "short_side_lt_600": 103
+ },
+ "licenses": {
+  "CC0": 1000
+ },
+ "pages": 4,
+ "queries": [
+  {
+   "candidates": 218,
+   "offsets": [
+    0,
+    100,
+    200
+   ],
+   "selector": {
+    "artwork_type_title": [
+     "Architectural Drawing"
+    ]
+   },
+   "source": "aic",
+   "stratum": "architecture",
+   "total": 218
+  },
+  {
+   "candidates": 400,
+   "offsets": [
+    0,
+    200,
+    300,
+    400
+   ],
+   "selector": {
+    "artwork_type_title": [
+     "Decorative Arts",
+     "Ceramics",
+     "Glass",
+     "Furniture",
+     "Metalwork"
+    ]
+   },
+   "source": "aic",
+   "stratum": "design",
+   "total": 6602
+  },
+  {
+   "candidates": 100,
+   "offsets": [
+    2100
+   ],
+   "source": "cleveland",
+   "stratum": "design",
+   "total": 3031,
+   "type": "Ceramic"
+  },
+  {
+   "candidates": 100,
+   "offsets": [
+    100
+   ],
+   "source": "cleveland",
+   "stratum": "design",
+   "total": 401,
+   "type": "Glass"
+  },
+  {
+   "candidates": 100,
+   "offsets": [
+    400
+   ],
+   "source": "cleveland",
+   "stratum": "design",
+   "total": 1433,
+   "type": "Metalwork"
+  },
+  {
+   "candidates": 74,
+   "offsets": [
+    400
+   ],
+   "source": "cleveland",
+   "stratum": "design",
+   "total": 474,
+   "type": "Furniture and woodwork"
+  },
+  {
+   "candidates": 100,
+   "offsets": [
+    700
+   ],
+   "source": "cleveland",
+   "stratum": "design",
+   "total": 1020,
+   "type": "Jewelry"
+  },
+  {
+   "candidates": 400,
+   "offsets": [
+    200,
+    700,
+    800,
+    900
+   ],
+   "selector": {
+    "artwork_type_title": [
+     "Drawing and Watercolor"
+    ]
+   },
+   "source": "aic",
+   "stratum": "drawing",
+   "total": 7562
+  },
+  {
+   "candidates": 400,
+   "offsets": [
+    1000,
+    1200,
+    1700,
+    1900
+   ],
+   "source": "cleveland",
+   "stratum": "drawing",
+   "total": 2000,
+   "type": "Drawing"
+  },
+  {
+   "candidates": 400,
+   "offsets": [
+    200,
+    500,
+    800,
+    900
+   ],
+   "selector": {
+    "artwork_type_title": [
+     "Painting"
+    ]
+   },
+   "source": "aic",
+   "stratum": "painting",
+   "total": 1934
+  },
+  {
+   "candidates": 400,
+   "offsets": [
+    700,
+    1100,
+    2200,
+    3300
+   ],
+   "source": "cleveland",
+   "stratum": "painting",
+   "total": 3964,
+   "type": "Painting"
+  },
+  {
+   "candidates": 400,
+   "offsets": [
+    200,
+    300,
+    400,
+    700
+   ],
+   "selector": {
+    "artwork_type_title": [
+     "Photograph"
+    ]
+   },
+   "source": "aic",
+   "stratum": "photograph",
+   "total": 3808
+  },
+  {
+   "candidates": 400,
+   "offsets": [
+    0,
+    100,
+    600,
+    900
+   ],
+   "source": "cleveland",
+   "stratum": "photograph",
+   "total": 1012,
+   "type": "Photograph"
+  },
+  {
+   "candidates": 262,
+   "offsets": [
+    0,
+    100,
+    200
+   ],
+   "selector": {
+    "artwork_type_title": [
+     "Book"
+    ]
+   },
+   "source": "aic",
+   "stratum": "poster_book",
+   "total": 262
+  },
+  {
+   "candidates": 39,
+   "offsets": [
+    0
+   ],
+   "selector": {
+    "artwork_type_title": [
+     "Print"
+    ],
+    "classification_any": [
+     "poster"
+    ]
+   },
+   "source": "aic",
+   "stratum": "poster_book",
+   "total": 39
+  },
+  {
+   "candidates": 200,
+   "offsets": [
+    1000,
+    3200
+   ],
+   "source": "cleveland",
+   "stratum": "poster_book",
+   "total": 4569,
+   "type": "Bound Volume"
+  },
+  {
+   "candidates": 200,
+   "offsets": [
+    200,
+    300
+   ],
+   "source": "cleveland",
+   "stratum": "poster_book",
+   "total": 1088,
+   "type": "Manuscript"
+  },
+  {
+   "candidates": 400,
+   "offsets": [
+    0,
+    500,
+    800,
+    900
+   ],
+   "selector": {
+    "artwork_type_title": [
+     "Print"
+    ],
+    "classification_none": [
+     "poster"
+    ]
+   },
+   "source": "aic",
+   "stratum": "print",
+   "total": 24657
+  },
+  {
+   "candidates": 400,
+   "offsets": [
+    3900,
+    4900,
+    8000,
+    8200
+   ],
+   "source": "cleveland",
+   "stratum": "print",
+   "total": 10932,
+   "type": "Print"
+  },
+  {
+   "candidates": 400,
+   "offsets": [
+    100,
+    300,
+    400,
+    500
+   ],
+   "selector": {
+    "artwork_type_title": [
+     "Textile"
+    ]
+   },
+   "source": "aic",
+   "stratum": "textile",
+   "total": 5794
+  },
+  {
+   "candidates": 200,
+   "offsets": [
+    0,
+    1500
+   ],
+   "source": "cleveland",
+   "stratum": "textile",
+   "total": 2137,
+   "type": "Textile"
+  },
+  {
+   "candidates": 58,
+   "offsets": [
+    0
+   ],
+   "source": "cleveland",
+   "stratum": "textile",
+   "total": 58,
+   "type": "Tapestry"
+  },
+  {
+   "candidates": 200,
+   "offsets": [
+    200,
+    300
+   ],
+   "source": "cleveland",
+   "stratum": "textile",
+   "total": 592,
+   "type": "Embroidery"
+  }
+ ],
+ "seed": 20261209,
+ "skipped_by_caps": {
+  "century": 271,
+  "creator": 132
+ },
+ "strata_status": "checked",
+ "target": 1000,
+ "trimmed_after_caps": []
+}

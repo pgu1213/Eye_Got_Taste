@@ -1,0 +1,476 @@
+{
+ "aic": {
+  "artwork_types": [
+   {
+    "id": 1,
+    "public_domain_with_image": 1934,
+    "title": "Painting"
+   },
+   {
+    "id": 2,
+    "public_domain_with_image": 3808,
+    "title": "Photograph"
+   },
+   {
+    "id": 3,
+    "public_domain_with_image": 1317,
+    "title": "Sculpture"
+   },
+   {
+    "id": 4,
+    "public_domain_with_image": 0,
+    "title": "Icon"
+   },
+   {
+    "id": 5,
+    "public_domain_with_image": 5794,
+    "title": "Textile"
+   },
+   {
+    "id": 6,
+    "public_domain_with_image": 374,
+    "title": "Furniture"
+   },
+   {
+    "id": 7,
+    "public_domain_with_image": 8,
+    "title": "Mask"
+   },
+   {
+    "id": 8,
+    "public_domain_with_image": 370,
+    "title": "Decorative Arts"
+   },
+   {
+    "id": 10,
+    "public_domain_with_image": 0,
+    "title": "Audio-Video"
+   },
+   {
+    "id": 11,
+    "public_domain_with_image": 262,
+    "title": "Book"
+   },
+   {
+    "id": 12,
+    "public_domain_with_image": 1691,
+    "title": "Costume and Accessories"
+   },
+   {
+    "id": 13,
+    "public_domain_with_image": 0,
+    "title": "Digital Arts"
+   },
+   {
+    "id": 14,
+    "public_domain_with_image": 7562,
+    "title": "Drawing and Watercolor"
+   },
+   {
+    "id": 15,
+    "public_domain_with_image": 6,
+    "title": "Mixed Media"
+   },
+   {
+    "id": 16,
+    "public_domain_with_image": 2,
+    "title": "Installation"
+   },
+   {
+    "id": 17,
+    "public_domain_with_image": 0,
+    "title": "Performance Arts"
+   },
+   {
+    "id": 18,
+    "public_domain_with_image": 24696,
+    "title": "Print"
+   },
+   {
+    "id": 19,
+    "public_domain_with_image": 198,
+    "title": "Architectural fragment"
+   },
+   {
+    "id": 20,
+    "public_domain_with_image": 0,
+    "title": "Model"
+   },
+   {
+    "id": 21,
+    "public_domain_with_image": 61,
+    "title": "Miniature room"
+   },
+   {
+    "id": 22,
+    "public_domain_with_image": 22,
+    "title": "Basketry"
+   },
+   {
+    "id": 23,
+    "public_domain_with_image": 1695,
+    "title": "Vessel"
+   },
+   {
+    "id": 24,
+    "public_domain_with_image": 345,
+    "title": "Religious/Ritual Object"
+   },
+   {
+    "id": 26,
+    "public_domain_with_image": 1220,
+    "title": "Coin"
+   },
+   {
+    "id": 27,
+    "public_domain_with_image": 79,
+    "title": "Funerary Object"
+   },
+   {
+    "id": 28,
+    "public_domain_with_image": 499,
+    "title": "Arms"
+   },
+   {
+    "id": 29,
+    "public_domain_with_image": 337,
+    "title": "Armor"
+   },
+   {
+    "id": 30,
+    "public_domain_with_image": 229,
+    "title": "Miniature Painting"
+   },
+   {
+    "id": 31,
+    "public_domain_with_image": 0,
+    "title": "Design"
+   },
+   {
+    "id": 32,
+    "public_domain_with_image": 0,
+    "title": "Graphic Design"
+   },
+   {
+    "id": 33,
+    "public_domain_with_image": 0,
+    "title": "Film, Video, New Media"
+   },
+   {
+    "id": 34,
+    "public_domain_with_image": 218,
+    "title": "Architectural Drawing"
+   },
+   {
+    "id": 35,
+    "public_domain_with_image": 1281,
+    "title": "Metalwork"
+   },
+   {
+    "id": 36,
+    "public_domain_with_image": 2792,
+    "title": "Ceramics"
+   },
+   {
+    "id": 37,
+    "public_domain_with_image": 1785,
+    "title": "Glass"
+   },
+   {
+    "id": 38,
+    "public_domain_with_image": 49,
+    "title": "Coverings and Hangings"
+   },
+   {
+    "id": 40,
+    "public_domain_with_image": 0,
+    "title": "Prototypes"
+   },
+   {
+    "id": 42,
+    "public_domain_with_image": 69,
+    "title": "Furnishings"
+   },
+   {
+    "id": 43,
+    "public_domain_with_image": 51,
+    "title": "non-art"
+   },
+   {
+    "id": 44,
+    "public_domain_with_image": 417,
+    "title": "Medals"
+   },
+   {
+    "id": 45,
+    "public_domain_with_image": 0,
+    "title": "Archives (groupings)"
+   },
+   {
+    "id": 46,
+    "public_domain_with_image": 4,
+    "title": "Equipment"
+   },
+   {
+    "id": 47,
+    "public_domain_with_image": 1,
+    "title": "Materials"
+   },
+   {
+    "id": 48,
+    "public_domain_with_image": 0,
+    "title": "Time Based Media"
+   },
+   {
+    "id": 49,
+    "public_domain_with_image": 0,
+    "title": "TBM Equipment"
+   }
+  ]
+ },
+ "cleveland": {
+  "types": [
+   {
+    "cc0_with_image": 101,
+    "title": "Amulets"
+   },
+   {
+    "cc0_with_image": 1204,
+    "title": "Arms and Armor"
+   },
+   {
+    "cc0_with_image": 124,
+    "title": "Basketry"
+   },
+   {
+    "cc0_with_image": 1,
+    "title": "Book Binding"
+   },
+   {
+    "cc0_with_image": 4569,
+    "title": "Bound Volume"
+   },
+   {
+    "cc0_with_image": 41,
+    "title": "Calligraphy"
+   },
+   {
+    "cc0_with_image": 26,
+    "title": "Carpet"
+   },
+   {
+    "cc0_with_image": 3031,
+    "title": "Ceramic"
+   },
+   {
+    "cc0_with_image": 556,
+    "title": "Coins"
+   },
+   {
+    "cc0_with_image": 2,
+    "title": "Container"
+   },
+   {
+    "cc0_with_image": 19,
+    "title": "Cosmetic Objects"
+   },
+   {
+    "cc0_with_image": 2000,
+    "title": "Drawing"
+   },
+   {
+    "cc0_with_image": 592,
+    "title": "Embroidery"
+   },
+   {
+    "cc0_with_image": 173,
+    "title": "Enamel"
+   },
+   {
+    "cc0_with_image": 7,
+    "title": "Forgery"
+   },
+   {
+    "cc0_with_image": 281,
+    "title": "Funerary Equipment"
+   },
+   {
+    "cc0_with_image": 474,
+    "title": "Furniture and woodwork"
+   },
+   {
+    "cc0_with_image": 247,
+    "title": "Garment"
+   },
+   {
+    "cc0_with_image": 401,
+    "title": "Glass"
+   },
+   {
+    "cc0_with_image": 17,
+    "title": "Glyptic"
+   },
+   {
+    "cc0_with_image": 161,
+    "title": "Ivory"
+   },
+   {
+    "cc0_with_image": 254,
+    "title": "Jade"
+   },
+   {
+    "cc0_with_image": 1020,
+    "title": "Jewelry"
+   },
+   {
+    "cc0_with_image": 11,
+    "title": "Knitting"
+   },
+   {
+    "cc0_with_image": 1152,
+    "title": "Lace"
+   },
+   {
+    "cc0_with_image": 191,
+    "title": "Lacquer"
+   },
+   {
+    "cc0_with_image": 19,
+    "title": "Lamp"
+   },
+   {
+    "cc0_with_image": 10,
+    "title": "Leather"
+   },
+   {
+    "cc0_with_image": 1,
+    "title": "Lithographic Stone"
+   },
+   {
+    "cc0_with_image": 1088,
+    "title": "Manuscript"
+   },
+   {
+    "cc0_with_image": 38,
+    "title": "Mask"
+   },
+   {
+    "cc0_with_image": 1433,
+    "title": "Metalwork"
+   },
+   {
+    "cc0_with_image": 493,
+    "title": "Miscellaneous"
+   },
+   {
+    "cc0_with_image": 6,
+    "title": "Mixed Media"
+   },
+   {
+    "cc0_with_image": 2,
+    "title": "Monotype"
+   },
+   {
+    "cc0_with_image": 6,
+    "title": "Mosaic"
+   },
+   {
+    "cc0_with_image": 80,
+    "title": "Musical Instrument"
+   },
+   {
+    "cc0_with_image": 14,
+    "title": "Netsuke"
+   },
+   {
+    "cc0_with_image": 3964,
+    "title": "Painting"
+   },
+   {
+    "cc0_with_image": 1012,
+    "title": "Photograph"
+   },
+   {
+    "cc0_with_image": 3,
+    "title": "Plaque"
+   },
+   {
+    "cc0_with_image": 3,
+    "title": "Plate"
+   },
+   {
+    "cc0_with_image": 428,
+    "title": "Portfolio"
+   },
+   {
+    "cc0_with_image": 164,
+    "title": "Portrait Miniature"
+   },
+   {
+    "cc0_with_image": 10932,
+    "title": "Print"
+   },
+   {
+    "cc0_with_image": 84,
+    "title": "Sampler"
+   },
+   {
+    "cc0_with_image": 26,
+    "title": "Scarabs"
+   },
+   {
+    "cc0_with_image": 1980,
+    "title": "Sculpture"
+   },
+   {
+    "cc0_with_image": 5,
+    "title": "Seals"
+   },
+   {
+    "cc0_with_image": 378,
+    "title": "Silver"
+   },
+   {
+    "cc0_with_image": 135,
+    "title": "Spindle Whorl"
+   },
+   {
+    "cc0_with_image": 63,
+    "title": "Stone"
+   },
+   {
+    "cc0_with_image": 58,
+    "title": "Tapestry"
+   },
+   {
+    "cc0_with_image": 2137,
+    "title": "Textile"
+   },
+   {
+    "cc0_with_image": 3,
+    "title": "Timepiece"
+   },
+   {
+    "cc0_with_image": 218,
+    "title": "Tools and Equipment"
+   },
+   {
+    "cc0_with_image": 258,
+    "title": "Velvet"
+   },
+   {
+    "cc0_with_image": 114,
+    "title": "Vessels"
+   },
+   {
+    "cc0_with_image": 85,
+    "title": "Wood"
+   },
+   {
+    "cc0_with_image": 10,
+    "title": "Woodblock"
+   }
+  ]
+ },
+ "fetched_at": "2026-12-09T07:13:05+00:00"
+}
