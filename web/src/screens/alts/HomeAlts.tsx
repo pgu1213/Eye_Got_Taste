@@ -69,7 +69,7 @@ function Title({ mark = true }: { mark?: boolean }) {
   );
 }
 
-function Img({ s, sizes, alt, fit = "contain" }: { s: Show; sizes: string; alt: string; fit?: "contain" | "cover" }) {
+function Plate({ s, sizes, alt, fit = "contain" }: { s: Show; sizes: string; alt: string; fit?: "contain" | "cover" }) {
   const im = s.image;
   return (
     <img
@@ -136,7 +136,7 @@ export function HomeContents() {
           <ul className="toc__fig toc__strip">
             {strip.map((s, i) => (
               <li key={s.image.id}>
-                <Img s={s} sizes="160px" alt={`평가할 이미지 예 ${i + 1}`} />
+                <Plate s={s} sizes="160px" alt={`평가할 이미지 예 ${i + 1}`} />
               </li>
             ))}
           </ul>
@@ -155,7 +155,7 @@ export function HomeContents() {
                 <ul>
                   {g.map((s, i) => (
                     <li key={s.image.id}>
-                      <Img s={s} sizes="120px" alt={`묶음 ${gi + 1}의 이미지 ${i + 1}`} fit="cover" />
+                      <Plate s={s} sizes="120px" alt={`묶음 ${gi + 1}의 이미지 ${i + 1}`} fit="cover" />
                     </li>
                   ))}
                 </ul>
@@ -215,7 +215,7 @@ export function HomeAnnotated() {
       {cur ? (
         <figure className="anno__plate" aria-labelledby="anno-cap">
           <div className="anno__frame">
-            <Img s={cur} sizes="(min-width: 1000px) 36vw, 92vw" alt="지식 베이스의 예시 이미지" />
+            <Plate s={cur} sizes="(min-width: 1000px) 36vw, 92vw" alt="지식 베이스의 예시 이미지" />
           </div>
           <figcaption className="anno__notes" id="anno-cap">
             <p className="anno__label">이 이미지에서 찾은 특징</p>
@@ -252,7 +252,7 @@ export function HomeAnnotated() {
                   onClick={() => setPick(i)}
                   aria-label={`예시 이미지 ${i + 1}`}
                 >
-                  <Img s={s} sizes="96px" alt="" fit="cover" />
+                  <Plate s={s} sizes="96px" alt="" fit="cover" />
                 </button>
               </li>
             ))}
@@ -283,7 +283,7 @@ export function HomeContact() {
         <ul className="contact__sheet" aria-label="평가할 이미지 예">
           {show.slice(0, 16).map((s, i) => (
             <li key={s.image.id} className={picked.has(i) ? "is-picked" : undefined}>
-              <Img s={s} sizes="(min-width: 1000px) 150px, 30vw" alt={`예시 이미지 ${i + 1}`} fit="cover" />
+              <Plate s={s} sizes="(min-width: 1000px) 150px, 30vw" alt={`예시 이미지 ${i + 1}`} fit="cover" />
               <span className="contact__idx mono" aria-hidden="true">
                 {String(i + 1).padStart(2, "0")}
               </span>
