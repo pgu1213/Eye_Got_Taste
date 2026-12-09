@@ -119,7 +119,7 @@ function ValidationList({ items }: { items: Validator[] }) {
 function EvidenceTable({ guide }: { guide: Guide }) {
   const rows = guide.evidence.map(asRow);
   return (
-    <div className="table-wrap">
+    <div className="table-wrap" tabIndex={0} role="region" aria-label={t("guide.evidence")}>
       <table className="table evidence-table">
         <caption className="sr-only">{t("guide.evidence")}</caption>
         <thead>
@@ -373,7 +373,7 @@ export function GuideScreen({ versionId }: { versionId: string }) {
     return { version, guides };
   }, [versionId]);
   const [primary, setPrimary] = useState<string | null>(null);
-  const [secondary, setSecondary] = useState<string>("");
+  const [secondaryPick, setSecondary] = useState<string | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<ApiFailure | null>(null);
@@ -414,9 +414,11 @@ export function GuideScreen({ versionId }: { versionId: string }) {
   const { version, guides } = data.data;
   const likes = version.clusters;
   const approved = version.version.status === "approved";
-  const prim = primary ?? likes[0]?.id ?? null;
   const titleOf = (id: string | null) => likes.find((c) => c.id === id)?.title.ko ?? "";
   const current = guides.find((g) => g.id === selected) ?? guides[0] ?? null;
+  // 고르기 전에는 지금 보고 있는 가이드의 조합을 보여 준다
+  const prim = primary ?? current?.primary_cluster_id ?? likes[0]?.id ?? null;
+  const secondary = secondaryPick ?? (primary === null ? (current?.secondary_cluster_id ?? "") : "");
 
   const create = async (e: FormEvent) => {
     e.preventDefault();

@@ -26,6 +26,7 @@ export function CompareScreen({ sessionId }: { sessionId: string }) {
       unwrap(api.GET("/api/v1/sessions/{session_id}/next", { params: { path: { session_id: sessionId } } })),
     ]);
     if (n.kind !== "pair" || s.state === "finished") {
+      setItem(null);
       router.replace(`/s/${sessionId}/rate`);
       return;
     }

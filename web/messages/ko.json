@@ -283,7 +283,11 @@
     "RELATED": "관련됨",
     "HAS_ATTRIBUTE": "특징으로 가짐",
     "INFLUENCED_BY": "영향을 받음",
-    "MAPS_TO": "적용 규칙"
+    "MAPS_TO": "적용 규칙",
+    "TYPICALLY_HAS": "흔히 갖는 특징",
+    "MAY_EVOKE": "불러일으킬 수 있는 감상",
+    "REALIZED_BY": "구현 방법",
+    "EXEMPLIFIES": "예시"
   },
   "guide": {
     "title": "디자인 가이드",

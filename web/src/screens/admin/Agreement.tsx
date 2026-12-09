@@ -51,7 +51,7 @@ export function AdminAgreement() {
       ) : (
         <>
           {data.data.status === "insufficient" ? <p className="notice">{t("admin.agreeInsufficient")}</p> : null}
-          <div className="table-wrap">
+          <div className="table-wrap" tabIndex={0} role="region" aria-label={t("admin.agreeTitle")}>
             <table className="table">
               <caption className="sr-only">{t("admin.agreeTitle")}</caption>
               <thead>

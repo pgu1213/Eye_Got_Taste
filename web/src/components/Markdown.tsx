@@ -55,7 +55,7 @@ export function Markdown({ source }: { source: string }) {
       }
       const [head, ...body] = rows;
       blocks.push(
-        <div className="table-wrap" key={k++}>
+        <div className="table-wrap" key={k++} tabIndex={0} role="region" aria-label={head?.join(", ") ?? "table"}>
           <table className="table">
             {head ? (
               <thead>

@@ -58,11 +58,12 @@ export function RateScreen({ sessionId }: { sessionId: string }) {
       unwrap(api.GET("/api/v1/sessions/{session_id}", { params: { path: { session_id: sessionId } } })),
       unwrap(api.GET("/api/v1/sessions/{session_id}/next", { params: { path: { session_id: sessionId } } })),
     ]);
-    setSession(s);
     if (s.state !== "finished" && n.kind === "pair") {
+      setItem(null);
       router.replace(`/s/${sessionId}/compare`);
       return;
     }
+    setSession(s);
     setItem(n);
   }, [router, sessionId]);
 

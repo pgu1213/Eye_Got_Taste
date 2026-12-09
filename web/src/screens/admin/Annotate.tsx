@@ -104,8 +104,15 @@ export function AdminAnnotate() {
               <legend>{a.label.ko}</legend>
               <p className="muted annot__def">{a.definition.ko}</p>
               <div className="annot__scale">
-                <span className="annot__pole">{a.poles.low?.ko ?? "1"}</span>
-                <div className="seg" role="radiogroup" aria-label={a.label.ko}>
+                <div className="annot__poles" aria-hidden="true">
+                  <span>1 {a.poles.low?.ko ?? ""}</span>
+                  <span>{a.poles.high?.ko ?? ""} 5</span>
+                </div>
+                <div
+                  className="seg annot__seg"
+                  role="radiogroup"
+                  aria-label={`${a.label.ko}: 1 ${a.poles.low?.ko ?? ""}, 5 ${a.poles.high?.ko ?? ""}`}
+                >
                   {[1, 2, 3, 4, 5].map((v) => (
                     <button
                       key={v}
@@ -118,10 +125,9 @@ export function AdminAnnotate() {
                     </button>
                   ))}
                 </div>
-                <span className="annot__pole">{a.poles.high?.ko ?? "5"}</span>
                 <button
                   type="button"
-                  className="btn btn--quiet btn--sm"
+                  className="btn btn--quiet btn--sm annot__unsure"
                   aria-pressed={values[a.id] === null}
                   onClick={() => setValues((s) => ({ ...s, [a.id]: null }))}
                 >
@@ -131,7 +137,7 @@ export function AdminAnnotate() {
               {a.guideline ? (
                 <details className="annot__guide">
                   <summary>{t("admin.annotGuideline")}</summary>
-                  <pre>{a.guideline}</pre>
+                  <pre tabIndex={0}>{a.guideline}</pre>
                 </details>
               ) : null}
             </fieldset>
