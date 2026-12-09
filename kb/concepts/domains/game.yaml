@@ -1,0 +1,14 @@
+id: domain.game
+kind: domain
+label:
+  ko: 게임
+  en: Game
+definition:
+  ko: 게임 화면과 아트
+  en: Game screens and art
+status: reviewed
+tier: C
+sources:
+- type: authored
+  note: PRD v5.0 전이 분야 목록
+open: false

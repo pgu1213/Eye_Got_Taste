@@ -1,0 +1,28 @@
+id: attr.color.warmth
+kind: attribute
+label:
+  ko: 색온도
+  en: Colour warmth
+definition:
+  ko: 색이 따뜻한 쪽(빨강, 주황)에 있는지 차가운 쪽(파랑, 청록)에 있는지
+  en: Whether colours lean warm (red, orange) or cool (blue, teal)
+status: reviewed
+tier: M
+sources:
+- type: measured
+  method: chroma_weighted_cos_hue_minus_50
+  spec: docs/implementation-plan.md#w1
+poles:
+  low:
+    ko: 차가운 색
+    en: cool
+  high:
+    ko: 따뜻한 색
+    en: warm
+chips:
+  low:
+    ko: 차가운 색감이라서
+    en: cool colours
+  high:
+    ko: 따뜻한 색감이라서
+    en: warm colours

@@ -1,0 +1,129 @@
+# 웹 적용 지식 0.1
+# 규칙 하나는 속성 백분위(0~1)를 토큰 값으로 옮기는 함수다.
+# 0.1의 사상값은 실물에서 잰 것이 아니라 직접 쓴 초안이다(status: draft, evidence.type: authored).
+# 실물 계측으로 바꾸는 일은 마감 뒤 순서에 있다.
+version: "0.1.0"
+domain: domain.web
+rules:
+  - id: app.web.space.section
+    input: attr.space.emptiness
+    output: space.section
+    mapping: {type: piecewise_linear, unit: px, points: [[0.0, 48], [1.0, 144]], round: 4}
+    rationale: {ko: "여백이 넓은 쪽을 좋아할수록 구획 사이를 넓게", en: "More preference for empty space gives wider section spacing"}
+    evidence: [{type: authored, note: "0.1 초안. 마감 뒤 실물 계측으로 대체"}]
+    status: draft
+  - id: app.web.layout.measure
+    input: attr.space.emptiness
+    output: layout.measure
+    mapping: {type: piecewise_linear, unit: ch, points: [[0.0, 76], [1.0, 60]], round: 1}
+    rationale: {ko: "여백을 좋아할수록 본문 한 줄을 짧게", en: "More preference for empty space gives a shorter line length"}
+    evidence: [{type: authored, note: "0.1 초안. 마감 뒤 실물 계측으로 대체"}]
+    status: draft
+  - id: app.web.layout.gap
+    input: attr.form.density
+    outputs:
+      - token: space.gap
+        mapping: {type: piecewise_linear, unit: px, points: [[0.0, 32], [1.0, 12]], round: 2}
+      - token: layout.columns
+        mapping: {type: piecewise_linear, unit: count, points: [[0.0, 1], [0.35, 2], [0.7, 3], [1.0, 4]], round: 1}
+    rationale: {ko: "촘촘한 것을 좋아할수록 격자 간격을 좁히고 열을 늘림", en: "More preference for density gives tighter gaps and more columns"}
+    evidence: [{type: authored, note: "0.1 초안. 마감 뒤 실물 계측으로 대체"}]
+    status: draft
+  - id: app.web.type.base
+    input: attr.form.density
+    output: type.base
+    mapping: {type: piecewise_linear, unit: px, points: [[0.0, 18], [1.0, 15]], round: 1}
+    rationale: {ko: "촘촘한 것을 좋아할수록 본문 글자를 작게", en: "More preference for density gives a smaller body size"}
+    evidence: [{type: authored, note: "0.1 초안. 마감 뒤 실물 계측으로 대체"}]
+    status: draft
+  - id: app.web.radius
+    input: attr.form.straightness
+    output: radius.base
+    mapping: {type: piecewise_linear, unit: px, points: [[0.0, 16], [0.5, 8], [0.8, 2], [1.0, 0]], round: 1}
+    rationale: {ko: "곧은 선을 좋아할수록 모서리를 각지게", en: "More preference for straight lines gives sharper corners"}
+    evidence: [{type: authored, note: "0.1 초안. 마감 뒤 실물 계측으로 대체"}]
+    status: draft
+  - id: app.web.border
+    input: attr.color.contrast
+    outputs:
+      - token: border.width
+        mapping: {type: piecewise_linear, unit: px, points: [[0.0, 1], [1.0, 2]], round: 0.5}
+      - token: border.strength
+        mapping: {type: piecewise_linear, unit: ratio, points: [[0.0, 0.12], [1.0, 1.0]], round: 0.01}
+    rationale: {ko: "강한 명암을 좋아할수록 선을 굵고 진하게", en: "More preference for contrast gives heavier, darker borders"}
+    evidence: [{type: authored, note: "0.1 초안. 마감 뒤 실물 계측으로 대체"}]
+    status: draft
+  - id: app.web.shadow
+    input: attr.depth.flatness
+    output: shadow.level
+    mapping: {type: piecewise_linear, unit: level, points: [[0.0, 2], [0.5, 1], [1.0, 0]], round: 1}
+    rationale: {ko: "평면적인 것을 좋아할수록 그림자를 없앰. 2는 겹친 부드러운 그림자, 0은 없음", en: "More preference for flatness removes shadows (2 layered soft, 0 none)"}
+    evidence: [{type: authored, note: "0.1 초안. 마감 뒤 실물 계측으로 대체"}]
+    status: draft
+  - id: app.web.type.scale
+    input: attr.form.coarseness
+    output: type.scale
+    mapping: {type: piecewise_linear, unit: ratio, points: [[0.0, 1.2], [1.0, 1.5]], round: 0.01}
+    rationale: {ko: "큰 덩어리를 좋아할수록 글자 크기 단계 차이를 크게", en: "More preference for large forms gives a steeper type scale"}
+    evidence: [{type: authored, note: "0.1 초안. 마감 뒤 실물 계측으로 대체"}]
+    status: draft
+  - id: app.web.type.display
+    inputs: [attr.form.ornament, attr.form.geometry]
+    output: font.display-category
+    mapping:
+      type: quadrant
+      split: 0.5
+      categories:
+        low_low: humanist_sans
+        low_high: geometric_sans
+        high_high: slab_or_deco
+        high_low: high_contrast_serif
+      neutral: humanist_sans
+    rationale: {ko: "담백·기하는 기하학 산세리프, 담백·유기는 휴머니스트 산세리프, 장식·기하는 슬랩 또는 데코, 장식·유기는 굵기 대비가 큰 세리프", en: "Plain+geometric: geometric sans; plain+organic: humanist sans; ornate+geometric: slab or deco; ornate+organic: high-contrast serif"}
+    evidence: [{type: authored, note: "0.1 초안. 마감 뒤 실물 계측으로 대체"}]
+    status: draft
+  - id: app.web.type.weight
+    input: attr.line.weight
+    output: font.weight-display
+    mapping: {type: piecewise_linear, unit: weight, points: [[0.0, 300], [1.0, 800]], round: 100}
+    rationale: {ko: "굵은 선을 좋아할수록 제목을 굵게", en: "More preference for bold lines gives heavier headings"}
+    evidence: [{type: authored, note: "0.1 초안. 마감 뒤 실물 계측으로 대체"}]
+    status: draft
+  - id: app.web.color.accent_share
+    input: attr.color.chroma
+    output: color.accent-share
+    mapping: {type: piecewise_linear, unit: ratio, points: [[0.0, 0.05], [1.0, 0.30]], round: 0.01}
+    rationale: {ko: "선명한 색을 좋아할수록 강조색 면적을 넓게", en: "More preference for vivid colour gives a larger accent area"}
+    evidence: [{type: authored, note: "0.1 초안. 마감 뒤 실물 계측으로 대체"}]
+    status: draft
+  - id: app.web.color.hues
+    input: attr.color.hue_spread
+    output: color.accent-hues
+    mapping: {type: piecewise_linear, unit: count, points: [[0.0, 1], [1.0, 3]], round: 1}
+    rationale: {ko: "여러 색을 좋아할수록 강조 색상 수를 늘림", en: "More preference for many hues gives more accent hues"}
+    evidence: [{type: authored, note: "0.1 초안. 마감 뒤 실물 계측으로 대체"}]
+    status: draft
+  - id: app.web.layout.align
+    input: attr.composition.symmetry
+    output: layout.align
+    mapping:
+      type: threshold
+      bands: [[0.4, asymmetric-grid], [0.6, left], [1.0, center]]
+      neutral: left
+    rationale: {ko: "0.4 이하는 비대칭 격자, 0.6 이상은 가운데 정렬, 그 사이는 왼쪽 정렬", en: "0.4 or less: asymmetric grid; 0.6 or more: centred; otherwise left aligned"}
+    evidence: [{type: authored, note: "0.1 초안. 마감 뒤 실물 계측으로 대체"}]
+    status: draft
+  - id: app.web.texture
+    input: attr.texture.grain
+    output: brief.texture
+    mapping: {type: flag, min: 0.7}
+    rationale: {ko: "0.7 이상일 때 종이나 입자 질감을 권고(토큰이 아닌 요청서 문장)", en: "At 0.7 or more, recommend a paper or grain texture (brief sentence, not a token)"}
+    evidence: [{type: authored, note: "0.1 초안. 마감 뒤 실물 계측으로 대체"}]
+    status: draft
+  - id: app.web.motion
+    input: perception.calm_energetic
+    output: motion.duration
+    mapping: {type: piecewise_linear, unit: ms, points: [[0.0, 400], [1.0, 120]], round: 10, neutral: 200}
+    rationale: {ko: "활기찬 쪽을 좋아할수록 전환을 빠르게. 값이 없으면 200ms", en: "More preference for energy gives faster transitions; 200ms when unknown"}
+    evidence: [{type: authored, note: "0.1 초안. 마감 뒤 실물 계측으로 대체"}]
+    status: draft

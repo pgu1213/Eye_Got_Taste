@@ -1,0 +1,14 @@
+id: domain.brand
+kind: domain
+label:
+  ko: 브랜드
+  en: Brand
+definition:
+  ko: 로고, 브랜드 자산
+  en: Logos and brand assets
+status: reviewed
+tier: C
+sources:
+- type: authored
+  note: PRD v5.0 전이 분야 목록
+open: false

@@ -1,0 +1,28 @@
+id: attr.form.density
+kind: attribute
+label:
+  ko: 밀도
+  en: Detail density
+definition:
+  ko: 윤곽과 세부가 얼마나 촘촘한지
+  en: How dense the edges and details are
+status: reviewed
+tier: M
+sources:
+- type: measured
+  method: sobel_magnitude_over_008_share
+  spec: docs/implementation-plan.md#w1
+poles:
+  low:
+    ko: 단순한
+    en: simple
+  high:
+    ko: 촘촘한
+    en: intricate
+chips:
+  low:
+    ko: 단순해서
+    en: simple
+  high:
+    ko: 촘촘하고 세밀해서
+    en: intricate detail

@@ -1,0 +1,28 @@
+id: attr.color.lightness
+kind: attribute
+label:
+  ko: 밝기
+  en: Lightness
+definition:
+  ko: 화면 전체가 얼마나 밝은지
+  en: How light the image is overall
+status: reviewed
+tier: M
+sources:
+- type: measured
+  method: oklch_lightness_mean
+  spec: docs/implementation-plan.md#w1
+poles:
+  low:
+    ko: 어두운
+    en: dark
+  high:
+    ko: 밝은
+    en: light
+chips:
+  low:
+    ko: 어두운 톤이라서
+    en: dark tones
+  high:
+    ko: 밝은 톤이라서
+    en: light tones

@@ -1,0 +1,14 @@
+id: domain.cardnews
+kind: domain
+label:
+  ko: 카드뉴스
+  en: Card news
+definition:
+  ko: 소셜 카드형 콘텐츠
+  en: Social card-style content
+status: reviewed
+tier: C
+sources:
+- type: authored
+  note: PRD v5.0 전이 분야 목록
+open: false

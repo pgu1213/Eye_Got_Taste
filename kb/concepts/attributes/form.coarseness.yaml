@@ -1,0 +1,28 @@
+id: attr.form.coarseness
+kind: attribute
+label:
+  ko: 형태 크기
+  en: Scale of forms
+definition:
+  ko: 무늬가 잘고 촘촘한지 큰 덩어리로 되어 있는지
+  en: Whether forms are fine patterns or large masses
+status: reviewed
+tier: M
+sources:
+- type: measured
+  method: gradient_energy_ratio_eighth_res
+  spec: docs/implementation-plan.md#w1
+poles:
+  low:
+    ko: 잔무늬
+    en: fine pattern
+  high:
+    ko: 큰 덩어리
+    en: large shapes
+chips:
+  low:
+    ko: 무늬가 잘아서
+    en: fine pattern
+  high:
+    ko: 큰 덩어리로 되어 있어서
+    en: large bold shapes

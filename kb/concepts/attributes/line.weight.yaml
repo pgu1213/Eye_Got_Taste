@@ -1,0 +1,39 @@
+id: attr.line.weight
+kind: attribute
+label:
+  ko: 선 굵기
+  en: Line weight
+definition:
+  ko: 선이 가는지 굵은지
+  en: Whether lines are thin or heavy
+status: held
+tier: A
+sources:
+- type: model_agreement
+  models:
+  - google/siglip2-base-patch16-224
+  - openai/clip-vit-base-patch16
+  rule: both models top 30% or both bottom 30%; spearman >= 0.5 to become reviewed
+poles:
+  low:
+    ko: 가는 선
+    en: thin lines
+  high:
+    ko: 굵은 선
+    en: bold lines
+chips:
+  low:
+    ko: 선이 가늘어서
+    en: thin lines
+  high:
+    ko: 선이 굵어서
+    en: bold lines
+prompts:
+  low:
+  - an image drawn with thin delicate lines
+  - fine hairline strokes
+  - a delicate thin line drawing
+  high:
+  - an image with thick bold outlines
+  - heavy bold strokes
+  - a graphic with thick black lines

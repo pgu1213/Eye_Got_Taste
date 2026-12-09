@@ -1,0 +1,68 @@
+[project]
+name = "eye-got-taste"
+version = "0.1.0"
+description = "추상적인 시각 취향을 구체적인 디자인 명세로 바꾸는 서비스"
+readme = "README.md"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+    "numpy>=2.5,<3",
+    "scipy>=1.18,<2",
+    "scikit-learn>=1.9,<2",
+    "pillow>=13.0,<14",
+    "pyyaml>=6.0,<7",
+    "jinja2>=3.1,<4",
+    "jsonschema>=4.26,<5",
+    "fastapi>=0.166,<0.167",
+    "uvicorn>=0.56,<0.57",
+    "pydantic>=2.14,<3",
+    "sqlalchemy>=2.1,<2.2",
+    "alembic>=1.20,<2",
+    "argon2-cffi>=25.1",
+    "itsdangerous>=2.2,<3",
+    "httpx>=0.29,<0.30",
+    "krippendorff>=0.9,<0.10",
+]
+
+[project.optional-dependencies]
+# 데이터 갈래(W2~W4) 전용. Eye_Got_Taste 환경에서만 내려받을 수 있음
+embed = [
+    "torch>=2.15,<3",
+    "transformers>=5.27,<6",
+    "pandas>=3.1,<4",
+    "pyarrow>=26.0",
+]
+# VLM 단계(W11). 허가(G2) 전에는 설치만 하고 호출하지 않음
+vlm = [
+    "anthropic>=2.18,<3",
+]
+
+[dependency-groups]
+dev = [
+    "ruff>=0.17,<0.18",
+    "pyright==1.1.414",
+    "pytest>=9.2,<10",
+]
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+line-length = 110
+target-version = "py313"
+extend-exclude = ["web", "data", ".claude", "api/migrations/versions"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM"]
+ignore = ["E501", "B008", "SIM108", "E741"]
+
+[tool.pyright]
+include = ["engine", "api", "pipeline", "eval", "tests"]
+exclude = ["web", "data", "**/__pycache__", ".venv"]
+pythonVersion = "3.13"
+typeCheckingMode = "standard"
+reportMissingImports = "warning"
+reportMissingModuleSource = "none"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"

@@ -1,0 +1,45 @@
+# Design brief: {{ primary.title.en }}
+
+## Taste summary
+
+A taste found from images the user rated. The main group has {{ primary.size }} images, strength {{ primary.display_tier }}.{% if secondary %} The secondary group "{{ secondary.title.en }}" only shapes the accent colour and image treatment.{% endif %}
+
+## Direction per attribute and evidence count
+
+{% for a in primary.attributes %}
+- {{ a.label.en }}: {{ a.pole_label.en }}. {{ a.agree }}% of {{ a.n }} evidence images on the same side ({{ a.tier_en }})
+{% endfor %}
+{% for r in primary.reasons %}
+- Reason picked by the user: {{ r.pole_label.en }}, {{ r.count }} times
+{% endfor %}
+{% if not primary.attributes %}
+- No clear shared attribute yet.
+{% endif %}
+
+## Evidence images and sources
+
+{% for r in primary.references %}
+- {{ r.id }} · {{ r.title }}{% if r.creator %} · {{ r.creator }}{% endif %} · {{ r.license }} · {{ r.url }}
+{% endfor %}
+{% if primary.styles %}
+
+Related styles:
+{% for s in primary.styles %}
+- {{ s.label.en }}: {{ s.evidence.en }}{% if s.aat_url %} ({{ s.aat_url }}){% endif %}
+
+{% endfor %}
+{% endif %}
+
+## Token summary
+
+{% for l in lines %}
+- `{{ l.token }}` {{ l.value }} · {{ l | mark_en }}
+{% endfor %}
+
+## Left open
+
+- Rule values come from the draft rules of knowledge base 0.1. Adjust them with your own judgement.
+- Values marked "{{ M.en.default }}" are neutral and unrelated to the taste. Decide them freely.
+{% for a in avoid %}
+- Avoided direction: {{ a.title.en }}
+{% endfor %}

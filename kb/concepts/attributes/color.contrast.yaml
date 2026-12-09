@@ -1,0 +1,28 @@
+id: attr.color.contrast
+kind: attribute
+label:
+  ko: 명암 대비
+  en: Tonal contrast
+definition:
+  ko: 가장 밝은 곳과 가장 어두운 곳의 차이
+  en: Difference between the lightest and darkest areas
+status: reviewed
+tier: M
+sources:
+- type: measured
+  method: lightness_p95_minus_p5
+  spec: docs/implementation-plan.md#w1
+poles:
+  low:
+    ko: 부드러운 명암
+    en: soft contrast
+  high:
+    ko: 강한 명암
+    en: strong contrast
+chips:
+  low:
+    ko: 명암이 부드러워서
+    en: soft contrast
+  high:
+    ko: 명암이 강렬해서
+    en: strong contrast

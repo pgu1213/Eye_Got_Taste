@@ -1,0 +1,4 @@
+# 사람이 직접 적는 관계. 기관 기록과 AAT, Wikidata에서 얻는 관계는 파이프라인이 릴리스 때 더한다.
+# 12가지 관계: IS_A, INFLUENCED_BY, EXEMPLIFIES, USES_TECHNIQUE, BELONGS_TO, HAS_ATTRIBUTE,
+# TYPICALLY_HAS, CONTRASTS_WITH, RELATED_TO, MAY_EVOKE, REALIZED_BY, INSPIRED_BY
+relations: []

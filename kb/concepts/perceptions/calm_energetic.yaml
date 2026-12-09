@@ -1,0 +1,32 @@
+id: perception.calm_energetic
+kind: perception
+label:
+  ko: 차분함과 활기
+  en: Calm to energetic
+definition:
+  ko: 보는 사람이 차분하게 느끼는지 활기차게 느끼는지
+  en: Whether viewers tend to feel calm or energised
+status: held
+tier: A
+sources:
+- type: model_agreement
+  models:
+  - google/siglip2-base-patch16-224
+  - openai/clip-vit-base-patch16
+  rule: same as A-tier attributes; shown only with an AI-estimate label
+poles:
+  low:
+    ko: 차분한
+    en: calm
+  high:
+    ko: 활기찬
+    en: energetic
+prompts:
+  low:
+  - a calm peaceful quiet image
+  - a serene and restful composition
+  - a still and tranquil scene
+  high:
+  - an energetic dynamic image full of movement
+  - a lively vibrant exciting composition
+  - a bold busy energetic design

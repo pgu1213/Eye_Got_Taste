@@ -1,0 +1,69 @@
+/*
+ * 움직임 줄이기 설정을 가장 마지막에 읽는다.
+ * 다른 스타일 파일보다 앞에 두면 같은 선택자의 움직임 규칙에 덮여서 적용되지 않는다.
+ */
+/* 움직임 줄이기: 위치와 크기 움직임은 없애고, 이해를 돕는 투명도와 색 변화는 남긴다 */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .btn:active:not(:disabled),
+  .cta__main:active:not(:disabled),
+  .cta__alt:active,
+  .cta__main:hover:not(:disabled) .cta__go .icon,
+  .quick-guide__more:hover .icon,
+  .scale__btn:active,
+  .chip:active,
+  .pill:active:not(:disabled) {
+    transform: none;
+  }
+
+  .mark--draw {
+    animation: none;
+  }
+
+  .eye__pupil {
+    transition: none;
+  }
+
+  .eye.is-blink::after,
+  [data-enter] .eh__mark .eye::after {
+    animation: none;
+  }
+
+  [data-enter] .eh__tile {
+    animation-name: fade-in;
+  }
+
+  .eh__tile,
+  .eh__tile:hover,
+  .taste__item:active,
+  .taste__item:hover img {
+    translate: none;
+    transform: none;
+  }
+
+  .cta__main[aria-busy="true"] .cta__go .icon {
+    animation: loading-pulse 1.6s ease-in-out infinite;
+  }
+
+  .toast {
+    animation-name: fade-in;
+  }
+
+  .loading__bar::after {
+    left: 0;
+    width: 100%;
+    transform: none;
+    animation: loading-pulse 1.6s ease-in-out infinite;
+  }
+
+  .choice input::before {
+    transform: none;
+  }
+
+  .guide-full summary::after {
+    transition: none;
+  }
+}

@@ -1,0 +1,32 @@
+id: perception.retro_modern
+kind: perception
+label:
+  ko: 복고와 현대
+  en: Retro to modern
+definition:
+  ko: 옛 시대의 느낌인지 지금의 느낌인지
+  en: Whether it feels of the past or of today
+status: held
+tier: A
+sources:
+- type: model_agreement
+  models:
+  - google/siglip2-base-patch16-224
+  - openai/clip-vit-base-patch16
+  rule: same as A-tier attributes; shown only with an AI-estimate label
+poles:
+  low:
+    ko: 복고적인
+    en: retro
+  high:
+    ko: 현대적인
+    en: modern
+prompts:
+  low:
+  - an old-fashioned vintage image
+  - a retro design from the past
+  - an antique historical object
+  high:
+  - a sleek contemporary modern image
+  - a modern minimalist design of today
+  - a futuristic contemporary object

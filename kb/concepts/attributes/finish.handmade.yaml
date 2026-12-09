@@ -1,0 +1,39 @@
+id: attr.finish.handmade
+kind: attribute
+label:
+  ko: 손맛
+  en: Handmade quality
+definition:
+  ko: 손으로 만든 흔적이 보이는지 기계로 만든 것처럼 균일한지
+  en: Whether it shows the hand or looks machine-made
+status: held
+tier: A
+sources:
+- type: model_agreement
+  models:
+  - google/siglip2-base-patch16-224
+  - openai/clip-vit-base-patch16
+  rule: both models top 30% or both bottom 30%; spearman >= 0.5 to become reviewed
+poles:
+  low:
+    ko: 기계적인
+    en: machine-made
+  high:
+    ko: 손맛이 나는
+    en: handmade
+chips:
+  low:
+    ko: 기계처럼 정확해서
+    en: machine precision
+  high:
+    ko: 손맛이 느껴져서
+    en: handmade feel
+prompts:
+  low:
+  - a precise machine-made digital image
+  - a clean computer-generated graphic
+  - a perfectly uniform printed design
+  high:
+  - a handmade image with visible brush strokes
+  - a hand-drawn sketch with imperfect lines
+  - a craft object made by hand

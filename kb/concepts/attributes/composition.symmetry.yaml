@@ -1,0 +1,28 @@
+id: attr.composition.symmetry
+kind: attribute
+label:
+  ko: 좌우 대칭
+  en: Symmetry
+definition:
+  ko: 왼쪽과 오른쪽이 얼마나 닮았는지
+  en: How closely the left and right halves mirror each other
+status: reviewed
+tier: M
+sources:
+- type: measured
+  method: one_minus_mirror_abs_diff_64
+  spec: docs/implementation-plan.md#w1
+poles:
+  low:
+    ko: 비대칭
+    en: asymmetric
+  high:
+    ko: 좌우 대칭
+    en: symmetric
+chips:
+  low:
+    ko: 비대칭이라서
+    en: asymmetric
+  high:
+    ko: 좌우가 대칭이라서
+    en: symmetric

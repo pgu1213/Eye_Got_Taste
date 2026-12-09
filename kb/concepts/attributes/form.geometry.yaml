@@ -1,0 +1,39 @@
+id: attr.form.geometry
+kind: attribute
+label:
+  ko: 기하학성
+  en: Geometry
+definition:
+  ko: 형태가 기하학적인지 유기적인지
+  en: Whether forms are geometric or organic
+status: held
+tier: A
+sources:
+- type: model_agreement
+  models:
+  - google/siglip2-base-patch16-224
+  - openai/clip-vit-base-patch16
+  rule: both models top 30% or both bottom 30%; spearman >= 0.5 to become reviewed
+poles:
+  low:
+    ko: 유기적인
+    en: organic
+  high:
+    ko: 기하학적인
+    en: geometric
+chips:
+  low:
+    ko: 형태가 유기적이라서
+    en: organic forms
+  high:
+    ko: 형태가 기하학적이라서
+    en: geometric forms
+prompts:
+  low:
+  - organic flowing natural shapes
+  - an image of soft irregular organic forms
+  - curving biomorphic shapes
+  high:
+  - precise geometric shapes
+  - an image made of circles squares and triangles
+  - a design built from geometric forms

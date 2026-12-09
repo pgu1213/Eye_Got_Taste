@@ -1,0 +1,39 @@
+id: attr.form.ornament
+kind: attribute
+label:
+  ko: 장식성
+  en: Ornament
+definition:
+  ko: 장식 요소가 얼마나 많은지
+  en: How much decoration the image carries
+status: held
+tier: A
+sources:
+- type: model_agreement
+  models:
+  - google/siglip2-base-patch16-224
+  - openai/clip-vit-base-patch16
+  rule: both models top 30% or both bottom 30%; spearman >= 0.5 to become reviewed
+poles:
+  low:
+    ko: 담백한
+    en: plain
+  high:
+    ko: 장식적인
+    en: ornate
+chips:
+  low:
+    ko: 담백해서
+    en: plain
+  high:
+    ko: 장식이 풍부해서
+    en: ornate
+prompts:
+  low:
+  - a plain image with no decoration
+  - a simple unadorned design
+  - a minimal image without ornament
+  high:
+  - a highly ornamented decorative image
+  - an intricate design full of ornament
+  - an image with elaborate decorative patterns

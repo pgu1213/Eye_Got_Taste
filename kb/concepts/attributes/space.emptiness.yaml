@@ -1,0 +1,28 @@
+id: attr.space.emptiness
+kind: attribute
+label:
+  ko: 여백
+  en: Empty space
+definition:
+  ko: 한 가지 바탕색이 화면을 얼마나 차지하는지
+  en: How much of the frame one background colour covers
+status: reviewed
+tier: M
+sources:
+- type: measured
+  method: dominant_color_de004_share
+  spec: docs/implementation-plan.md#w1
+poles:
+  low:
+    ko: 꽉 찬
+    en: filled
+  high:
+    ko: 여백이 넓은
+    en: spacious
+chips:
+  low:
+    ko: 화면이 꽉 차 있어서
+    en: a filled frame
+  high:
+    ko: 여백이 넓어서
+    en: lots of empty space

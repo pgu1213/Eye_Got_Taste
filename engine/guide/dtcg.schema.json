@@ -1,0 +1,103 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://eyegottaste.local/schemas/taste.tokens.schema.json",
+  "title": "eye got taste. 디자인 토큰 (Design Tokens Format Module 2025.10 부분집합)",
+  "type": "object",
+  "$defs": {
+    "name": {"type": "string", "pattern": "^[^${}.][^{}.]*$"},
+    "dimension": {
+      "type": "object",
+      "required": ["value", "unit"],
+      "properties": {"value": {"type": "number"}, "unit": {"enum": ["px", "rem"]}},
+      "additionalProperties": false
+    },
+    "color": {
+      "type": "object",
+      "required": ["colorSpace", "components"],
+      "properties": {
+        "colorSpace": {"const": "srgb"},
+        "components": {"type": "array", "items": {"type": "number", "minimum": 0, "maximum": 1}, "minItems": 3, "maxItems": 3},
+        "alpha": {"type": "number", "minimum": 0, "maximum": 1},
+        "hex": {"type": "string", "pattern": "^#[0-9A-F]{6}$"}
+      },
+      "additionalProperties": false
+    },
+    "alias": {"type": "string", "pattern": "^\\{[^{}]+\\}$"},
+    "fontFamily": {"oneOf": [{"type": "string"}, {"type": "array", "items": {"type": "string"}, "minItems": 1}]},
+    "fontWeight": {"oneOf": [{"type": "number", "minimum": 1, "maximum": 1000}, {"type": "string"}]},
+    "duration": {
+      "type": "object",
+      "required": ["value", "unit"],
+      "properties": {"value": {"type": "number", "minimum": 0}, "unit": {"enum": ["ms", "s"]}},
+      "additionalProperties": false
+    },
+    "cubicBezier": {"type": "array", "items": {"type": "number"}, "minItems": 4, "maxItems": 4},
+    "shadowLayer": {
+      "type": "object",
+      "required": ["color", "offsetX", "offsetY", "blur", "spread"],
+      "properties": {
+        "color": {"oneOf": [{"$ref": "#/$defs/color"}, {"$ref": "#/$defs/alias"}]},
+        "offsetX": {"$ref": "#/$defs/dimension"},
+        "offsetY": {"$ref": "#/$defs/dimension"},
+        "blur": {"$ref": "#/$defs/dimension"},
+        "spread": {"$ref": "#/$defs/dimension"},
+        "inset": {"type": "boolean"}
+      },
+      "additionalProperties": false
+    },
+    "typography": {
+      "type": "object",
+      "required": ["fontFamily", "fontSize", "fontWeight", "letterSpacing", "lineHeight"],
+      "properties": {
+        "fontFamily": {"$ref": "#/$defs/fontFamily"},
+        "fontSize": {"$ref": "#/$defs/dimension"},
+        "fontWeight": {"$ref": "#/$defs/fontWeight"},
+        "letterSpacing": {"$ref": "#/$defs/dimension"},
+        "lineHeight": {"type": "number"}
+      },
+      "additionalProperties": false
+    },
+    "border": {
+      "type": "object",
+      "required": ["color", "width", "style"],
+      "properties": {
+        "color": {"oneOf": [{"$ref": "#/$defs/color"}, {"$ref": "#/$defs/alias"}]},
+        "width": {"oneOf": [{"$ref": "#/$defs/dimension"}, {"$ref": "#/$defs/alias"}]},
+        "style": {"enum": ["solid", "dashed", "dotted", "double", "groove", "ridge", "outset", "inset"]}
+      },
+      "additionalProperties": false
+    },
+    "extensions": {
+      "type": "object",
+      "required": ["taste.eyegot"],
+      "properties": {
+        "taste.eyegot": {
+          "type": "object",
+          "required": ["rule", "from_taste"],
+          "properties": {"rule": {"type": "string", "minLength": 1}, "from_taste": {"type": "boolean"}}
+        }
+      }
+    },
+    "token": {
+      "type": "object",
+      "required": ["$value", "$extensions"],
+      "properties": {
+        "$type": {"enum": ["color", "dimension", "fontFamily", "fontWeight", "duration", "cubicBezier", "number", "shadow", "typography", "border"]},
+        "$value": {},
+        "$description": {"type": "string"},
+        "$extensions": {"$ref": "#/$defs/extensions"}
+      },
+      "additionalProperties": false
+    },
+    "group": {
+      "type": "object",
+      "properties": {"$type": {"type": "string"}, "$description": {"type": "string"}, "$extensions": {"type": "object"}},
+      "propertyNames": {"anyOf": [{"$ref": "#/$defs/name"}, {"enum": ["$type", "$description", "$extensions"]}]},
+      "additionalProperties": {"oneOf": [{"$ref": "#/$defs/token"}, {"$ref": "#/$defs/group"}]}
+    }
+  },
+  "required": ["color", "font", "type", "space", "layout", "radius", "border", "shadow", "motion"],
+  "propertyNames": {"anyOf": [{"$ref": "#/$defs/name"}, {"const": "$extensions"}]},
+  "properties": {"$extensions": {"type": "object"}},
+  "additionalProperties": {"$ref": "#/$defs/group"}
+}

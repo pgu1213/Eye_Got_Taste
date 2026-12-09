@@ -1,0 +1,28 @@
+id: attr.texture.grain
+kind: attribute
+label:
+  ko: 질감
+  en: Surface grain
+definition:
+  ko: 표면이 매끈한지 거친 입자가 보이는지
+  en: Whether the surface is smooth or shows grain
+status: reviewed
+tier: M
+sources:
+- type: measured
+  method: residual_std_gauss15_no_edges
+  spec: docs/implementation-plan.md#w1
+poles:
+  low:
+    ko: 매끈한
+    en: smooth
+  high:
+    ko: 거친 질감
+    en: grainy
+chips:
+  low:
+    ko: 표면이 매끈해서
+    en: smooth surface
+  high:
+    ko: 거친 질감이 있어서
+    en: grainy texture
