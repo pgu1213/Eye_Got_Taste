@@ -1,0 +1,18 @@
+[
+ {
+  "id": "pair:g0000",
+  "group_id": "g0000",
+  "genre": "architecture",
+  "a": "g0000a",
+  "b": "g0000b",
+  "diff_axes": [
+   "form"
+  ],
+  "diff": {
+   "form": {
+    "a": "thin linear",
+    "b": "layered planes"
+   }
+  }
+ }
+]
