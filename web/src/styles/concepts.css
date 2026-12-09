@@ -14,14 +14,14 @@
 /* ==== A. 석고 아틀리에: 석고 소묘실의 흰 석고, 흑연, 울트라마린 선 ================= */
 [data-concept="plaster"] {
   --on-marker: #fff;
-  --paper: #dedad2; /* 그늘진 석고: 띠와 구획 */
-  --offwhite: #eeebe5; /* 석고 흰색: 지면 */
+  --paper: #dcdad4; /* 그늘진 석고: 띠와 구획 */
+  --offwhite: #edece8; /* 석고 흰색: 노란 기를 뺀 회백색 지면 */
   --ground: var(--offwhite);
-  --surface: #f8f6f2; /* 빛 받은 면 */
+  --surface: #f7f7f4; /* 빛 받은 면 */
   --ink: #232322; /* 흑연 */
   --ink-soft: #3b3a37;
   --muted: #8a857c;
-  --muted-text: #5f5b54;
+  --muted-text: #55524c; /* 그늘 석고(#d0cec8) 위 4.95:1 */
   --marker: #2f3bd9; /* 울트라마린: 한두 곳의 선 */
   --rule: rgb(35 35 34 / 0.14);
   --rule-mid: rgb(35 35 34 / 0.3);
@@ -61,7 +61,7 @@
 [data-concept="plaster"] .ref-img:not([data-neutral-zone] .ref-img) {
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / 0.6),
-    0 18px 30px -24px rgb(58 48 36 / 0.55);
+    0 18px 30px -24px rgb(46 44 40 / 0.55);
 }
 
 /* 큰 도판은 그늘진 벽감 안에 받침대를 두고 세운다 */
@@ -75,13 +75,13 @@
 }
 
 [data-concept="plaster"] .anno__frame img {
-  filter: drop-shadow(0 22px 18px rgb(58 48 36 / 0.32));
+  filter: drop-shadow(0 22px 18px rgb(46 44 40 / 0.32));
 }
 
 [data-concept="plaster"] .fplate__imgs li {
   box-shadow:
-    0 9px 0 -3px #c9c2b6,
-    0 30px 36px -26px rgb(58 48 36 / 0.5);
+    0 9px 0 -3px #c6c4be,
+    0 30px 36px -26px rgb(46 44 40 / 0.5);
 }
 
 [data-concept="plaster"] .mark {
@@ -94,7 +94,7 @@
 }
 
 [data-concept="plaster"] .contact {
-  background: #d6d1c7;
+  background: #d4d2cc;
 }
 
 [data-concept="plaster"] .contact__sheet li.is-picked {
@@ -337,7 +337,7 @@
 
 /* A. 석고 선반: 그늘진 벽감 앞 선반 위에 높이가 다른 석고상을 세운다 */
 .cast__room {
-  background: linear-gradient(180deg, var(--paper), #d2ccc1);
+  background: linear-gradient(180deg, var(--paper), #d0cec8);
   padding-top: var(--s-7);
 }
 
@@ -368,7 +368,7 @@
   width: auto;
   max-width: 100%;
   max-height: 100%;
-  filter: drop-shadow(0 22px 16px rgb(58 48 36 / 0.34));
+  filter: drop-shadow(0 22px 16px rgb(46 44 40 / 0.34));
 }
 
 .cast__tag {
@@ -384,10 +384,10 @@
 
 .cast__ledge {
   height: 30px;
-  background: linear-gradient(180deg, #f6f3ee, #dcd6cb);
+  background: linear-gradient(180deg, #f5f5f2, #d9d7d1);
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / 0.8),
-    0 18px 28px -18px rgb(58 48 36 / 0.45);
+    0 18px 28px -18px rgb(46 44 40 / 0.45);
 }
 
 @media (max-width: 759px) {
@@ -532,6 +532,8 @@
   position: absolute;
   top: 0;
   right: 18px;
+  padding-inline: 2px;
+  background: var(--paper);
   font-size: 10px;
   line-height: 14px;
   color: var(--muted-text);
