@@ -1,0 +1,44 @@
+id: style.renaissance
+kind: style
+term: Renaissance
+label:
+  ko: Renaissance
+  en: Renaissance
+definition:
+  ko: Refers to the intellectual movement, style, and culture that originated in Italy
+    in the late 14th century, spread throughout Europe, and culminated in the 16th
+    century. Style is characterized by a deliberate reference to the art, architecture,
+    literature, and ideals of Classical Rome and Greece.
+  en: Refers to the intellectual movement, style, and culture that originated in Italy
+    in the late 14th century, spread throughout Europe, and culminated in the 16th
+    century. Style is characterized by a deliberate reference to the art, architecture,
+    literature, and ideals of Classical Rome and Greece.
+status: reviewed
+tier: C
+aat_id: '300021140'
+wikidata_id: null
+reference_count: 12
+sources:
+- type: institution
+  field: aic.style_titles
+  term: Renaissance
+  count: 12
+- type: aat
+  id: '300021140'
+  url: http://vocab.getty.edu/page/aat/300021140
+  match: exact_label
+  pref_label: Renaissance
+  verified: true
+text_sources:
+  label_en: aat_pref_label
+  definition_en: aat_scope_note
+  label_ko: fallback_en
+  definition_ko: fallback_en
+aat_broader:
+- '300021031'
+aat_related:
+- '300021147'
+- '300389817'
+wikidata_candidates:
+- Q236122
+- Q4692

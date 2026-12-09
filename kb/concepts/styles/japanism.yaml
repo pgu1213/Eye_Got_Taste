@@ -1,0 +1,50 @@
+id: style.japanism
+kind: style
+term: Japanism
+label:
+  ko: 자포니즘
+  en: Japonisme
+definition:
+  ko: 19세기 서유럽에서 일어난 일본 미술의 영향력을 지칭하는 용어
+  en: Style and cultural movement, primarily European and North American, that comprised
+    a wide range of borrowings from Japanese art and culture, particularly in the
+    19th century.
+status: reviewed
+tier: C
+aat_id: '300055785'
+wikidata_id: Q751880
+reference_count: 11
+sources:
+- type: institution
+  field: aic.style_titles
+  term: Japanism
+  count: 11
+- type: institution
+  field: aic.style_titles
+  term: japonism
+  count: 7
+- type: aat
+  id: '300055785'
+  url: http://vocab.getty.edu/page/aat/300055785
+  match: exact_label
+  pref_label: Japonisme
+  verified: true
+- type: wikidata
+  id: Q751880
+  via: P1014
+text_sources:
+  label_en: aat_pref_label
+  definition_en: aat_scope_note
+  label_ko: wikidata
+  definition_ko: wikidata_description
+aat_broader:
+- '300021424'
+- '300055784'
+aat_related:
+- '300458804'
+wikidata_influenced_by:
+- Q185905
+- Q257533
+- Q603399
+aliases:
+- japonism

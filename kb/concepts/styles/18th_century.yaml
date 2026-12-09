@@ -1,0 +1,25 @@
+id: style.18th_century
+kind: style
+term: 18th Century
+label:
+  ko: 18th Century
+  en: 18th Century
+definition:
+  ko: Style or period term '18th Century' used in institution records.
+  en: Style or period term '18th Century' used in institution records.
+status: held
+tier: C
+aat_id: null
+wikidata_id: null
+reference_count: 15
+sources:
+- type: institution
+  field: aic.style_titles
+  term: 18th Century
+  count: 15
+text_sources:
+  label_en: institution_term
+  definition_en: fallback_template
+  label_ko: fallback_en
+  definition_ko: fallback_en
+held_reason: aat_no_match

@@ -1,0 +1,46 @@
+id: style.gothic_revival
+kind: style
+term: gothic revival
+label:
+  ko: 고딕 리바이벌 건축
+  en: Gothic Revival
+definition:
+  ko: Style in architecture and decorative arts characterized by a return to the incorporation
+    of rosettes, pinnacles, tracery, foils, and polychrome effects inspired by Gothic
+    architecture and reproduced with the aim of historical accuracy.  Although the
+    Gothic revival was practiced throughout Europe, it attained its greatest importance
+    in the United States and England from the mid-18th century to the mid-19th century.
+  en: Style in architecture and decorative arts characterized by a return to the incorporation
+    of rosettes, pinnacles, tracery, foils, and polychrome effects inspired by Gothic
+    architecture and reproduced with the aim of historical accuracy.  Although the
+    Gothic revival was practiced throughout Europe, it attained its greatest importance
+    in the United States and England from the mid-18th century to the mid-19th century.
+status: reviewed
+tier: C
+aat_id: '300021452'
+wikidata_id: Q186363
+reference_count: 12
+sources:
+- type: institution
+  field: aic.style_titles
+  term: gothic revival
+  count: 12
+- type: aat
+  id: '300021452'
+  url: http://vocab.getty.edu/page/aat/300021452
+  match: exact_label
+  pref_label: Gothic Revival
+  verified: true
+- type: wikidata
+  id: Q186363
+  via: P1014
+text_sources:
+  label_en: aat_pref_label
+  definition_en: aat_scope_note
+  label_ko: wikidata
+  definition_ko: fallback_en
+aat_broader:
+- '300021442'
+aat_related:
+- '300020775'
+wikidata_influenced_by: []

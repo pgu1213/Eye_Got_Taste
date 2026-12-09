@@ -1,0 +1,42 @@
+id: style.modernism
+kind: style
+term: Modernism
+label:
+  ko: 모더니즘
+  en: Modernist
+definition:
+  ko: Refers to the succession of 20th-century avant-garde art and architectural movements
+    formed in a reaction to social modernity. Modernism was eclipsed by the Post-Modernism
+    movement, which began in the 1970s.
+  en: Refers to the succession of 20th-century avant-garde art and architectural movements
+    formed in a reaction to social modernity. Modernism was eclipsed by the Post-Modernism
+    movement, which began in the 1970s.
+status: reviewed
+tier: C
+aat_id: '300021474'
+wikidata_id: Q878985
+reference_count: 12
+sources:
+- type: institution
+  field: aic.style_titles
+  term: Modernism
+  count: 12
+- type: aat
+  id: '300021474'
+  url: http://vocab.getty.edu/page/aat/300021474
+  match: exact_label
+  pref_label: Modernist
+  verified: true
+- type: wikidata
+  id: Q878985
+  via: P1014
+text_sources:
+  label_en: aat_pref_label
+  definition_en: aat_scope_note
+  label_ko: wikidata
+  definition_ko: fallback_en
+aat_broader:
+- '300021424'
+aat_related:
+- '300264736'
+wikidata_influenced_by: []

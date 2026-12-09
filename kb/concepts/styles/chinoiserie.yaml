@@ -1,0 +1,42 @@
+id: style.chinoiserie
+kind: style
+term: chinoiserie
+label:
+  ko: 중국 양식
+  en: Chinoiserie
+definition:
+  ko: European and American decorative arts and architectural style that reflects
+    fanciful and poetic notions of China influenced by travelers' tales and exports
+    of Asian ceramics, textiles, and art objects.
+  en: European and American decorative arts and architectural style that reflects
+    fanciful and poetic notions of China influenced by travelers' tales and exports
+    of Asian ceramics, textiles, and art objects.
+status: reviewed
+tier: C
+aat_id: '300021167'
+wikidata_id: Q863679
+reference_count: 12
+sources:
+- type: institution
+  field: aic.style_titles
+  term: chinoiserie
+  count: 12
+- type: aat
+  id: '300021167'
+  url: http://vocab.getty.edu/page/aat/300021167
+  match: exact_label
+  pref_label: Chinoiserie
+  verified: true
+- type: wikidata
+  id: Q863679
+  via: P1014
+text_sources:
+  label_en: aat_pref_label
+  definition_en: aat_scope_note
+  label_ko: wikidata
+  definition_ko: fallback_en
+aat_broader:
+- '300021164'
+aat_related:
+- '300265175'
+wikidata_influenced_by: []

@@ -1,0 +1,37 @@
+id: style.pictorialism
+kind: style
+term: Pictorialism
+label:
+  ko: Pictorialist
+  en: Pictorialist
+definition:
+  ko: Use with reference to the 19th-century movement in photography.
+  en: Use with reference to the 19th-century movement in photography.
+status: reviewed
+tier: C
+aat_id: '300111559'
+wikidata_id: Q851869
+reference_count: 12
+sources:
+- type: institution
+  field: aic.style_titles
+  term: Pictorialism
+  count: 12
+- type: aat
+  id: '300111559'
+  url: http://vocab.getty.edu/page/aat/300111559
+  match: exact_label
+  pref_label: Pictorialist
+  verified: true
+- type: wikidata
+  id: Q851869
+  via: P1014
+text_sources:
+  label_en: aat_pref_label
+  definition_en: aat_scope_note
+  label_ko: fallback_en
+  definition_ko: fallback_en
+aat_broader:
+- '300021494'
+aat_related: []
+wikidata_influenced_by: []

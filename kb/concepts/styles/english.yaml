@@ -1,0 +1,47 @@
+id: style.english
+kind: style
+term: english
+label:
+  ko: English
+  en: English
+definition:
+  ko: Refers to the culture of the modern country of England, or in general to cultures
+    that have occupied the southern part of the island of Great Britain, usually excluding
+    Wales. It may refer to the the culture of the Angles, one of the Teutonic peoples
+    who settled in Britain in fifth century CE. The term is occasionally used to refer
+    to the culture of the entire nation of the United Kingdom, although technically
+    England is an administrative subdivision of the United Kingdom.
+  en: Refers to the culture of the modern country of England, or in general to cultures
+    that have occupied the southern part of the island of Great Britain, usually excluding
+    Wales. It may refer to the the culture of the Angles, one of the Teutonic peoples
+    who settled in Britain in fifth century CE. The term is occasionally used to refer
+    to the culture of the entire nation of the United Kingdom, although technically
+    England is an administrative subdivision of the United Kingdom.
+status: reviewed
+tier: C
+aat_id: '300111178'
+wikidata_id: Q3393277
+reference_count: 10
+sources:
+- type: institution
+  field: aic.style_titles
+  term: english
+  count: 10
+- type: aat
+  id: '300111178'
+  url: http://vocab.getty.edu/page/aat/300111178
+  match: exact_label_without_qualifier
+  pref_label: English (culture or style)
+  verified: true
+- type: wikidata
+  id: Q3393277
+  via: P1014
+text_sources:
+  label_en: aat_pref_label
+  definition_en: aat_scope_note
+  label_ko: fallback_en
+  definition_ko: fallback_en
+aat_broader:
+- '300111159'
+aat_related: []
+wikidata_influenced_by: []

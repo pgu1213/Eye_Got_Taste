@@ -1,0 +1,47 @@
+id: style.rococo
+kind: style
+term: Rococo
+label:
+  ko: 로코코
+  en: Rococo
+definition:
+  ko: Refers to that period primarily of decorative art that emerged in France ca.
+    1700 at the court of Louis XV, and dominated Europe until it was superseded by
+    the Classical Revival in the late 18th century. The style is characterized by
+    opulence, asymmetry, grace, gaiety, and a light palette of colors, in contrast
+    to the heavier forms and darker colors of the Baroque.
+  en: Refers to that period primarily of decorative art that emerged in France ca.
+    1700 at the court of Louis XV, and dominated Europe until it was superseded by
+    the Classical Revival in the late 18th century. The style is characterized by
+    opulence, asymmetry, grace, gaiety, and a light palette of colors, in contrast
+    to the heavier forms and darker colors of the Baroque.
+status: reviewed
+tier: C
+aat_id: '300021155'
+wikidata_id: Q122960
+reference_count: 12
+sources:
+- type: institution
+  field: aic.style_titles
+  term: Rococo
+  count: 12
+- type: aat
+  id: '300021155'
+  url: http://vocab.getty.edu/page/aat/300021155
+  match: exact_label
+  pref_label: Rococo
+  verified: true
+- type: wikidata
+  id: Q122960
+  via: P1014
+text_sources:
+  label_en: aat_pref_label
+  definition_en: aat_scope_note
+  label_ko: wikidata
+  definition_ko: fallback_en
+aat_broader:
+- '300021031'
+aat_related:
+- '300021147'
+wikidata_influenced_by:
+- Q170292

@@ -1,0 +1,46 @@
+id: style.impressionism
+kind: style
+term: Impressionism
+label:
+  ko: 인상주의
+  en: Impressionist
+definition:
+  ko: 19세기 서양 미술사조
+  en: Refers to the movement in 19th-century Western art that developed in France
+    and rejected traditional academic teaching and attempted to use science regarding
+    the physics of color to achieve exact representations of color, tone, and light.
+    Impressionist art is characterized by the use of small touches of pure color,
+    painting out-of-doors in order to catch the essence of a fleeting time of day,
+    and an objective depiction of contemporary life.
+status: reviewed
+tier: C
+aat_id: '300021503'
+wikidata_id: Q40415
+reference_count: 15
+sources:
+- type: institution
+  field: aic.style_titles
+  term: Impressionism
+  count: 15
+- type: aat
+  id: '300021503'
+  url: http://vocab.getty.edu/page/aat/300021503
+  match: exact_label
+  pref_label: Impressionist (style)
+  verified: true
+- type: wikidata
+  id: Q40415
+  via: P1014
+text_sources:
+  label_en: aat_pref_label
+  definition_en: aat_scope_note
+  label_ko: wikidata
+  definition_ko: wikidata_description
+aat_broader:
+- '300021494'
+aat_related:
+- '300021505'
+- '300022107'
+- '300389789'
+- '300460377'
+wikidata_influenced_by: []

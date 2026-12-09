@@ -1,0 +1,51 @@
+id: style.barbizon_school
+kind: style
+term: Barbizon School
+label:
+  ko: 바르비종 화파
+  en: Barbizon School
+definition:
+  ko: 19세기 프랑스 미술사조
+  en: An informal group of painters that was centered in the village of Barbizon around
+    the edge of the Forest of Fontainebleau. Influenced by John Constable and 17th
+    century Dutch landscape painters, the Barbizon painters were concerned with depicting
+    naturalistic settings and the dignity of peasant life. Theodore Rousseau, the
+    unofficial leader of the School, moved to the Fontainebleau region in 1841 and
+    began acquiring disciples, such as Jean-Francois Millet, who would later become
+    the most renown member of the Barbizon School, and whose work had more overt socialist
+    overtones. Because of their non-traditional approach to subject matter, it took
+    until the 1850's for the individual members of the School to become critically
+    accepted. Rousseau, in fact, had been rejected by the Salons so often he garnered
+    the nickname 'le grande refuse'. After several decades of success, the movement
+    lost popularity with Millet's death in 1875.  Though often seen as a transitional
+    movement between classical landscape painting and Impressionism, the Barbizon
+    School's importance lies with their plein-air landscape technique and humble,
+    unpretentious subject matter.
+status: reviewed
+tier: C
+aat_id: '300264658'
+wikidata_id: Q143357
+reference_count: 10
+sources:
+- type: institution
+  field: aic.style_titles
+  term: Barbizon School
+  count: 10
+- type: aat
+  id: '300264658'
+  url: http://vocab.getty.edu/page/aat/300264658
+  match: exact_label
+  pref_label: Barbizon School
+  verified: true
+- type: wikidata
+  id: Q143357
+  via: P1014
+text_sources:
+  label_en: aat_pref_label
+  definition_en: aat_scope_note
+  label_ko: wikidata
+  definition_ko: wikidata_description
+aat_broader:
+- '300021494'
+aat_related: []
+wikidata_influenced_by: []

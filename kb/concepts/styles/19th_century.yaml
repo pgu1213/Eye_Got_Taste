@@ -11,12 +11,12 @@ status: held
 tier: C
 aat_id: null
 wikidata_id: null
-reference_count: 75
+reference_count: 113
 sources:
 - type: institution
   field: aic.style_titles
   term: 19th century
-  count: 75
+  count: 113
 text_sources:
   label_en: institution_term
   definition_en: fallback_template

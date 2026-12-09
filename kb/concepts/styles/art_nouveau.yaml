@@ -1,0 +1,43 @@
+id: style.art_nouveau
+kind: style
+term: Art Nouveau
+label:
+  ko: 아르누보
+  en: Art Nouveau
+definition:
+  ko: 19세기 말에서 20세기 초에 성행한 유럽의 예술 사조
+  en: Refers generally to the style of painting, architecture, decorative arts, and
+    applied arts that flourished in Europe and the United States from about 1890 to
+    1910. The style is characterized by an emphasis on fluid, undulating, or serpentine
+    lines or contours based on organic forms and the use of modern materials such
+    as iron and glass. The style developed as regional variations under various names.
+status: reviewed
+tier: C
+aat_id: '300021430'
+wikidata_id: Q34636
+reference_count: 12
+sources:
+- type: institution
+  field: aic.style_titles
+  term: Art Nouveau
+  count: 12
+- type: aat
+  id: '300021430'
+  url: http://vocab.getty.edu/page/aat/300021430
+  match: exact_label
+  pref_label: Art Nouveau
+  verified: true
+- type: wikidata
+  id: Q34636
+  via: P1014
+text_sources:
+  label_en: aat_pref_label
+  definition_en: aat_scope_note
+  label_ko: wikidata
+  definition_ko: wikidata_description
+aat_broader:
+- '300021424'
+aat_related:
+- '300403931'
+- '300403932'
+wikidata_influenced_by: []

@@ -1,0 +1,48 @@
+id: style.neoclassicism
+kind: style
+term: Neoclassicism
+label:
+  ko: 신고전주의
+  en: Neoclassical
+definition:
+  ko: Refers to the style of European and American architecture and fine and decorative
+    arts between the mid-18th century and the mid-19th century inspired by archaeological
+    discoveries in the Mediterranean and Near East and characterized by the imitation
+    of Greek and Roman forms and motifs.  Also considered a reaction to Rococo opulence,
+    Neoclassical works are often linear, symmetrical, and even severe.
+  en: Refers to the style of European and American architecture and fine and decorative
+    arts between the mid-18th century and the mid-19th century inspired by archaeological
+    discoveries in the Mediterranean and Near East and characterized by the imitation
+    of Greek and Roman forms and motifs.  Also considered a reaction to Rococo opulence,
+    Neoclassical works are often linear, symmetrical, and even severe.
+status: reviewed
+tier: C
+aat_id: '300021477'
+wikidata_id: Q14378
+reference_count: 12
+sources:
+- type: institution
+  field: aic.style_titles
+  term: Neoclassicism
+  count: 12
+- type: aat
+  id: '300021477'
+  url: http://vocab.getty.edu/page/aat/300021477
+  match: exact_label
+  pref_label: Neoclassical
+  verified: true
+- type: wikidata
+  id: Q14378
+  via: P1014
+text_sources:
+  label_en: aat_pref_label
+  definition_en: aat_scope_note
+  label_ko: wikidata
+  definition_ko: fallback_en
+aat_broader:
+- '300021424'
+aat_related:
+- '300056513'
+- '300108149'
+- '300172863'
+wikidata_influenced_by: []

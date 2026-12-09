@@ -1,0 +1,41 @@
+id: style.post_impressionism
+kind: style
+term: Post-Impressionism
+label:
+  ko: 후기인상주의
+  en: Post-Impressionist
+definition:
+  ko: 프랑스 근대 미술 운동 (1886년~1905년)
+  en: Refers to a movement of Western art that existed from the late nineteenth century
+    through the early twentieth century. The term was coined by art critics Roger
+    Fry, Clive Bell and others to refer to art that chronologically followed the Impressionist
+    movement but was distinct from Neo-Impressionism. It is characterized by widely
+    differing, highly personal artistic styles.
+status: reviewed
+tier: C
+aat_id: '300021508'
+wikidata_id: Q166713
+reference_count: 12
+sources:
+- type: institution
+  field: aic.style_titles
+  term: Post-Impressionism
+  count: 12
+- type: aat
+  id: '300021508'
+  url: http://vocab.getty.edu/page/aat/300021508
+  match: exact_label
+  pref_label: Post-Impressionist
+  verified: true
+- type: wikidata
+  id: Q166713
+  via: P1014
+text_sources:
+  label_en: aat_pref_label
+  definition_en: aat_scope_note
+  label_ko: wikidata
+  definition_ko: wikidata_description
+aat_broader:
+- '300021494'
+aat_related: []
+wikidata_influenced_by: []

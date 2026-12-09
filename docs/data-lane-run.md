@@ -168,3 +168,31 @@ tar -C data/release -cf /mnt/project-files/kb-release/0.2.0.tar 0.2.0
 ### 검수 기준
 
 작품이 잘 보일 것, 연대가 믿을 만할 것(스캔 날짜나 촬영 날짜가 작품 연대로 잡힌 것은 뺌), 폭력과 누드와 정치 인물 사진은 뺌, 전시장에서 찍은 현대 작품처럼 원작 저작권이 의심스러우면 뺌, 같은 양식이나 같은 작가가 겹치면 덜어 냄. 판단 이유는 `modern_review.yaml`에 한 줄씩 남아 있습니다.
+
+## 0.3.0: 양식 기준 보강
+
+2026-12-10 · 브랜치 `claude/project-thread-op1bd9` · 0.2.0까지 reviewed 양식이 3개(모두 문화권 이름)여서 명세 W4 목표 10개에 못 미쳤다. 0.1.0 표본이 기관 유형으로 층화되어 양식 용어가 고르게 붙지 않았기 때문이다.
+
+### 무엇을 했나
+
+- 시카고 미술관 검색의 집계(aggregations)로 공개 도메인이면서 이미지가 있는 작품의 양식 용어별 수를 보고, AAT 양식과 시대 분면에 정확히 하나로 맞는 화풍과 운동 14개를 골랐다(`pipeline/sources/styles_target.yaml`). 시대 이름(19th century)과 문화권 이름은 넣지 않았다.
+- `collect-styles`가 양식마다 그 용어로 직접 찾아, 수집 목록 전체에서 그 용어를 가진 참조가 12장이 되도록 채운다. 기존 행을 먼저 넣은 선택기로 작가 5장, 갈래 20%, 세기 35%, pHash 중복을 전체 기준으로 지킨다. 한 양식 안에서는 제작자당 2장, 제목의 공통 말로 묶은 연작은 한 점만 받는다.
+- 기관이 같은 양식을 다른 표기로 적은 경우(Aesthetic Movement와 Aestheticism, Japanism과 japonism) `styles`가 같은 AAT 항목으로 맞는 용어를 한 개념으로 묶는다. 대표 용어는 참조가 많은 쪽이고 나머지는 `aliases`, 릴리스 개념에는 `institution_aliases`로 남는다.
+- 자포니즘(Japanism)은 대상에서 뺐다. 시카고 기록에서 이 용어가 일본 판화 자체에 붙어 있어 AAT Japonisme(일본 영향을 받은 서양 미술)와 뜻이 다르다. 다른 양식을 채우며 들어온 서양 도자기들로 11장이 되어 reviewed로 남았고, 그중 7장은 실제 자포니즘 작품이다.
+
+### 실행 순서
+
+```bash
+uv run python -m pipeline collect-styles            # collect, collect-modern 다음에 실행. 양식 행은 institution.lane이 style
+uv run python -m pipeline review-sheets --lane style  # 양식별 묶음 그림. styles_review.yaml에 제외(이유)와 통과를 적고 다시 collect-styles
+uv run python -m pipeline collect-styles --offline  # 캐시만으로 같은 결과
+uv run python -m pipeline embed
+uv run python -m pipeline styles
+uv run python -m pipeline release --version 0.3.0
+```
+
+collect-modern을 다시 돌리면 양식 행도 미술관 행으로 보고 그대로 둔다. 순서를 지키면 같은 결과가 나온다.
+
+### 결과
+
+참조 1,387장(미술관 1,000, 현대 243, 양식 보강 144). reviewed 양식 19개: 르네상스, 바로크, 로코코, 시누아즈리, 신고전주의, 바르비종파, 인상주의, 후기 인상주의, 유미주의, 미술공예운동, 고딕 복고, 아르누보, 픽토리얼리즘, 모더니즘, 자포니즘, 그리고 문화권 이름 4개(일본, 안데스, 콜럼버스 이전, 영국). 양식 이웃 순도는 0.31에서 0.33(갈래 방향 제거 뒤 0.28에서 0.30)으로 올랐다.

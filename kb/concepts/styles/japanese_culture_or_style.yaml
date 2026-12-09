@@ -13,12 +13,12 @@ status: reviewed
 tier: C
 aat_id: '300018519'
 wikidata_id: Q831454
-reference_count: 21
+reference_count: 22
 sources:
 - type: institution
   field: aic.style_titles
   term: Japanese (culture or style)
-  count: 21
+  count: 22
 - type: aat
   id: '300018519'
   url: http://vocab.getty.edu/page/aat/300018519

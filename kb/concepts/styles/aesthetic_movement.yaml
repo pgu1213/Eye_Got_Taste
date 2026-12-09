@@ -1,0 +1,50 @@
+id: style.aesthetic_movement
+kind: style
+term: Aesthetic Movement
+label:
+  ko: 유미주의
+  en: Aesthetic Movement
+definition:
+  ko: Refers to a British and American movement influencing fine and decorative art
+    and architecture in the 1870s and 1880s.  Following the philosophy of "art for
+    art's sake", the Aesthetic Movement stressed beauty and the autonomous value of
+    art over didactic purpose, narrative content, or significant subject matter.
+  en: Refers to a British and American movement influencing fine and decorative art
+    and architecture in the 1870s and 1880s.  Following the philosophy of "art for
+    art's sake", the Aesthetic Movement stressed beauty and the autonomous value of
+    art over didactic purpose, narrative content, or significant subject matter.
+status: reviewed
+tier: C
+aat_id: '300018124'
+wikidata_id: Q256922
+reference_count: 15
+sources:
+- type: institution
+  field: aic.style_titles
+  term: Aesthetic Movement
+  count: 15
+- type: institution
+  field: aic.style_titles
+  term: Aestheticism
+  count: 12
+- type: aat
+  id: '300018124'
+  url: http://vocab.getty.edu/page/aat/300018124
+  match: exact_label
+  pref_label: Aesthetic Movement
+  verified: true
+- type: wikidata
+  id: Q256922
+  via: P1014
+text_sources:
+  label_en: aat_pref_label
+  definition_en: aat_scope_note
+  label_ko: wikidata
+  definition_ko: fallback_en
+aat_broader:
+- '300018196'
+- '300021191'
+aat_related: []
+wikidata_influenced_by: []
+aliases:
+- Aestheticism

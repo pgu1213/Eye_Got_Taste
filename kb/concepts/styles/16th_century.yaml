@@ -11,12 +11,12 @@ status: held
 tier: C
 aat_id: null
 wikidata_id: null
-reference_count: 8
+reference_count: 13
 sources:
 - type: institution
   field: aic.style_titles
   term: 16th Century
-  count: 8
+  count: 13
 text_sources:
   label_en: institution_term
   definition_en: fallback_template

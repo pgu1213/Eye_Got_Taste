@@ -1,0 +1,25 @@
+id: style.20th_century
+kind: style
+term: 20th Century
+label:
+  ko: 20th Century
+  en: 20th Century
+definition:
+  ko: Style or period term '20th Century' used in institution records.
+  en: Style or period term '20th Century' used in institution records.
+status: held
+tier: C
+aat_id: null
+wikidata_id: null
+reference_count: 11
+sources:
+- type: institution
+  field: aic.style_titles
+  term: 20th Century
+  count: 11
+text_sources:
+  label_en: institution_term
+  definition_en: fallback_template
+  label_ko: fallback_en
+  definition_ko: fallback_en
+held_reason: aat_no_match

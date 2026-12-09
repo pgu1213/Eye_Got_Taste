@@ -1,0 +1,54 @@
+id: style.arts_and_crafts_movement
+kind: style
+term: Arts and Crafts Movement
+label:
+  ko: 아츠 앤 크래프츠 운동
+  en: Arts and Crafts
+definition:
+  ko: An aesthetic and social movement of the late 19th century that originated in
+    England and spread to the United States, Germany, and Northern Europe.  A reaction
+    against industrialization and the quality of manufactured goods, the movement
+    is marked by a desire to revive the craftsmanship associated with traditional
+    arts, a form follows function philosophy, and an idealized view of the medieval
+    craft guilds.
+  en: An aesthetic and social movement of the late 19th century that originated in
+    England and spread to the United States, Germany, and Northern Europe.  A reaction
+    against industrialization and the quality of manufactured goods, the movement
+    is marked by a desire to revive the craftsmanship associated with traditional
+    arts, a form follows function philosophy, and an idealized view of the medieval
+    craft guilds.
+status: reviewed
+tier: C
+aat_id: '300266319'
+wikidata_id: Q330369
+reference_count: 14
+sources:
+- type: institution
+  field: aic.style_titles
+  term: Arts and Crafts Movement
+  count: 13
+- type: institution
+  field: aic.style_titles
+  term: design reform
+  count: 1
+- type: aat
+  id: '300266319'
+  url: http://vocab.getty.edu/page/aat/300266319
+  match: exact_label
+  pref_label: Arts and Crafts (movement)
+  verified: true
+- type: wikidata
+  id: Q330369
+  via: P1014
+text_sources:
+  label_en: aat_pref_label
+  definition_en: aat_scope_note
+  label_ko: wikidata
+  definition_ko: fallback_en
+aat_broader:
+- '300021191'
+aat_related:
+- '300018194'
+wikidata_influenced_by: []
+aliases:
+- design reform
