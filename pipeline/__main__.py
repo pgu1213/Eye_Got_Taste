@@ -44,6 +44,9 @@ def main(argv: list[str] | None = None) -> int:
     p_cm.add_argument("--offline", action="store_true", help="저장된 응답과 이미지만 사용")
     p_rs = sub.add_parser("review-sheets", help="현대 참조 검수용 묶음 그림 (data/review/)")
     p_rs.add_argument("--all", action="store_true", help="이미 검수한 것도 다시 그림")
+    p_rs.add_argument("--lane", choices=["modern", "style"], default="modern", help="style: 양식 보강 이미지")
+    p_cs = sub.add_parser("collect-styles", help="양식 용어 기준 미술관 이미지 보강 (KB 0.3.0)")
+    p_cs.add_argument("--offline", action="store_true")
     p_ri = sub.add_parser("restore-images", help="장부의 주소로 이미지를 되살리고 sha256 확인")
     p_ri.add_argument("--sources", default="", help="쉼표로 구분한 출처만 (기본: 전부)")
     p_vr = sub.add_parser("verify-rights", help="장부 표본의 근거 주소를 다시 조회")
@@ -60,7 +63,7 @@ def main(argv: list[str] | None = None) -> int:
     p_re.add_argument("--out", default=None)
     args = ap.parse_args(argv)
 
-    if args.cmd in {"source-types", "collect", "collect-modern", "review-sheets", "restore-images", "verify-rights", "styles", "embed", "release"}:
+    if args.cmd in {"source-types", "collect", "collect-modern", "collect-styles", "review-sheets", "restore-images", "verify-rights", "styles", "embed", "release"}:
         return _data_lane(args)
 
     if args.cmd == "fixture":
@@ -161,10 +164,25 @@ def _data_lane(args: argparse.Namespace) -> int:
         if rep["shortfall"]:
             print(f"선택자별 모자람: {rep['shortfall']}")
         return 0 if ok else 1
+    if args.cmd == "collect-styles":
+        from pipeline.style_lane import collect_styles
+
+        with PoliteClient(offline=args.offline) as client:
+            rep = collect_styles(client)
+        for term, st in rep["per_style"].items():
+            print(f"  {term}: 있던 {st['had']} + 추가 {st['added']} = {st['now']}" + (f" (모자람 {st['short']})" if st["short"] else ""))
+        for f in rep["download_failures"][:20]:
+            print(f"  내려받기 실패 {f['id']}: {f['error']}")
+        short = {t: st["short"] for t, st in rep["per_style"].items() if st["short"]}
+        print(f"양식 보강 {rep['added']}장 추가, 전체 {rep['total']}장, 보낸 요청 {rep['requests_sent']}회")
+        print("상한과 중복 검사: " + ("통과" if rep["checks"]["ok"] else "위반"))
+        if short:
+            print(f"양식별 모자람: {short}")
+        return 0 if rep["checks"]["ok"] and not short else 1
     if args.cmd == "review-sheets":
         from pipeline.modern import review_sheets
 
-        paths = review_sheets(only_new=not args.all)
+        paths = review_sheets(only_new=not args.all, lane=args.lane)
         print(f"묶음 그림 {len(paths)}장: data/review/")
         return 0
     if args.cmd == "restore-images":

@@ -1,0 +1,333 @@
+{
+ "added": 144,
+ "base_rows": 1243,
+ "by_stratum_added": {
+  "design": 62,
+  "drawing": 2,
+  "painting": 47,
+  "photograph": 10,
+  "poster_book": 1,
+  "print": 2,
+  "textile": 20
+ },
+ "by_stratum_total": {
+  "architecture": 121,
+  "design": 243,
+  "drawing": 169,
+  "painting": 219,
+  "photograph": 144,
+  "poster_book": 142,
+  "print": 163,
+  "textile": 186
+ },
+ "checks": {
+  "caps": {
+   "century": 485,
+   "creator": 5,
+   "stratum": 277
+  },
+  "century_max": 436,
+  "century_over": {},
+  "creator_max": 5,
+  "creator_over": {},
+  "duplicate_pairs": 0,
+  "n": 1387,
+  "ok": true,
+  "stratum_max": 243,
+  "stratum_over": {}
+ },
+ "download_failures": [
+  {
+   "error": "https://www.artic.edu/iiif/2/a2dbcdea-ea5e-6ec3-2813-b7503b0028df/full/843,/0/default.jpg: 403 403 Forbidden\n\nRequests for scales in excess of 100% are not allowed.\n\n\nedu.illinois.library.cantaloupe.r",
+   "id": "aic:73180",
+   "url": "https://www.artic.edu/iiif/2/a2dbcdea-ea5e-6ec3-2813-b7503b0028df/full/843,/0/default.jpg"
+  },
+  {
+   "error": "https://www.artic.edu/iiif/2/51b3ef49-2baf-c8da-8c06-b1871d9f81f0/full/843,/0/default.jpg: 403 403 Forbidden\n\nRequests for scales in excess of 100% are not allowed.\n\n\nedu.illinois.library.cantaloupe.r",
+   "id": "aic:74709",
+   "url": "https://www.artic.edu/iiif/2/51b3ef49-2baf-c8da-8c06-b1871d9f81f0/full/843,/0/default.jpg"
+  }
+ ],
+ "duplicates_dropped": [
+  [
+   "aic:241804",
+   "aic:241360",
+   6
+  ]
+ ],
+ "per_style": {
+  "Aesthetic Movement": {
+   "added": 12,
+   "had": 0,
+   "need": 12,
+   "now": 12,
+   "short": 0,
+   "skipped": {
+    "aspect_gt_2.2": 1,
+    "review_excluded": 1,
+    "style_creator_cap": 10
+   }
+  },
+  "Art Nouveau": {
+   "added": 11,
+   "had": 1,
+   "need": 11,
+   "now": 12,
+   "short": 0,
+   "skipped": {
+    "already_in_collection": 1,
+    "aspect_gt_2.2": 1,
+    "cap_creator": 3,
+    "short_side_lt_600": 1
+   }
+  },
+  "Arts and Crafts Movement": {
+   "added": 12,
+   "had": 0,
+   "need": 12,
+   "now": 12,
+   "short": 0,
+   "skipped": {
+    "aspect_gt_2.2": 1,
+    "cap_creator": 1,
+    "short_side_lt_600": 1,
+    "type_not_in_strata": 1
+   }
+  },
+  "Barbizon School": {
+   "added": 8,
+   "had": 2,
+   "need": 10,
+   "now": 10,
+   "short": 2,
+   "skipped": {
+    "already_in_collection": 2,
+    "nude_subject": 2,
+    "review_excluded": 2,
+    "style_creator_cap": 5
+   }
+  },
+  "Baroque": {
+   "added": 12,
+   "had": 0,
+   "need": 12,
+   "now": 12,
+   "short": 0,
+   "skipped": {
+    "style_creator_cap": 2,
+    "type_not_in_strata": 2
+   }
+  },
+  "Impressionism": {
+   "added": 7,
+   "had": 5,
+   "need": 7,
+   "now": 12,
+   "short": 0,
+   "skipped": {}
+  },
+  "Modernism": {
+   "added": 7,
+   "had": 5,
+   "need": 7,
+   "now": 12,
+   "short": 0,
+   "skipped": {
+    "already_in_collection": 3,
+    "aspect_gt_2.2": 1,
+    "review_excluded": 1,
+    "style_creator_cap": 1
+   }
+  },
+  "Neoclassicism": {
+   "added": 11,
+   "had": 1,
+   "need": 11,
+   "now": 12,
+   "short": 0,
+   "skipped": {
+    "already_in_collection": 1,
+    "aspect_gt_2.2": 2,
+    "review_excluded": 2,
+    "style_creator_cap": 2,
+    "type_not_in_strata": 4
+   }
+  },
+  "Pictorialism": {
+   "added": 10,
+   "had": 2,
+   "need": 10,
+   "now": 12,
+   "short": 0,
+   "skipped": {
+    "already_in_collection": 2,
+    "aspect_gt_2.2": 2,
+    "cap_creator": 8,
+    "review_excluded": 5,
+    "same_series": 3,
+    "style_creator_cap": 19
+   }
+  },
+  "Post-Impressionism": {
+   "added": 11,
+   "had": 1,
+   "need": 11,
+   "now": 12,
+   "short": 0,
+   "skipped": {
+    "already_in_collection": 1,
+    "aspect_gt_2.2": 1,
+    "cap_creator": 2,
+    "nude_subject": 1,
+    "review_excluded": 1,
+    "type_not_in_strata": 4
+   }
+  },
+  "Renaissance": {
+   "added": 9,
+   "had": 3,
+   "need": 9,
+   "now": 12,
+   "short": 0,
+   "skipped": {
+    "already_in_collection": 2,
+    "type_not_in_strata": 8
+   }
+  },
+  "Rococo": {
+   "added": 11,
+   "had": 1,
+   "need": 11,
+   "now": 12,
+   "short": 0,
+   "skipped": {
+    "already_in_collection": 1,
+    "review_excluded": 3,
+    "same_series": 1,
+    "style_creator_cap": 1,
+    "type_not_in_strata": 3
+   }
+  },
+  "chinoiserie": {
+   "added": 11,
+   "had": 1,
+   "need": 11,
+   "now": 12,
+   "short": 0,
+   "skipped": {
+    "already_in_collection": 1,
+    "aspect_gt_2.2": 1,
+    "cap_creator": 4,
+    "review_excluded": 1,
+    "short_side_lt_600": 2,
+    "type_not_in_strata": 4
+   }
+  },
+  "gothic revival": {
+   "added": 12,
+   "had": 0,
+   "need": 12,
+   "now": 12,
+   "short": 0,
+   "skipped": {
+    "aspect_gt_2.2": 1,
+    "duplicate": 1,
+    "style_creator_cap": 5,
+    "type_not_in_strata": 1
+   }
+  }
+ },
+ "queries": [
+  {
+   "records": 100,
+   "term": "Renaissance",
+   "total": 166
+  },
+  {
+   "records": 35,
+   "term": "Baroque",
+   "total": 35
+  },
+  {
+   "records": 63,
+   "term": "Rococo",
+   "total": 63
+  },
+  {
+   "records": 28,
+   "term": "chinoiserie",
+   "total": 28
+  },
+  {
+   "records": 47,
+   "term": "Neoclassicism",
+   "total": 47
+  },
+  {
+   "records": 19,
+   "term": "Barbizon School",
+   "total": 19
+  },
+  {
+   "records": 100,
+   "term": "Impressionism",
+   "total": 179
+  },
+  {
+   "records": 76,
+   "term": "Post-Impressionism",
+   "total": 76
+  },
+  {
+   "records": 35,
+   "term": "Aesthetic Movement",
+   "total": 35
+  },
+  {
+   "records": 95,
+   "term": "Arts and Crafts Movement",
+   "total": 95
+  },
+  {
+   "records": 21,
+   "term": "gothic revival",
+   "total": 21
+  },
+  {
+   "records": 21,
+   "term": "Art Nouveau",
+   "total": 21
+  },
+  {
+   "records": 100,
+   "term": "Pictorialism",
+   "total": 156
+  },
+  {
+   "records": 58,
+   "term": "Modernism",
+   "total": 58
+  }
+ ],
+ "review": {
+  "approved": 146,
+  "excluded": 16
+ },
+ "targets": [
+  "Renaissance",
+  "Baroque",
+  "Rococo",
+  "chinoiserie",
+  "Neoclassicism",
+  "Barbizon School",
+  "Impressionism",
+  "Post-Impressionism",
+  "Aesthetic Movement",
+  "Arts and Crafts Movement",
+  "gothic revival",
+  "Art Nouveau",
+  "Pictorialism",
+  "Modernism"
+ ],
+ "total": 1387
+}

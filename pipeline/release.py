@@ -166,13 +166,16 @@ def build_release(inputs: ReleaseInputs, out_dir: Path, *, run_check: bool = Tru
         t["r2"] = None if r2 is None else round(r2, 6)
 
     # ---- 양식 개념과 참조의 개념 연결 ----------------------------------
-    term_to_style = {s["term"]: s for s in inputs.style_concepts}
+    # 대표 용어와 다른 표기(aliases) 모두 같은 개념으로 잇는다. 한 참조는 개념마다 한 번만
+    term_to_style = {t: s for s in inputs.style_concepts for t in [s["term"], *(s.get("aliases") or [])]}
     style_counts: dict[str, int] = {}
     for r, terms in zip(refs, style_terms, strict=True):
         links = []
+        linked: set[str] = set()
         for t in terms:
             s = term_to_style.get(t)
-            if s:
+            if s and s["id"] not in linked:
+                linked.add(s["id"])
                 links.append(
                     {
                         "id": s["id"],
@@ -204,6 +207,7 @@ def build_release(inputs: ReleaseInputs, out_dir: Path, *, run_check: bool = Tru
                 "wikidata_id": s.get("wikidata_id"),
                 "sources": s.get("sources") or [{"type": "institution", "term": s["term"], "count": count}],
                 "institution_term": s["term"],
+                "institution_aliases": list(s.get("aliases") or []),
                 "reference_count": count,
             }
         )

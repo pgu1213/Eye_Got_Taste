@@ -473,13 +473,32 @@ def review_sheets(
     images_dir: Path = IMAGES_DIR,
     only_new: bool = True,
     per_sheet: int = 20,
+    lane: str = "modern",
 ) -> list[Path]:
-    """현대 참조를 갈래별 번호 붙은 묶음 그림(5×4)으로 그린다. 검수에서 이미 본 것(approved)은 뺀다."""
+    """현대 참조를 갈래별 번호 붙은 묶음 그림(5×4)으로 그린다. 검수에서 이미 본 것(approved)은 뺀다.
+
+    lane="style"이면 양식 보강 이미지(pipeline.style_lane)를 양식별로 묶어 그리고 styles_review.yaml을 본다.
+    """
     from PIL import ImageDraw
 
-    review = load_review(review_file)
+    rows = read_jsonl(manifests / COLLECTION.name)
+    if lane == "style":
+        from pipeline import style_lane
+        from pipeline.styles import slug
+
+        review = style_lane.load_review(style_lane.REVIEW_FILE if review_file == REVIEW_FILE else review_file)
+        refs = [r for r in rows if style_lane.is_style_row(r)]
+
+        def group(r: dict[str, Any]) -> str:
+            return "style_" + slug(r["institution"]["style_target"])
+    else:
+        review = load_review(review_file)
+        refs = [r for r in rows if r["source"] not in MUSEUM_SOURCES]
+
+        def group(r: dict[str, Any]) -> str:
+            return str(r["stratum"])
+
     seen = set(review["approved"]) | set(review["excluded"])
-    refs = [r for r in read_jsonl(manifests / COLLECTION.name) if r["source"] not in MUSEUM_SOURCES]
     if only_new:
         refs = [r for r in refs if r["id"] not in seen]
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -489,8 +508,8 @@ def review_sheets(
     paths: list[Path] = []
     cell_w, cell_h, pad = 300, 300, 36
     by_stratum: dict[str, list[dict[str, Any]]] = {}
-    for r in sorted(refs, key=lambda r: (r["stratum"], r["id"])):
-        by_stratum.setdefault(r["stratum"], []).append(r)
+    for r in sorted(refs, key=lambda r: (group(r), r["id"])):
+        by_stratum.setdefault(group(r), []).append(r)
     for stratum, lst in by_stratum.items():
         for k in range(0, len(lst), per_sheet):
             chunk = lst[k : k + per_sheet]
@@ -510,7 +529,8 @@ def review_sheets(
                 ty = (j // cols) * (cell_h + pad) + cell_h + 2
                 label = f"{n}. {r['date_start']} {r['rights']['license']} {r['title'][:28]}"
                 draw.text((tx, ty), label, fill=(0, 0, 0))
-                draw.text((tx, ty + 14), f"{r['creator'][:44]}", fill=(90, 90, 90))
+                sub = f"{r['creator'][:44]}" if lane != "style" else f"{r['stratum']} · {r['creator'][:34]}"
+                draw.text((tx, ty + 14), sub, fill=(90, 90, 90))
                 index.append({"sheet": f"{stratum}_{k // per_sheet + 1}", "n": n, "id": r["id"], "title": r["title"]})
             p = out_dir / f"{stratum}_{k // per_sheet + 1}.jpg"
             sheet.save(p, quality=85)

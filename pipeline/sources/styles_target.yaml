@@ -1,0 +1,24 @@
+# 양식 기준 보강 대상 (python -m pipeline collect-styles, KB 0.3.0)
+#
+# term은 시카고 미술관 style_titles 값 그대로다. 2026-12-09에 공개 도메인이면서 이미지가 있는 작품의
+# 양식 용어 집계(aggregations)로 수를 보고, AAT 양식과 시대 분면에 정확히 하나로 맞는 것만 골랐다.
+# 시대만 가리키는 말(19th century 등)이나 문화권 이름은 넣지 않고 화풍과 운동을 골랐다.
+# want: 수집 목록 전체에서 이 용어를 가진 참조가 이만큼 되도록 채운다(reviewed 기준 8장에 검수 여유를 둠).
+# per_creator: 한 양식 안에서 작가당 최대 장수. pages: 받을 검색 쪽 수(쪽당 100건).
+# one_per_series: 제목에 이 말이 들어간 연작은 한 점만 받는다.
+styles:
+  - {term: Renaissance, want: 12}            # 15~16세기, 2026-12-09 집계 166건
+  - {term: Baroque, want: 12}                # 17세기, 35건
+  - {term: Rococo, want: 12, one_per_series: [Monkey Band]}  # 18세기, 63건. 마이센 원숭이 악단 인형이 15점이라 한 점만
+  - {term: chinoiserie, want: 12}            # 18세기 장식, 28건
+  - {term: Neoclassicism, want: 12}          # 18~19세기, 47건
+  - {term: Barbizon School, want: 12, per_creator: 3}  # 19세기 풍경화, 19건. 작가가 적어 작가당 3장
+  - {term: Impressionism, want: 12}          # 179건
+  - {term: Post-Impressionism, want: 12}     # 76건
+  # Japanism(240건)은 뺐다. 시카고 기록에서 이 용어가 일본 우키요에 판화 자체에 붙어 있어, AAT Japonisme(일본 영향을 받은 서양 미술)와 뜻이 다르다
+  - {term: Aesthetic Movement, want: 12}     # 35건
+  - {term: Arts and Crafts Movement, want: 12}  # 95건
+  - {term: gothic revival, want: 12}         # 21건 (시카고 기록은 소문자로 적힘)
+  - {term: Art Nouveau, want: 12}            # 21건
+  - {term: Pictorialism, want: 12, one_per_series: [Ely Cathedral]}  # 사진, 156건. 에번스의 일리 성당 연작은 한 점만
+  - {term: Modernism, want: 12}              # 20세기, 58건

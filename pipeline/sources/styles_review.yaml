@@ -1,0 +1,168 @@
+# 양식 보강 이미지 검수 기록 (python -m pipeline review-sheets --lane style로 그린 묶음 그림을 눈으로 보고 적음)
+# excluded: 뺀 이미지와 이유. collect-styles가 건너뛰고 같은 양식의 다음 후보로 채운다.
+# approved: 보고 통과시킨 이미지. review-sheets가 다시 그리지 않는다.
+# 기준: 작품이 잘 보일 것, 그 양식의 특징이 보일 것, 폭력과 누드 제외, 같은 작가나 같은 연작이 겹치면 덜어 냄.
+excluded:
+  aic:103518: 'pictorialism 1: 누드 인물 (Ebony and Ivory, No. 8 from the portfoli)'
+  aic:103531: 'pictorialism 2: 누드 인물 (La Cigale, No. 3 from the portfolio "Ame)'
+  aic:146685: 'rococo 4: 같은 원숭이 악단 연작이 겹침 (Drummer for the Monkey Band)'
+  aic:146687: 'rococo 5: 같은 원숭이 악단 연작이 겹침 (Singer for the Monkey Band)'
+  aic:146692: 'rococo 3: 같은 원숭이 악단 연작이 겹침 (Clarinet Player for the Monkey Band)'
+  aic:149403: 'modernism 1: 무늬가 거의 안 보임 (Hafis (Dress or Furnishing Fabric))'
+  aic:215620: 'pictorialism 6: 같은 성당 연작이 겹침 (Ely Cathedral: Octagon to Choir from Nor)'
+  aic:234052: 'pictorialism 8: 같은 작가의 같은 골목 연작이 겹침 (The Back Wynd)'
+  aic:25116: 'neoclassicism 3: 같은 은세공가 작품이 많음 (Glass Cooler, from a Service Made for Pa)'
+  aic:269217: 'neoclassicism 9: 한 쌍 중 다른 하나라 겹침 (Warming Dish (one of a pair), from a Ser)'
+  aic:279375: 'aesthetic_movement 10: 인종을 희화한 인물 모양 (Teapot)'
+  aic:45240: 'post_impressionism 4: 누드 인물 (The Bathers)'
+  aic:59004: 'barbizon_school 4: 흑백 기록 사진이라 색이 안 보임 (On the Bank of the Seine at Portejoie)'
+  aic:64496: 'chinoiserie 11: 같은 디자이너의 거의 같은 패널이 겹침 (Panel)'
+  aic:66773: 'pictorialism 10: 인물을 이국풍으로 꾸민 반라 초상 (Menelek)'
+  aic:887: 'barbizon_school 8: 흑백 기록 사진이라 색이 안 보임 (Landscape with Figures)'
+approved:
+- aic:100108
+- aic:100354
+- aic:102982
+- aic:103541
+- aic:104105
+- aic:104491
+- aic:105332
+- aic:108575
+- aic:109644
+- aic:109842
+- aic:109927
+- aic:110661
+- aic:110872
+- aic:110879
+- aic:111646
+- aic:117270
+- aic:120412
+- aic:120460
+- aic:127355
+- aic:12888
+- aic:13534
+- aic:145400
+- aic:145457
+- aic:145688
+- aic:145803
+- aic:146683
+- aic:149407
+- aic:152018
+- aic:153010
+- aic:153799
+- aic:154235
+- aic:158983
+- aic:160030
+- aic:16156
+- aic:16197
+- aic:16485
+- aic:16495
+- aic:16579
+- aic:179601
+- aic:179969
+- aic:184012
+- aic:185905
+- aic:19333
+- aic:19336
+- aic:198302
+- aic:20337
+- aic:205221
+- aic:208143
+- aic:213103
+- aic:215552
+- aic:215615
+- aic:216318
+- aic:216319
+- aic:216341
+- aic:216343
+- aic:216347
+- aic:21934
+- aic:220027
+- aic:221118
+- aic:233240
+- aic:234043
+- aic:234051
+- aic:238983
+- aic:241360
+- aic:243064
+- aic:243167
+- aic:244000
+- aic:250762
+- aic:25081
+- aic:25100
+- aic:25103
+- aic:25112
+- aic:25139
+- aic:251504
+- aic:253743
+- aic:256788
+- aic:256790
+- aic:256799
+- aic:25740
+- aic:25743
+- aic:25872
+- aic:259162
+- aic:259163
+- aic:259164
+- aic:259165
+- aic:259168
+- aic:259169
+- aic:259173
+- aic:259175
+- aic:259178
+- aic:260343
+- aic:260889
+- aic:26130
+- aic:263124
+- aic:264796
+- aic:265812
+- aic:269805
+- aic:273425
+- aic:276141
+- aic:27772
+- aic:27954
+- aic:27992
+- aic:285673
+- aic:28853
+- aic:35226
+- aic:35431
+- aic:37097
+- aic:37104
+- aic:39149
+- aic:40250
+- aic:44875
+- aic:44893
+- aic:4776
+- aic:4939
+- aic:50719
+- aic:55494
+- aic:56905
+- aic:57050
+- aic:57051
+- aic:60696
+- aic:62371
+- aic:62555
+- aic:63085
+- aic:63546
+- aic:64476
+- aic:64724
+- aic:65920
+- aic:65940
+- aic:66709
+- aic:66777
+- aic:6831
+- aic:68626
+- aic:70440
+- aic:70532
+- aic:72909
+- aic:76395
+- aic:80560
+- aic:80607
+- aic:81507
+- aic:81515
+- aic:81572
+- aic:86395
+- aic:880
+- aic:886
+- aic:9148
+- aic:95993

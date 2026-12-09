@@ -51,6 +51,14 @@ def term_counts(refs: Sequence[dict[str, Any]]) -> Counter[str]:
     return c
 
 
+def term_union_count(refs: Sequence[dict[str, Any]], terms: Sequence[str]) -> int:
+    """용어 중 하나라도 가진 참조 수(한 참조는 한 번만)."""
+    want = {t.strip() for t in terms}
+    return sum(
+        1 for r in refs if want & {t.strip() for t in (r.get("institution_terms") or {}).get("style") or []}
+    )
+
+
 def slug(term: str) -> str:
     s = unicodedata.normalize("NFKD", term).encode("ascii", "ignore").decode("ascii").lower()
     s = re.sub(r"[^a-z0-9]+", "_", s).strip("_")
@@ -314,12 +322,34 @@ def run(
                 ms[0]["scope_note"] = aat_scope_note(client, ms[0]["aat_id"])
                 links = aat_links(client, ms[0]["aat_id"])
         found[t] = (ms, verified, links)
-    unique_ids = [m[0]["aat_id"] for m, v, _ in found.values() if len(m) == 1 and v]
+    unique_ids = sorted({m[0]["aat_id"] for m, v, _ in found.values() if len(m) == 1 and v})
     wd = wikidata(client, unique_ids)
+
+    # 기관이 같은 양식을 다른 표기로 적은 경우(Aesthetic Movement와 Aestheticism, Japanism과 japonism)
+    # 같은 AAT 항목으로 맞는 용어를 한 개념으로 묶는다. 참조가 가장 많은 용어가 대표, 나머지는 aliases.
+    by_aat: dict[str, list[str]] = {}
+    for t in candidates:
+        ms, verified, _ = found[t]
+        if len(ms) == 1 and verified:
+            by_aat.setdefault(ms[0]["aat_id"], []).append(t)
+    for t in sorted(counts):
+        if t in found:
+            continue
+        ms = aat_matches(names, t)
+        if len(ms) == 1 and ms[0]["aat_id"] in by_aat and label_verified(t, aat_labels(client, ms[0]["aat_id"])):
+            by_aat[ms[0]["aat_id"]].append(t)
+    aliases: dict[str, list[str]] = {}
+    alias_of: set[str] = set()
+    for terms in by_aat.values():
+        main = sorted(terms, key=lambda x: (-counts[x], x))[0]
+        aliases[main] = sorted(x for x in terms if x != main)
+        alias_of.update(aliases[main])
 
     used: set[str] = set()
     concepts = []
     for t in candidates:
+        if t in alias_of:
+            continue
         base = f"style.{slug(t)}"
         cid, k = base, 2
         while cid in used:
@@ -327,9 +357,16 @@ def run(
         used.add(cid)
         ms, verified, links = found[t]
         aid = ms[0]["aat_id"] if len(ms) == 1 else None
-        concepts.append(
-            build_concept(t, counts[t], cid, ms, verified, links, wd.get(aid or "", []), min_refs)
-        )
+        names_all = [t, *aliases.get(t, [])]
+        n = term_union_count(refs, names_all)
+        c = build_concept(t, n, cid, ms, verified, links, wd.get(aid or "", []), min_refs)
+        if aliases.get(t):
+            c["aliases"] = aliases[t]
+            c["sources"][0]["count"] = counts[t]
+            c["sources"][1:1] = [
+                {"type": "institution", "field": "aic.style_titles", "term": a, "count": counts[a]} for a in aliases[t]
+            ]
+        concepts.append(c)
 
     out_dir.mkdir(parents=True, exist_ok=True)
     for old in out_dir.glob("*.yaml"):
@@ -344,6 +381,7 @@ def run(
         "candidates": len(candidates),
         "reviewed": sum(1 for c in concepts if c["status"] == "reviewed"),
         "held": {c["term"]: c.get("held_reason") for c in concepts if c["status"] != "reviewed"},
+        "aliases": {c["term"]: c["aliases"] for c in concepts if c.get("aliases")},
         "top_terms": counts.most_common(40),
     }
 
