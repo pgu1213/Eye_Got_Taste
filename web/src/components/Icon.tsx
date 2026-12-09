@@ -3,6 +3,7 @@ import type { SVGProps } from "react";
 const PATHS = {
   arrowLeft: "M19 12H5M11 6l-6 6 6 6",
   arrowRight: "M5 12h14M13 6l6 6-6 6",
+  arrowDown: "M12 5v14M6 13l6 6 6-6",
   external: "M14 5h5v5M19 5l-8 8M17 14v5H5V7h5",
   copy: "M8 8h11v11H8zM5 16V5h11",
   check: "M5 12.5l4.5 4.5L19 7",

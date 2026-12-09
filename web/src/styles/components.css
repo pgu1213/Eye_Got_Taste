@@ -21,6 +21,79 @@
   white-space: nowrap;
 }
 
+.wordmark--lg {
+  font-size: 1.75rem;
+}
+
+/* ---- 워드마크의 눈: got의 o 자리, 글자 크기(em)에 맞춘 평면 원 두 개 ---------------- */
+.wm {
+  display: inline-block;
+  font-family: var(--font-display);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--ink);
+}
+
+.wm--paper {
+  color: var(--offwhite);
+}
+
+.eye {
+  --gx: 0.5;
+  --gy: -0.4;
+  position: relative;
+  display: inline-block;
+  width: 0.56em;
+  height: 0.58em;
+  margin: 0 0.035em -0.02em 0.045em;
+  border: 0.108em solid currentColor;
+  border-radius: 50%;
+  background: var(--marker);
+  overflow: hidden;
+  vertical-align: baseline;
+}
+
+.eye__pupil {
+  --ps: 1;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0.15em;
+  height: 0.15em;
+  margin: -0.075em 0 0 -0.075em;
+  border-radius: 50%;
+  background: var(--ink);
+  transform: translate(calc(var(--gx) * 0.09em), calc(var(--gy) * 0.09em)) scale(var(--ps));
+  transition: transform 200ms var(--ease-out);
+}
+
+.eye.is-dilated .eye__pupil {
+  --ps: 1.32;
+}
+
+/* 눈꺼풀: 위에서 내려왔다 올라간다. 고르기 같은 행동에 대한 대답과 첫 화면 등장 때 한 번만 */
+.eye::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  background: currentColor;
+  transform: scaleY(0);
+  transform-origin: 50% 0;
+}
+
+.eye.is-blink::after {
+  animation: eye-blink 260ms var(--ease-in-out);
+}
+
+@keyframes eye-blink {
+  45%,
+  55% {
+    transform: scaleY(1);
+  }
+}
+
 .site-nav ul {
   display: flex;
   align-items: center;

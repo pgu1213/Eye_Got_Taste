@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { t } from "@/lib/i18n";
 import { useAppData } from "./AppData";
+import { Wordmark } from "./Wordmark";
 
 function NavLink({ href, children }: { href: string; children: ReactNode }) {
   const path = usePathname();
@@ -25,8 +26,8 @@ export function SiteHeader() {
         {t("nav.skip")}
       </a>
       <div className="wrap site-header__inner">
-        <Link href="/" className="wordmark" aria-label="eye got taste. 처음으로">
-          eye got taste.
+        <Link href="/" className="wordmark">
+          <Wordmark />
         </Link>
         <nav className="site-nav" aria-label={t("nav.main")}>
           <ul>
@@ -74,8 +75,8 @@ export function SiteFooter() {
     <footer className="site-footer">
       <div className="wrap site-footer__inner">
         <div className="stack" style={{ ["--stack" as string]: "8px" }}>
-          <p className="wordmark" aria-hidden="true">
-            eye got taste.
+          <p className="wordmark wordmark--lg" aria-hidden="true">
+            <Wordmark />
           </p>
           {meta ? (
             <p className="mono muted">

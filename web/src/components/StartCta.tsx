@@ -23,7 +23,7 @@ function Arrow() {
   );
 }
 
-export function StartCta({ links = true }: { links?: boolean }) {
+export function StartCta({ links = true, sub = true }: { links?: boolean; sub?: boolean }) {
   const router = useRouter();
   const { me, refreshMe } = useAppData();
   const [busy, setBusy] = useState(false);
@@ -54,7 +54,7 @@ export function StartCta({ links = true }: { links?: boolean }) {
     <>
       <span className="cta__text">
         <span className="cta__label">{busy ? t("start.starting") : t("home.start")}</span>
-        <span className="cta__sub">{t("home.startSub")}</span>
+        {sub ? <span className="cta__sub">{t("home.startSub")}</span> : null}
       </span>
       <Arrow />
     </>
@@ -67,9 +67,11 @@ export function StartCta({ links = true }: { links?: boolean }) {
           <Link className="cta__main" href={`/s/${active.id}/rate`}>
             <span className="cta__text">
               <span className="cta__label">{t("home.resume")}</span>
-              <span className="cta__sub">
-                {t("home.resumeMeta", { n: active.ratings, date: fmtDate(active.updated_at) })}
-              </span>
+              {sub ? (
+                <span className="cta__sub">
+                  {t("home.resumeMeta", { n: active.ratings, date: fmtDate(active.updated_at) })}
+                </span>
+              ) : null}
             </span>
             <Arrow />
           </Link>
@@ -81,7 +83,7 @@ export function StartCta({ links = true }: { links?: boolean }) {
         <Link className="cta__main" href="/start">
           <span className="cta__text">
             <span className="cta__label">{t("home.start")}</span>
-            <span className="cta__sub">{t("home.startApproved")}</span>
+            {sub ? <span className="cta__sub">{t("home.startApproved")}</span> : null}
           </span>
           <Arrow />
         </Link>
