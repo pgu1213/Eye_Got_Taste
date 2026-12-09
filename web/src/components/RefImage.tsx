@@ -15,6 +15,8 @@ type Props = {
   showMessages?: boolean;
   /** 저작자 표시를 화면이 따로 보여 주면 false (평가, 비교) */
   byline?: boolean;
+  /** 버튼 안에 넣을 때는 span (버튼 안에는 div를 둘 수 없다) */
+  as?: "div" | "span";
 };
 
 /** 참조 이미지 한 장. 불러오는 중과 실패 상태를 직접 보여 준다. */
@@ -28,6 +30,7 @@ export function RefImage({
   onState,
   showMessages = false,
   byline = true,
+  as: Root = "div",
 }: Props) {
   const [state, setState] = useState<"loading" | "loaded" | "error">("loading");
   const ref = useRef<HTMLImageElement>(null);
@@ -50,7 +53,7 @@ export function RefImage({
   };
 
   return (
-    <div
+    <Root
       className={`ref-img${fit === "contain" ? " ref-img--contain" : ""}${className ? ` ${className}` : ""}`}
       data-state={state}
     >
@@ -83,6 +86,6 @@ export function RefImage({
           {t("rate.imageError")}
         </span>
       ) : null}
-    </div>
+    </Root>
   );
 }

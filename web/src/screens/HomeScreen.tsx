@@ -43,7 +43,7 @@ function shuffle<T>(list: readonly T[]): T[] {
 }
 
 /** 섞은 뒤 갈래(분야)를 돌아가며 n장을 뽑는다. 같은 분야가 몰리지 않게 한다. */
-export function spread(items: readonly Show[], n: number): Show[] {
+function spread(items: readonly Show[], n: number): Show[] {
   const lanes = new Map<string, Show[]>();
   for (const s of shuffle(items)) {
     const lane = lanes.get(s.stratum) ?? [];

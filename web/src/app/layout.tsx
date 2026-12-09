@@ -8,7 +8,6 @@ import "@/styles/tokens.css";
 import "@/styles/base.css";
 import "@/styles/components.css";
 import "@/styles/screens.css";
-import "@/styles/alts.css";
 import "@/styles/motion.css";
 import { AppDataProvider } from "@/components/AppData";
 import { ToastProvider } from "@/components/Toast";

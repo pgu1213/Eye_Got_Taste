@@ -10,7 +10,6 @@ import { TierTag } from "@/components/Tags";
 import { useToast } from "@/components/Toast";
 import { fmtDate, t } from "@/lib/i18n";
 import { useResource } from "@/lib/useResource";
-import { GuideRequestFirst, GuideSpread, GuideTabs } from "@/screens/alts/GuideAlts";
 
 type Guide = Schemas["GuideOut"];
 type Validator = Schemas["ValidatorResult"];
@@ -372,13 +371,7 @@ function GuideView({ guide, titleOf }: { guide: Guide; titleOf: (id: string | nu
   );
 }
 
-export function GuideScreen({
-  versionId,
-  layout = "long",
-}: {
-  versionId: string;
-  layout?: "long" | "tabs" | "spread" | "request";
-}) {
+export function GuideScreen({ versionId }: { versionId: string }) {
   const toast = useToast();
   const data = useResource(async () => {
     const p = { params: { path: { version_id: versionId } } };
@@ -483,7 +476,6 @@ export function GuideScreen({
     }
   };
 
-  const compact = layout !== "long";
   const form = (
     <form className="guide-form" onSubmit={create}>
       <fieldset className="start__group">
@@ -579,11 +571,6 @@ export function GuideScreen({
             <p>{t("guide.noClusters")}</p>
           </div>
         </div>
-      ) : compact && current ? (
-        <details className="gx-change">
-          <summary>묶음 바꿔서 다시 만들기</summary>
-          {form}
-        </details>
       ) : (
         form
       )}
@@ -599,7 +586,7 @@ export function GuideScreen({
         </div>
       ) : null}
 
-      {guides.length > 1 && !compact ? (
+      {guides.length > 1 ? (
         <section className="section" aria-labelledby="prev-title">
           <h2 id="prev-title">{t("guide.previous")}</h2>
           <ul className="prev-guides">
@@ -627,17 +614,7 @@ export function GuideScreen({
         </section>
       ) : null}
 
-      {current ? (
-        layout === "tabs" ? (
-          <GuideTabs guide={current} titleOf={titleOf} key={current.id} />
-        ) : layout === "spread" ? (
-          <GuideSpread guide={current} titleOf={titleOf} key={current.id} />
-        ) : layout === "request" ? (
-          <GuideRequestFirst guide={current} titleOf={titleOf} key={current.id} />
-        ) : (
-          <GuideView guide={current} titleOf={titleOf} key={current.id} />
-        )
-      ) : null}
+      {current ? <GuideView guide={current} titleOf={titleOf} key={current.id} /> : null}
     </div>
   );
 }
