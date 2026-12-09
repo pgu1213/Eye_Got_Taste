@@ -1,185 +1,185 @@
 {
- "checked_at": "2026-12-09T07:41:57+00:00",
+ "checked_at": "2026-12-09T14:45:06+00:00",
  "passed": 30,
  "results": [
   {
-   "detail": "is_public_domain=true",
-   "evidence_url": "https://api.artic.edu/api/v1/artworks/28275",
-   "id": "aic:28275",
+   "detail": "CC BY 4.0",
+   "evidence_url": "https://commons.wikimedia.org/w/api.php?action=query&format=json&formatversion=2&prop=imageinfo&iiprop=extmetadata&iiextmetadatafilter=LicenseShortName%7CLicense%7CArtist&titles=File%3AAUS%20Melbourne%2C%20Central%20Business%20District%2C%20Princes%20Bridge%2C%20View%20002.jpg",
+   "id": "commons:162200413",
    "ok": true
   },
   {
-   "detail": "share_license_status=CC0",
-   "evidence_url": "https://openaccess-api.clevelandart.org/api/artworks/149017",
-   "id": "cleveland:149017",
+   "detail": "CC BY-SA 4.0",
+   "evidence_url": "https://commons.wikimedia.org/w/api.php?action=query&format=json&formatversion=2&prop=imageinfo&iiprop=extmetadata&iiextmetadatafilter=LicenseShortName%7CLicense%7CArtist&titles=File%3ALas%20Vegas%20The%20Shops%20at%20Crystals%20P4220723.jpg",
+   "id": "commons:69485169",
    "ok": true
   },
   {
-   "detail": "share_license_status=CC0",
-   "evidence_url": "https://openaccess-api.clevelandart.org/api/artworks/137552",
-   "id": "cleveland:137552",
+   "detail": "CC BY-SA 3.0",
+   "evidence_url": "https://commons.wikimedia.org/w/api.php?action=query&format=json&formatversion=2&prop=imageinfo&iiprop=extmetadata&iiextmetadatafilter=LicenseShortName%7CLicense%7CArtist&titles=File%3AUnd%20sollten%20denn%20auch%20feiern%2C%20wohl%20vor%20der%20Feierzeit.jpg",
+   "id": "commons:98527442",
    "ok": true
   },
   {
-   "detail": "is_public_domain=true",
-   "evidence_url": "https://api.artic.edu/api/v1/artworks/60588",
-   "id": "aic:60588",
+   "detail": "CC BY-SA 4.0",
+   "evidence_url": "https://commons.wikimedia.org/w/api.php?action=query&format=json&formatversion=2&prop=imageinfo&iiprop=extmetadata&iiextmetadatafilter=LicenseShortName%7CLicense%7CArtist&titles=File%3ATalk%20To%20Me.jpg",
+   "id": "commons:63062885",
    "ok": true
   },
   {
-   "detail": "is_public_domain=true",
-   "evidence_url": "https://api.artic.edu/api/v1/artworks/76033",
-   "id": "aic:76033",
+   "detail": "PD",
+   "evidence_url": "https://commons.wikimedia.org/w/api.php?action=query&format=json&formatversion=2&prop=imageinfo&iiprop=extmetadata&iiextmetadatafilter=LicenseShortName%7CLicense%7CArtist&titles=File%3AStamps%20of%20Azerbaijan%2C%202012-1015.jpg",
+   "id": "commons:18039242",
    "ok": true
   },
   {
-   "detail": "share_license_status=CC0",
-   "evidence_url": "https://openaccess-api.clevelandart.org/api/artworks/98852",
-   "id": "cleveland:98852",
+   "detail": "CC BY 4.0",
+   "evidence_url": "https://commons.wikimedia.org/w/api.php?action=query&format=json&formatversion=2&prop=imageinfo&iiprop=extmetadata&iiextmetadatafilter=LicenseShortName%7CLicense%7CArtist&titles=File%3AAtlas%20ko%27rpacha.png",
+   "id": "commons:197160325",
    "ok": true
   },
   {
-   "detail": "share_license_status=CC0",
-   "evidence_url": "https://openaccess-api.clevelandart.org/api/artworks/667964",
-   "id": "cleveland:667964",
+   "detail": "CC BY-SA 3.0",
+   "evidence_url": "https://commons.wikimedia.org/w/api.php?action=query&format=json&formatversion=2&prop=imageinfo&iiprop=extmetadata&iiextmetadatafilter=LicenseShortName%7CLicense%7CArtist&titles=File%3AHotel%20Chinzanso%20Tokyo%20lobby%202014.jpg",
+   "id": "commons:38573459",
    "ok": true
   },
   {
-   "detail": "share_license_status=CC0",
-   "evidence_url": "https://openaccess-api.clevelandart.org/api/artworks/106705",
-   "id": "cleveland:106705",
+   "detail": "CC BY-SA 4.0",
+   "evidence_url": "https://commons.wikimedia.org/w/api.php?action=query&format=json&formatversion=2&prop=imageinfo&iiprop=extmetadata&iiextmetadatafilter=LicenseShortName%7CLicense%7CArtist&titles=File%3AGrumbach%20Selbstportrait%20Skizze.jpg",
+   "id": "commons:65979447",
    "ok": true
   },
   {
-   "detail": "share_license_status=CC0",
-   "evidence_url": "https://openaccess-api.clevelandart.org/api/artworks/142446",
-   "id": "cleveland:142446",
+   "detail": "CC BY 4.0",
+   "evidence_url": "https://commons.wikimedia.org/w/api.php?action=query&format=json&formatversion=2&prop=imageinfo&iiprop=extmetadata&iiextmetadatafilter=LicenseShortName%7CLicense%7CArtist&titles=File%3AA%20prosthesis%20maintenance%20day%20at%20the%20hackerspace%20%28and%20more%29.png",
+   "id": "commons:155727151",
    "ok": true
   },
   {
-   "detail": "is_public_domain=true",
-   "evidence_url": "https://api.artic.edu/api/v1/artworks/268160",
-   "id": "aic:268160",
+   "detail": "CC BY 2.0",
+   "evidence_url": "https://commons.wikimedia.org/w/api.php?action=query&format=json&formatversion=2&prop=imageinfo&iiprop=extmetadata&iiextmetadatafilter=LicenseShortName%7CLicense%7CArtist&titles=File%3AArmy%20Ten-Miler%20-%20Survivor%20Outreach%20Services%20Quilt%20Presentation%20%2821907496449%29.jpg",
+   "id": "commons:52193379",
    "ok": true
   },
   {
-   "detail": "share_license_status=CC0",
-   "evidence_url": "https://openaccess-api.clevelandart.org/api/artworks/127739",
-   "id": "cleveland:127739",
+   "detail": "CC BY 4.0",
+   "evidence_url": "https://commons.wikimedia.org/w/api.php?action=query&format=json&formatversion=2&prop=imageinfo&iiprop=extmetadata&iiextmetadatafilter=LicenseShortName%7CLicense%7CArtist&titles=File%3ACharles%20and%20Ray%20Eames%20-%20Bucket%20chair%20-%201951%20-%20Boijmans%20V%201051%20%28KN%26V%29%2002.jpg",
+   "id": "commons:51006387",
    "ok": true
   },
   {
-   "detail": "share_license_status=CC0",
-   "evidence_url": "https://openaccess-api.clevelandart.org/api/artworks/126859",
-   "id": "cleveland:126859",
+   "detail": "CC BY-SA 2.0",
+   "evidence_url": "https://commons.wikimedia.org/w/api.php?action=query&format=json&formatversion=2&prop=imageinfo&iiprop=extmetadata&iiextmetadatafilter=LicenseShortName%7CLicense%7CArtist&titles=File%3A2016%2063%20rocket%20%2827484147936%29.jpg",
+   "id": "commons:49867385",
    "ok": true
   },
   {
-   "detail": "share_license_status=CC0",
-   "evidence_url": "https://openaccess-api.clevelandart.org/api/artworks/123728",
-   "id": "cleveland:123728",
+   "detail": "PD",
+   "evidence_url": "https://commons.wikimedia.org/w/api.php?action=query&format=json&formatversion=2&prop=imageinfo&iiprop=extmetadata&iiextmetadatafilter=LicenseShortName%7CLicense%7CArtist&titles=File%3A1959%20-%20Gewerbemuseum%20Basel%20-%20Alte%20und%20neue%20Formen%20in%20Japan.jpg",
+   "id": "commons:69726779",
    "ok": true
   },
   {
-   "detail": "share_license_status=CC0",
-   "evidence_url": "https://openaccess-api.clevelandart.org/api/artworks/149091",
-   "id": "cleveland:149091",
+   "detail": "CC BY 2.0",
+   "evidence_url": "https://commons.wikimedia.org/w/api.php?action=query&format=json&formatversion=2&prop=imageinfo&iiprop=extmetadata&iiextmetadatafilter=LicenseShortName%7CLicense%7CArtist&titles=File%3AGhana%20dance.jpg",
+   "id": "commons:17411411",
    "ok": true
   },
   {
-   "detail": "share_license_status=CC0",
-   "evidence_url": "https://openaccess-api.clevelandart.org/api/artworks/98498",
-   "id": "cleveland:98498",
+   "detail": "CC BY-SA 3.0",
+   "evidence_url": "https://commons.wikimedia.org/w/api.php?action=query&format=json&formatversion=2&prop=imageinfo&iiprop=extmetadata&iiextmetadatafilter=LicenseShortName%7CLicense%7CArtist&titles=File%3AFinale.jpg",
+   "id": "commons:5824379",
    "ok": true
   },
   {
-   "detail": "is_public_domain=true",
-   "evidence_url": "https://api.artic.edu/api/v1/artworks/43133",
-   "id": "aic:43133",
+   "detail": "CC BY 2.0",
+   "evidence_url": "https://commons.wikimedia.org/w/api.php?action=query&format=json&formatversion=2&prop=imageinfo&iiprop=extmetadata&iiextmetadatafilter=LicenseShortName%7CLicense%7CArtist&titles=File%3AJuliana%20Knust%20%40%20Vivo%20Park%20Fashion%2003.jpg",
+   "id": "commons:7118544",
    "ok": true
   },
   {
-   "detail": "share_license_status=CC0",
-   "evidence_url": "https://openaccess-api.clevelandart.org/api/artworks/135045",
-   "id": "cleveland:135045",
+   "detail": "CC BY-SA 4.0",
+   "evidence_url": "https://commons.wikimedia.org/w/api.php?action=query&format=json&formatversion=2&prop=imageinfo&iiprop=extmetadata&iiextmetadatafilter=LicenseShortName%7CLicense%7CArtist&titles=File%3AInkscape%201.1%20initial%20setup%20templates%20screenshot.png",
+   "id": "commons:106105376",
    "ok": true
   },
   {
-   "detail": "share_license_status=CC0",
-   "evidence_url": "https://openaccess-api.clevelandart.org/api/artworks/152349",
-   "id": "cleveland:152349",
+   "detail": "PD",
+   "evidence_url": "https://commons.wikimedia.org/w/api.php?action=query&format=json&formatversion=2&prop=imageinfo&iiprop=extmetadata&iiextmetadatafilter=LicenseShortName%7CLicense%7CArtist&titles=File%3AFaith%20and%20Confidence.jpg",
+   "id": "commons:88890129",
    "ok": true
   },
   {
-   "detail": "is_public_domain=true",
-   "evidence_url": "https://api.artic.edu/api/v1/artworks/111186",
-   "id": "aic:111186",
+   "detail": "CC BY-SA 2.0",
+   "evidence_url": "https://commons.wikimedia.org/w/api.php?action=query&format=json&formatversion=2&prop=imageinfo&iiprop=extmetadata&iiextmetadatafilter=LicenseShortName%7CLicense%7CArtist&titles=File%3A30%20St%20Mary%20Axe%20from%20Leadenhall%20Street.jpg",
+   "id": "commons:15203317",
    "ok": true
   },
   {
-   "detail": "is_public_domain=true",
-   "evidence_url": "https://api.artic.edu/api/v1/artworks/244023",
-   "id": "aic:244023",
+   "detail": "CC BY 2.0",
+   "evidence_url": "https://commons.wikimedia.org/w/api.php?action=query&format=json&formatversion=2&prop=imageinfo&iiprop=extmetadata&iiextmetadatafilter=LicenseShortName%7CLicense%7CArtist&titles=File%3ARotterdam%20Centraal%2C%2027-9-2012%20%2848652291623%29.jpg",
+   "id": "commons:82159021",
    "ok": true
   },
   {
-   "detail": "share_license_status=CC0",
-   "evidence_url": "https://openaccess-api.clevelandart.org/api/artworks/161445",
-   "id": "cleveland:161445",
+   "detail": "CC BY-SA 4.0",
+   "evidence_url": "https://commons.wikimedia.org/w/api.php?action=query&format=json&formatversion=2&prop=imageinfo&iiprop=extmetadata&iiextmetadatafilter=LicenseShortName%7CLicense%7CArtist&titles=File%3ABlouson%20%26%20tulles.jpg",
+   "id": "commons:66197039",
    "ok": true
   },
   {
-   "detail": "share_license_status=CC0",
-   "evidence_url": "https://openaccess-api.clevelandart.org/api/artworks/142464",
-   "id": "cleveland:142464",
+   "detail": "CC BY-SA 4.0",
+   "evidence_url": "https://commons.wikimedia.org/w/api.php?action=query&format=json&formatversion=2&prop=imageinfo&iiprop=extmetadata&iiextmetadatafilter=LicenseShortName%7CLicense%7CArtist&titles=File%3AStay%20Home%20-%20Filippos%20Fragkogiannis%20%282020%29.png",
+   "id": "commons:146897962",
    "ok": true
   },
   {
-   "detail": "is_public_domain=true",
-   "evidence_url": "https://api.artic.edu/api/v1/artworks/217073",
-   "id": "aic:217073",
+   "detail": "CC BY-SA 4.0",
+   "evidence_url": "https://commons.wikimedia.org/w/api.php?action=query&format=json&formatversion=2&prop=imageinfo&iiprop=extmetadata&iiextmetadatafilter=LicenseShortName%7CLicense%7CArtist&titles=File%3AHimmelsautobahn%20der%20Tante%20Fr%C3%A4nzi%20by%20Lubo%20Kristek.jpg",
+   "id": "commons:64872231",
    "ok": true
   },
   {
-   "detail": "share_license_status=CC0",
-   "evidence_url": "https://openaccess-api.clevelandart.org/api/artworks/140073",
-   "id": "cleveland:140073",
+   "detail": "PD",
+   "evidence_url": "https://commons.wikimedia.org/w/api.php?action=query&format=json&formatversion=2&prop=imageinfo&iiprop=extmetadata&iiextmetadatafilter=LicenseShortName%7CLicense%7CArtist&titles=File%3A55%20Cancri%20e%20Final%201%2030.png",
+   "id": "commons:83600821",
    "ok": true
   },
   {
-   "detail": "is_public_domain=true",
-   "evidence_url": "https://api.artic.edu/api/v1/artworks/216815",
-   "id": "aic:216815",
+   "detail": "CC BY-SA 4.0",
+   "evidence_url": "https://commons.wikimedia.org/w/api.php?action=query&format=json&formatversion=2&prop=imageinfo&iiprop=extmetadata&iiextmetadatafilter=LicenseShortName%7CLicense%7CArtist&titles=File%3ACasal%20de%20turistas%20caminha%20em%20uma%20duna%2C%20enquanto%20o%20dia%20morre%20nos%20Len%C3%A7%C3%B3is%20Maranhenses%20%28edited%29.jpg",
+   "id": "commons:150461570",
    "ok": true
   },
   {
-   "detail": "is_public_domain=true",
-   "evidence_url": "https://api.artic.edu/api/v1/artworks/238553",
-   "id": "aic:238553",
+   "detail": "CC BY 4.0",
+   "evidence_url": "https://commons.wikimedia.org/w/api.php?action=query&format=json&formatversion=2&prop=imageinfo&iiprop=extmetadata&iiextmetadatafilter=LicenseShortName%7CLicense%7CArtist&titles=File%3A2018-03-21%20filthy%20by-David-Revoy.jpg",
+   "id": "commons:152655349",
    "ok": true
   },
   {
-   "detail": "share_license_status=CC0",
-   "evidence_url": "https://openaccess-api.clevelandart.org/api/artworks/171449",
-   "id": "cleveland:171449",
+   "detail": "PD",
+   "evidence_url": "https://commons.wikimedia.org/w/api.php?action=query&format=json&formatversion=2&prop=imageinfo&iiprop=extmetadata&iiextmetadatafilter=LicenseShortName%7CLicense%7CArtist&titles=File%3AW%C5%82adys%C5%82aw%20Strzemi%C5%84ski%2C%20%22Tkaczka%22%20lub%20%22Tkaczka%20przy%20warsztacie%22.jpg",
+   "id": "commons:138143112",
    "ok": true
   },
   {
-   "detail": "is_public_domain=true",
-   "evidence_url": "https://api.artic.edu/api/v1/artworks/248001",
-   "id": "aic:248001",
+   "detail": "CC BY 3.0",
+   "evidence_url": "https://commons.wikimedia.org/w/api.php?action=query&format=json&formatversion=2&prop=imageinfo&iiprop=extmetadata&iiextmetadatafilter=LicenseShortName%7CLicense%7CArtist&titles=File%3ACarica%20-%20BBB%20-%20reduced%20snapshot.png",
+   "id": "commons:15408386",
    "ok": true
   },
   {
-   "detail": "is_public_domain=true",
-   "evidence_url": "https://api.artic.edu/api/v1/artworks/196347",
-   "id": "aic:196347",
+   "detail": "PD",
+   "evidence_url": "https://commons.wikimedia.org/w/api.php?action=query&format=json&formatversion=2&prop=imageinfo&iiprop=extmetadata&iiextmetadatafilter=LicenseShortName%7CLicense%7CArtist&titles=File%3AStamp%20of%20Ukraine%20standard%202017%E2%80%942022.jpg",
+   "id": "commons:144744244",
    "ok": true
   },
   {
-   "detail": "is_public_domain=true",
-   "evidence_url": "https://api.artic.edu/api/v1/artworks/25119",
-   "id": "aic:25119",
+   "detail": "CC BY 4.0",
+   "evidence_url": "https://commons.wikimedia.org/w/api.php?action=query&format=json&formatversion=2&prop=imageinfo&iiprop=extmetadata&iiextmetadatafilter=LicenseShortName%7CLicense%7CArtist&titles=File%3ACounterpane%20%28AM%201996.101.1-1%29.jpg",
+   "id": "commons:65296756",
    "ok": true
   }
  ],
