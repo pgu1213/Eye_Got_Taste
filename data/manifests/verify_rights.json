@@ -1,0 +1,188 @@
+{
+ "checked_at": "2026-12-09T07:41:57+00:00",
+ "passed": 30,
+ "results": [
+  {
+   "detail": "is_public_domain=true",
+   "evidence_url": "https://api.artic.edu/api/v1/artworks/28275",
+   "id": "aic:28275",
+   "ok": true
+  },
+  {
+   "detail": "share_license_status=CC0",
+   "evidence_url": "https://openaccess-api.clevelandart.org/api/artworks/149017",
+   "id": "cleveland:149017",
+   "ok": true
+  },
+  {
+   "detail": "share_license_status=CC0",
+   "evidence_url": "https://openaccess-api.clevelandart.org/api/artworks/137552",
+   "id": "cleveland:137552",
+   "ok": true
+  },
+  {
+   "detail": "is_public_domain=true",
+   "evidence_url": "https://api.artic.edu/api/v1/artworks/60588",
+   "id": "aic:60588",
+   "ok": true
+  },
+  {
+   "detail": "is_public_domain=true",
+   "evidence_url": "https://api.artic.edu/api/v1/artworks/76033",
+   "id": "aic:76033",
+   "ok": true
+  },
+  {
+   "detail": "share_license_status=CC0",
+   "evidence_url": "https://openaccess-api.clevelandart.org/api/artworks/98852",
+   "id": "cleveland:98852",
+   "ok": true
+  },
+  {
+   "detail": "share_license_status=CC0",
+   "evidence_url": "https://openaccess-api.clevelandart.org/api/artworks/667964",
+   "id": "cleveland:667964",
+   "ok": true
+  },
+  {
+   "detail": "share_license_status=CC0",
+   "evidence_url": "https://openaccess-api.clevelandart.org/api/artworks/106705",
+   "id": "cleveland:106705",
+   "ok": true
+  },
+  {
+   "detail": "share_license_status=CC0",
+   "evidence_url": "https://openaccess-api.clevelandart.org/api/artworks/142446",
+   "id": "cleveland:142446",
+   "ok": true
+  },
+  {
+   "detail": "is_public_domain=true",
+   "evidence_url": "https://api.artic.edu/api/v1/artworks/268160",
+   "id": "aic:268160",
+   "ok": true
+  },
+  {
+   "detail": "share_license_status=CC0",
+   "evidence_url": "https://openaccess-api.clevelandart.org/api/artworks/127739",
+   "id": "cleveland:127739",
+   "ok": true
+  },
+  {
+   "detail": "share_license_status=CC0",
+   "evidence_url": "https://openaccess-api.clevelandart.org/api/artworks/126859",
+   "id": "cleveland:126859",
+   "ok": true
+  },
+  {
+   "detail": "share_license_status=CC0",
+   "evidence_url": "https://openaccess-api.clevelandart.org/api/artworks/123728",
+   "id": "cleveland:123728",
+   "ok": true
+  },
+  {
+   "detail": "share_license_status=CC0",
+   "evidence_url": "https://openaccess-api.clevelandart.org/api/artworks/149091",
+   "id": "cleveland:149091",
+   "ok": true
+  },
+  {
+   "detail": "share_license_status=CC0",
+   "evidence_url": "https://openaccess-api.clevelandart.org/api/artworks/98498",
+   "id": "cleveland:98498",
+   "ok": true
+  },
+  {
+   "detail": "is_public_domain=true",
+   "evidence_url": "https://api.artic.edu/api/v1/artworks/43133",
+   "id": "aic:43133",
+   "ok": true
+  },
+  {
+   "detail": "share_license_status=CC0",
+   "evidence_url": "https://openaccess-api.clevelandart.org/api/artworks/135045",
+   "id": "cleveland:135045",
+   "ok": true
+  },
+  {
+   "detail": "share_license_status=CC0",
+   "evidence_url": "https://openaccess-api.clevelandart.org/api/artworks/152349",
+   "id": "cleveland:152349",
+   "ok": true
+  },
+  {
+   "detail": "is_public_domain=true",
+   "evidence_url": "https://api.artic.edu/api/v1/artworks/111186",
+   "id": "aic:111186",
+   "ok": true
+  },
+  {
+   "detail": "is_public_domain=true",
+   "evidence_url": "https://api.artic.edu/api/v1/artworks/244023",
+   "id": "aic:244023",
+   "ok": true
+  },
+  {
+   "detail": "share_license_status=CC0",
+   "evidence_url": "https://openaccess-api.clevelandart.org/api/artworks/161445",
+   "id": "cleveland:161445",
+   "ok": true
+  },
+  {
+   "detail": "share_license_status=CC0",
+   "evidence_url": "https://openaccess-api.clevelandart.org/api/artworks/142464",
+   "id": "cleveland:142464",
+   "ok": true
+  },
+  {
+   "detail": "is_public_domain=true",
+   "evidence_url": "https://api.artic.edu/api/v1/artworks/217073",
+   "id": "aic:217073",
+   "ok": true
+  },
+  {
+   "detail": "share_license_status=CC0",
+   "evidence_url": "https://openaccess-api.clevelandart.org/api/artworks/140073",
+   "id": "cleveland:140073",
+   "ok": true
+  },
+  {
+   "detail": "is_public_domain=true",
+   "evidence_url": "https://api.artic.edu/api/v1/artworks/216815",
+   "id": "aic:216815",
+   "ok": true
+  },
+  {
+   "detail": "is_public_domain=true",
+   "evidence_url": "https://api.artic.edu/api/v1/artworks/238553",
+   "id": "aic:238553",
+   "ok": true
+  },
+  {
+   "detail": "share_license_status=CC0",
+   "evidence_url": "https://openaccess-api.clevelandart.org/api/artworks/171449",
+   "id": "cleveland:171449",
+   "ok": true
+  },
+  {
+   "detail": "is_public_domain=true",
+   "evidence_url": "https://api.artic.edu/api/v1/artworks/248001",
+   "id": "aic:248001",
+   "ok": true
+  },
+  {
+   "detail": "is_public_domain=true",
+   "evidence_url": "https://api.artic.edu/api/v1/artworks/196347",
+   "id": "aic:196347",
+   "ok": true
+  },
+  {
+   "detail": "is_public_domain=true",
+   "evidence_url": "https://api.artic.edu/api/v1/artworks/25119",
+   "id": "aic:25119",
+   "ok": true
+  }
+ ],
+ "sample": 30,
+ "seed": 20261209
+}
