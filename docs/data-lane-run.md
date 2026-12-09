@@ -2,6 +2,8 @@
 
 2026-12-09 · 코드는 브랜치 `claude/project-thread-4iyfg5`에 있음 · 결과물 마감 2026-12-10 14:00 KST
 
+2026-12-09 실제 API로 끝까지 실행함(브랜치 `claude/project-thread-u1b8jq`). 그때 고친 것: 시카고 검색 창 1,000건 상한과 고정 씨앗 섞기, Getty 새 구조 질의, 거절된 이미지 저장, CSD 체크포인트 읽기, CLIP main 가중치 고정. 결과물은 `/mnt/project-files/kb-release/0.1.0.tar`.
+
 이 문서는 수집과 임베딩을 실제로 돌릴 스레드가 위에서부터 그대로 따라 하는 순서입니다. 코드는 네트워크가 막힌 기본 환경에서 가짜 미술관(`tests/pipeline/fake_sources.py`)으로 수집부터 릴리스 재현 검사까지 끝까지 돌려 보았고, 실제 API 응답으로 돌린 적은 아직 없습니다.
 
 ## 0. 시작 전 확인
@@ -12,10 +14,14 @@
 for u in https://api.artic.edu/api/v1/artworks?limit=1 \
          "https://openaccess-api.clevelandart.org/api/artworks/?limit=1" \
          https://huggingface.co/api/models/google/siglip2-base-patch16-224 \
-         "https://vocab.getty.edu/sparql.json?query=ASK%7B%7D" \
          "https://query.wikidata.org/sparql?query=ASK%7B%7D&format=json"; do
   curl -s -o /dev/null -w "%{http_code} $u\n" --max-time 20 "$u"; done
+# Getty는 2026년에 Linked Art 구조로 바뀌어 예전 sparql.json은 404. 새 주소는 폼 POST만 받는다
+curl -s -o /dev/null -w "%{http_code} getty\n" --max-time 20 -X POST https://vocab.getty.edu/sparql \
+  -H "Accept: application/sparql-results+json" --data-urlencode "query=ASK{}"
 ```
+
+- Hugging Face 모델 파일은 `us.aws.cdn.hf.co`로 넘겨 주므로 환경 허용 목록에 이 호스트가 있어야 합니다(2026-12-09 추가).
 
 - 브랜치를 받고 의존성을 설치합니다. `torch`는 PyPI 휠로 받아지며 `.venv`가 약 6GB가 됩니다.
 
@@ -44,6 +50,7 @@ uv run python -m pipeline source-types
 uv run python -m pipeline collect --target 1000
 ```
 
+- 시카고 검색 API는 from + size가 1,000을 넘으면 403이므로 앞 1,000건 안에서 고르되, 인기 가중을 끄고 고정 씨앗으로 섞은 순서를 씁니다.
 - 요청은 호스트마다 초당 1회 이하이고, 식별 헤더는 `EyeGotTaste/0.1 (research prototype)`뿐입니다.
 - 끝에 `W2 완료 기준 1, 3: 통과`가 나와야 합니다(장부 800행 이상, 모두 CC0, 상한 위반 0, 중복 쌍 0). 경과는 `data/manifests/collect_report.json`.
 - 800행에 못 미치면 `--pages 6`이나 `--pages 8`로 다시 돌립니다. 이미 받은 응답과 이미지는 다시 받지 않습니다.
