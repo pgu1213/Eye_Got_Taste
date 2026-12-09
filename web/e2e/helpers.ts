@@ -7,7 +7,7 @@ export const RELEASE_DIR = path.resolve(process.cwd(), "..", process.env.EGT_REL
 export const API = "/api/v1";
 
 type Concept = { id: string; kind: string; label: { ko: string; en: string } };
-type RefRow = { id: string; concepts?: { id: string }[]; institution_terms?: Record<string, string[]> };
+type RefRow = { id: string; row: number; concepts?: { id: string }[]; institution_terms?: Record<string, string[]> };
 
 function readRefs(): RefRow[] {
   return fs
@@ -32,28 +32,63 @@ export function styleNames(): string[] {
   return [...names].filter((n) => n.length >= 3);
 }
 
-/** 가상 사용자: 가장 흔한 양식 두 개를 좋아하고 나머지는 덜 좋아한다(복수 취향이 생기게). */
+/** float32 .npy (C 순서, 2차원)를 읽는다. */
+function readNpy(file: string): { rows: number; cols: number; data: Float32Array } {
+  const buf = fs.readFileSync(file);
+  const headerLen = buf.readUInt16LE(8);
+  const header = buf.subarray(10, 10 + headerLen).toString("latin1");
+  if (!header.includes("'<f4'")) throw new Error(`float32 npy만 읽습니다: ${header}`);
+  const m = /'shape': \((\d+), (\d+)\)/.exec(header);
+  const rows = Number(m?.[1] ?? 0);
+  const cols = Number(m?.[2] ?? 0);
+  const start = 10 + headerLen;
+  const bytes = buf.subarray(start, start + rows * cols * 4);
+  const data = new Float32Array(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength));
+  return { rows, cols, data };
+}
+
+/**
+ * 가상 사용자: 스타일 공간에서 서로 먼 두 이미지 근처를 좋아한다(복수 취향이 생기게).
+ * api/testing.py의 preference와 같은 생각이며, 점수의 분위수로 −2~+2를 정한다.
+ */
 export function makeRater(): (refId: string) => number {
   const refs = readRefs();
-  const count = new Map<string, number>();
-  for (const r of refs) for (const c of r.concepts ?? []) if (c.id.startsWith("style.")) count.set(c.id, (count.get(c.id) ?? 0) + 1);
-  const top = [...count.entries()].sort((a, b) => b[1] - a[1]).map(([k]) => k);
-  const liked = new Set(top.slice(0, 2));
-  const byId = new Map(refs.map((r) => [r.id, r]));
+  const { rows, cols, data } = readNpy(path.join(RELEASE_DIR, "style.npy"));
+  const row = (i: number) => data.subarray(i * cols, (i + 1) * cols);
+  const dot = (a: Float32Array, b: Float32Array) => a.reduce((s, v, k) => s + v * (b[k] ?? 0), 0);
+  const a = row(0);
+  let far = 0;
+  let farScore = Infinity;
+  for (let i = 1; i < rows; i++) {
+    const d = dot(a, row(i));
+    if (d < farScore) {
+      farScore = d;
+      far = i;
+    }
+  }
+  const b = row(far);
+  const score = Array.from({ length: rows }, (_, i) => Math.max(dot(row(i), a), dot(row(i), b)));
+  const sorted = [...score].sort((x, y) => x - y);
+  const q = (p: number) => sorted[Math.min(sorted.length - 1, Math.floor(p * sorted.length))] ?? 0;
+  const cuts = [q(0.3), q(0.55), q(0.72), q(0.86)];
+  const rowOf = new Map(refs.map((r) => [r.id, r.row]));
   return (refId: string) => {
-    const styles = (byId.get(refId)?.concepts ?? []).map((c) => c.id).filter((c) => c.startsWith("style."));
-    if (styles.some((s) => liked.has(s))) return 2;
-    if (styles.length) return -2;
-    return 0;
+    const i = rowOf.get(refId);
+    if (i === undefined) return 0;
+    const s = score[i] ?? 0;
+    return cuts.filter((c) => s > c).length - 2;
   };
 }
 
+/** 로마자 이름은 낱말 경계로, 그 밖의 글자는 부분 문자열로 찾는다 (eval/checks/integrity.py와 같은 규칙). */
 export function findLeaks(texts: string[], names: string[]): string[] {
+  const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const pats = names.map((n) => ({
+    n,
+    re: /[A-Za-z0-9]/.test(n) ? new RegExp(`(?<![A-Za-z0-9])${esc(n)}(?![A-Za-z0-9])`, "i") : new RegExp(esc(n), "i"),
+  }));
   const hits: string[] = [];
-  for (const t of texts) {
-    const low = t.toLowerCase();
-    for (const n of names) if (low.includes(n.toLowerCase())) hits.push(n);
-  }
+  for (const t of texts) for (const { n, re } of pats) if (re.test(t)) hits.push(n);
   return hits;
 }
 

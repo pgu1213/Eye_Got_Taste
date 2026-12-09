@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import ast
 import json
+import re
 from pathlib import Path
 from typing import Any
 
@@ -107,15 +108,29 @@ def collect_rating_texts(path: Path, steps: int = 45) -> list[str]:
     return rating_phase_texts(path, steps=steps)
 
 
+def name_pattern(names: list[str]) -> list[tuple[str, re.Pattern[str]]]:
+    """양식 이름 찾기. 로마자 이름은 낱말 경계로 찾는다('ica'가 'intricate' 안에서 잡히지 않게).
+    한글 등 다른 글자는 그대로 부분 문자열로 찾는다."""
+    out = []
+    for n in names:
+        esc = re.escape(n)
+        if re.search(r"[A-Za-z0-9]", n):
+            pat = re.compile(rf"(?<![A-Za-z0-9]){esc}(?![A-Za-z0-9])", re.IGNORECASE)
+        else:
+            pat = re.compile(esc, re.IGNORECASE)
+        out.append((n, pat))
+    return out
+
+
 def check_leak(path: Path) -> list[str]:
     rel = load_release(path, verify=False)
     names = [n for n in rel.style_names if len(n) >= 3]
     texts = collect_rating_texts(path)
     problems: list[str] = []
+    pats = name_pattern(names)
     for t in texts:
-        low = t.lower()
-        for n in names:
-            if n.lower() in low:
+        for n, pat in pats:
+            if pat.search(t):
                 problems.append(f"평가 중 응답에 양식 이름 '{n}'이 나왔습니다")
     if not texts:
         problems.append("평가 중 응답을 하나도 모으지 못했습니다")
