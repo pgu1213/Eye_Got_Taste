@@ -39,8 +39,16 @@ def main(argv: list[str] | None = None) -> int:
     p_co.add_argument("--pages", type=int, default=4, help="선택자마다 받을 페이지 수(100건씩)")
     p_co.add_argument("--seed", type=int, default=20261209)
     p_co.add_argument("--offline", action="store_true", help="저장된 응답과 이미지만 사용")
+    p_cm = sub.add_parser("collect-modern", help="1950년 이후 현대 이미지(Wikimedia Commons) 추가 수집")
+    p_cm.add_argument("--seed", type=int, default=20261209)
+    p_cm.add_argument("--offline", action="store_true", help="저장된 응답과 이미지만 사용")
+    p_rs = sub.add_parser("review-sheets", help="현대 참조 검수용 묶음 그림 (data/review/)")
+    p_rs.add_argument("--all", action="store_true", help="이미 검수한 것도 다시 그림")
+    p_ri = sub.add_parser("restore-images", help="장부의 주소로 이미지를 되살리고 sha256 확인")
+    p_ri.add_argument("--sources", default="", help="쉼표로 구분한 출처만 (기본: 전부)")
     p_vr = sub.add_parser("verify-rights", help="장부 표본의 근거 주소를 다시 조회")
     p_vr.add_argument("--sample", type=int, default=30)
+    p_vr.add_argument("--sources", default="", help="쉼표로 구분한 출처만 (기본: 전부)")
     p_sy = sub.add_parser("styles", help="기관 양식 용어 → AAT 정확 일치 → kb/concepts/styles/")
     p_sy.add_argument("--offline", action="store_true")
     p_em = sub.add_parser("embed", help="계측과 CSD, SigLIP 2, CLIP 임베딩")
@@ -52,7 +60,7 @@ def main(argv: list[str] | None = None) -> int:
     p_re.add_argument("--out", default=None)
     args = ap.parse_args(argv)
 
-    if args.cmd in {"source-types", "collect", "verify-rights", "styles", "embed", "release"}:
+    if args.cmd in {"source-types", "collect", "collect-modern", "review-sheets", "restore-images", "verify-rights", "styles", "embed", "release"}:
         return _data_lane(args)
 
     if args.cmd == "fixture":
@@ -129,10 +137,60 @@ def _data_lane(args: argparse.Namespace) -> int:
         ok = rep["accepted"] >= 800 and rep["checks"]["ok"] and set(rep["licenses"]) == {"CC0"}
         print("W2 완료 기준 1, 3: " + ("통과" if ok else "미달"))
         return 0 if ok else 1
+    if args.cmd == "collect-modern":
+        from pipeline.modern import collect_modern
+
+        with PoliteClient(offline=args.offline) as client:
+            rep = collect_modern(client, seed=args.seed)
+        print(
+            dump(
+                {
+                    k: v
+                    for k, v in rep.items()
+                    if k not in {"queries", "duplicates_dropped", "download_failures", "rejected_by_selector"}
+                }
+            )
+        )
+        for f in rep["download_failures"][:20]:
+            print(f"  내려받기 실패 {f['id']}: {f['error']}")
+        ok = rep["checks"]["ok"] and not rep["shortfall"] and not rep["pending"]
+        print(f"현대 {rep['modern']}장 추가, 전체 {rep['total']}장, 보낸 요청 {rep['requests_sent']}회")
+        if rep["pending"]:
+            print(f"429로 대기 중인 이미지 {rep['pending']}장: 10분쯤 뒤 다시 실행하면 이어서 받습니다")
+        print("상한과 중복 검사: " + ("통과" if rep["checks"]["ok"] else "위반"))
+        if rep["shortfall"]:
+            print(f"선택자별 모자람: {rep['shortfall']}")
+        return 0 if ok else 1
+    if args.cmd == "review-sheets":
+        from pipeline.modern import review_sheets
+
+        paths = review_sheets(only_new=not args.all)
+        print(f"묶음 그림 {len(paths)}장: data/review/")
+        return 0
+    if args.cmd == "restore-images":
+        from pipeline.collect import restore_images
+
+        rows = read_jsonl(LEDGER)
+        only = {s.strip() for s in args.sources.split(",") if s.strip()}
+        if only:
+            rows = [r for r in rows if r["source"] in only]
+        with PoliteClient() as client:
+            rep = restore_images(client, rows)
+        print(dump({k: v for k, v in rep.items() if k not in {"mismatched", "failures"}}))
+        for m in rep["mismatched"][:20]:
+            print(f"  sha256 다름 {m['id']}")
+        for f in rep["failures"][:20]:
+            print(f"  실패 {f['id']}: {f['error']}")
+        ok = not rep["mismatched"] and not rep["failures"]
+        print(f"이미지 {rep['rows']}장 " + ("모두 장부와 일치" if ok else f"중 다름 {len(rep['mismatched'])}, 실패 {len(rep['failures'])}"))
+        return 0 if ok else 1
     if args.cmd == "verify-rights":
         from pipeline.ledger import verify_rights
 
         rows = read_jsonl(LEDGER)
+        only = {s.strip() for s in args.sources.split(",") if s.strip()}
+        if only:
+            rows = [r for r in rows if r["source"] in only]
         with PoliteClient() as client:
             rep = verify_rights(client, rows, args.sample)
         (MANIFESTS / "verify_rights.json").write_text(dump(rep) + "\n", encoding="utf-8")

@@ -1,0 +1,174 @@
+# 현대 이미지 검수 기록 (python -m pipeline review-sheets로 그린 묶음 그림을 눈으로 보고 적음)
+# excluded: 뺀 이미지와 이유. collect-modern이 건너뛰고 같은 선택자의 다음 후보로 채운다.
+# approved: 보고 통과시킨 이미지. review-sheets가 다시 그리지 않는다.
+# 기준: 작품 자체가 보일 것, 연대가 1950년 이후로 믿을 만할 것, 폭력과 누드 제외, 저작권이 의심스러우면 제외,
+#       같은 양식이나 같은 작가가 겹치면 덜어 냄.
+excluded:
+  commons:11460053: 'architecture 1: 건물이 거의 안 보이는 옥상 전망 (Unité d''habitation)'
+  commons:115021414: 'print 1: 20세기 초 판화로 연대 오류(스캔 날짜) (At high tide)'
+  commons:115021776: 'print 2: 20세기 초 판화로 연대 오류(스캔 날짜) (Trois chevaux au galop)'
+  commons:11906381: 'drawing 2: 단순한 도해 (Arihant)'
+  commons:121755142: 'architecture 2: 관중과 경기장 위주 (Sahlen Field)'
+  commons:124320439: 'print 5: 1964년 우표가 겹침 (The Soviet Union 1964 CPA 3110 block of )'
+  commons:126611841: 'print 6: 19세기 양식, 연대 의심 (Grave plate of Charles-Louis Van Renyngh)'
+  commons:127085780: 'photograph 4: 처형 순간(폭력) (Saigon Execution)'
+  commons:12783316: 'print 7: 1939년 우표(스캔 날짜로 잘못 잡힘) (The Soviet Union 1939 CPA 657 stamp (Mos)'
+  commons:130246127: 'print 9: 작가가 1935년 사망, 연대 오류 (Female portrait)'
+  commons:131394845: 'design 2: 재생기 화면 속 영화 장면(창 테두리) (Big Buck Bunny viewed on VLC in Italian )'
+  commons:131507112: 'print 10: 우표를 비춘 접사 사진 (The Soviet Union 1969 CPA 3417 stamp wit)'
+  commons:132769222: 'poster_book 3: 같은 견본 양식 서체가 너무 많음 (Joanna Sans Nova)'
+  commons:133127404: 'drawing 5: 전시 진열장 사진 (Spock''s spacesut pack and helmet with co)'
+  commons:142792126: 'drawing 7: 누드 인물 포함 (4-2023)'
+  commons:145690945: 'print 13: 색상표가 함께 찍힌 옛 양식 인쇄물 (Diploma)'
+  commons:145692167: 'print 14: 색상표가 함께 찍힌 옛 양식 인쇄물 (Prayer card with Francesco de Geronimo)'
+  commons:14884533: 'painting 3: 회화가 아닌 전시장 사진 (Some Objects of Desire)'
+  commons:160282266: 'poster_book 6: 같은 견본 양식 서체가 너무 많음 (Parisine)'
+  commons:167675044: 'painting 4: 저작권 상태가 의심스러움(앤디 워홀) (Campbell''s Soup Cans)'
+  commons:176985558: 'textile 7: 거리 표지판 (Plaque en hommage à Jacques Griffe - Con)'
+  commons:179842542: 'print 15: 판화를 찍은 어두운 사진 (Fine Art Print 1/3 (Light and Relic))'
+  commons:180643845: 'poster_book 8: 같은 견본 양식 서체가 너무 많음 (Akkurat)'
+  commons:181014103: 'print 16: 가게 실내 사진 (John Derian Company interior with Hugo G)'
+  commons:182249341: 'architecture 3: 엘리베이터 내부 설비 (Grande Bigo of Genoa)'
+  commons:182816563: 'drawing 13: 전시장 설치 사진 (Abymé)'
+  commons:187454101: 'photograph 16: 5번과 같은 작가의 비슷한 사진 (Half geopende bladknop van een paardenka)'
+  commons:19013030: 'design 6: 평범한 주차 차량 사진 (Mercury Mystique)'
+  commons:20383791: 'design 8: 같은 장면의 재생기 화면 중복 (SMPlayer - Maximized in Ubuntu 12.04, 19)'
+  commons:21454357: 'painting 8: 저작권 의심과 누드 (The Beautiful Night)'
+  commons:2181371: 'poster_book 9: 같은 견본 양식 서체가 너무 많음 (HyperFont)'
+  commons:22909809: 'architecture 6: 관중석 위주 (Plaza de Toros de Bilbao)'
+  commons:26654958: 'textile 9: 회의장 인물 사진 (Akua Dansua (7106481535))'
+  commons:28397577: 'painting 9: 회화가 작게 걸린 방 사진 (Dona)'
+  commons:32925790: 'textile 10: 19세기 퀼트로 연대 오류(촬영일) ((0) Album Quilt)'
+  commons:34786555: 'painting 12: 작품이 아닌 작가 인물 사진 (Whaam!)'
+  commons:39194667: 'textile 11: 레드카펫 인물 사진 (Josh Stevens on the redcarpet at Fashion)'
+  commons:39375138: 'textile 12: 직물이 잘 안 보이는 인물 사진 (Fair Trade Fair Fashion Show (73514105))'
+  commons:44023861: 'textile 13: 직물보다 인물 위주 (Ghanaian Kente for Adowa Dance)'
+  commons:51163537: 'drawing 15: 1900년경 삽화로 연대 오류 (The Capture of the Forts at Taku)'
+  commons:52399993: 'poster_book 13: 같은 견본 양식 서체가 너무 많음 (Selawik)'
+  commons:5252792: 'poster_book 14: 같은 견본 양식 서체가 너무 많음 (Trebuchet MS)'
+  commons:52855379: 'architecture 8: 경기 중인 아이스링크 (Scaniarinken)'
+  commons:56196935: 'drawing 17: 16번과 거의 같은 그림 (Ink and Marker Robot Illustration 46)'
+  commons:583551: 'photograph 23: 고문 사진(폭력) (The Hooded Man)'
+  commons:6673794: 'photograph 28: 작품이 아닌 사무실 사진 (Bliss)'
+  commons:692889: 'architecture 11: 1920년대 건물 내부라 연대가 맞지 않음 (Asahi Group Oyamazaki Villa Museum of Ar)'
+  commons:71655186: 'photograph 29: 1932년 사진으로 연대 오류 (Lunch atop a Skyscraper)'
+  commons:72120569: 'print 19: 앨범 스캔(색상표 포함) (Vista Parcial da Cidade - Barra Mansa - )'
+  commons:72342976: 'print 20: 대부분 빈 종이 (Pilgrims praying to Our Lady of Good Wil)'
+  commons:74510329: 'print 21: 벽에 걸린 판화를 찍은 방 사진 (Sérégraphie)'
+  commons:81978124: 'drawing 20: 1930~40년대 작업으로 연대 의심 (Bulto of Santiago)'
+  commons:82064118: 'drawing 21: 1930~40년대 작업, 18세기 가구 묘사 (Cabinet-Top Desk)'
+  commons:90183559: 'design 13: 포럼 웹페이지 캡처 (Minetest Forum - Post your screenshots!)'
+  commons:91698707: 'design 14: 앱 장터 페이지 캡처 (Minetest on Google Play Store)'
+  commons:94036664: 'design 15: 빈 캔버스 화면 (Inkscape 1.0)'
+  commons:99508787: 'textile 20: 옛 퀼트로 연대 의심(촬영일) (Indigo dyed quilt from Japan)'
+approved:
+- commons:101977042
+- commons:103264784
+- commons:105554444
+- commons:106067621
+- commons:109034449
+- commons:109517106
+- commons:115884104
+- commons:117969580
+- commons:123216427
+- commons:123429110
+- commons:123642670
+- commons:123803170
+- commons:123914495
+- commons:12703030
+- commons:127077326
+- commons:128101638
+- commons:129353389
+- commons:130404952
+- commons:130955741
+- commons:132622041
+- commons:137329222
+- commons:138143112
+- commons:13983504
+- commons:14051571
+- commons:1459136
+- commons:1465324
+- commons:147259902
+- commons:148360519
+- commons:150461570
+- commons:152655306
+- commons:152655349
+- commons:152655424
+- commons:154040921
+- commons:154044430
+- commons:15408386
+- commons:155176533
+- commons:163198689
+- commons:16506288
+- commons:17064816
+- commons:17411411
+- commons:1762662
+- commons:176337008
+- commons:177356871
+- commons:177710207
+- commons:178576335
+- commons:181377182
+- commons:184641
+- commons:187803994
+- commons:193335984
+- commons:196865111
+- commons:199399721
+- commons:202491123
+- commons:20383789
+- commons:2226879
+- commons:2270996
+- commons:24850996
+- commons:2987308
+- commons:31318354
+- commons:31473533
+- commons:31793619
+- commons:31975730
+- commons:32595003
+- commons:39244744
+- commons:40634350
+- commons:42872949
+- commons:44826802
+- commons:45730829
+- commons:4602139
+- commons:47810045
+- commons:50808250
+- commons:53835893
+- commons:56021744
+- commons:5824379
+- commons:61514570
+- commons:63062885
+- commons:63327333
+- commons:63814751
+- commons:63958584
+- commons:64390880
+- commons:64741935
+- commons:64847130
+- commons:64872231
+- commons:67213372
+- commons:6791235
+- commons:68687122
+- commons:69259159
+- commons:69485169
+- commons:70608295
+- commons:70624417
+- commons:7118544
+- commons:72530749
+- commons:73665991
+- commons:74429327
+- commons:76768638
+- commons:81707392
+- commons:82159021
+- commons:83115908
+- commons:83600821
+- commons:83600829
+- commons:83600847
+- commons:87040516
+- commons:87638174
+- commons:88890129
+- commons:89643
+- commons:89656766
+- commons:95737119
+- commons:97471103
+- commons:97916006
+- commons:98527442
+- commons:99476978

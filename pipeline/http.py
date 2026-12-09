@@ -12,6 +12,8 @@ from __future__ import annotations
 import datetime as dt
 import hashlib
 import json
+import os
+import sys
 import threading
 import time
 from dataclasses import dataclass
@@ -24,8 +26,19 @@ import httpx
 ROOT = Path(__file__).resolve().parent.parent
 RAW_DIR = ROOT / "data" / "raw"
 USER_AGENT = "EyeGotTaste/0.1 (research prototype)"
+# Wikimedia는 연락처가 있는 User-Agent에 훨씬 넉넉한 요청 제한을 준다. 연락처는 베르니가 허락한 값만
+# 환경 변수 EGT_UA_CONTACT로 넣는다(코드와 저장소에는 적지 않는다).
+_CONTACT = os.environ.get("EGT_UA_CONTACT", "").strip()
+if _CONTACT:
+    USER_AGENT = f"EyeGotTaste/0.2 ({_CONTACT}; research prototype) httpx/{httpx.__version__}"
 MIN_INTERVAL = 1.0  # 초. 호스트마다
 RETRIES = 4
+RETRIES_429 = 10  # 요청 제한(429)은 Retry-After를 지키며 더 오래 기다린다
+# 호스트별 간격. Commons API는 같은 출구 IP를 여러 사용자가 나눠 써서 1초 간격이면 429가 계속 난다(2026-12-09 실측)
+HOST_INTERVAL = {"commons.wikimedia.org": 5.0, "thumb.wikimedia.org": 2.0, "upload.wikimedia.org": 2.0}
+# 이 호스트들의 429는 '새 섬네일을 너무 많이 만든다'는 뜻이고 Retry-After가 600초라, 기다리지 않고 바로 실패로 돌려준다.
+# 부르는 쪽(pipeline.modern)이 그 이미지를 '대기'로 남기고 다음 실행에서 다시 받는다. 캐시에 있는 섬네일은 그동안에도 받힌다.
+HOST_NO_WAIT_429 = {"thumb.wikimedia.org", "upload.wikimedia.org"}
 
 
 class OfflineMiss(RuntimeError):
@@ -96,8 +109,9 @@ class PoliteClient:
         with self._lock:
             last = self._last.get(host)
             now = time.monotonic()
-            if last is not None and now - last < self.min_interval:
-                self._sleep(self.min_interval - (now - last))
+            gap = max(self.min_interval, HOST_INTERVAL.get(host, 0.0)) if self.min_interval > 0 else 0.0
+            if last is not None and now - last < gap:
+                self._sleep(gap - (now - last))
             self._last[host] = time.monotonic()
 
     def _send(
@@ -110,7 +124,9 @@ class PoliteClient:
     ) -> httpx.Response:
         host = urlsplit(url).netloc
         last_err: Exception | None = None
-        for attempt in range(RETRIES):
+        attempt = 0
+        limited = 0
+        while attempt < RETRIES and limited < RETRIES_429:
             self._wait(host)
             try:
                 self.requests_sent += 1
@@ -122,16 +138,29 @@ class PoliteClient:
                     resp = self._http.request(method, url, params=params, json=body)
             except httpx.TransportError as e:
                 last_err = e
+                print(f"  연결 오류 {host}: {str(e)[:80]}", file=sys.stderr, flush=True)
                 self._sleep(2.0 * (2**attempt))
+                attempt += 1
                 continue
-            if resp.status_code in (429, 500, 502, 503, 504):
+            if resp.status_code == 429 and host in HOST_NO_WAIT_429:
+                raise HttpFailure(url, 429, f"Retry-After {resp.headers.get('Retry-After')}")
+            if resp.status_code == 429:
+                last_err = HttpFailure(url, 429, resp.text[:200])
+                retry_after = resp.headers.get("Retry-After")
+                wait = float(retry_after) + 1.0 if retry_after and retry_after.isdigit() else 10.0 * (limited + 1)
+                print(f"  429 {host} {wait:.0f}초 대기", file=sys.stderr, flush=True)
+                self._sleep(min(wait, 120.0))
+                limited += 1
+                continue
+            if resp.status_code in (500, 502, 503, 504):
                 last_err = HttpFailure(url, resp.status_code, resp.text[:200])
                 retry_after = resp.headers.get("Retry-After")
                 wait = float(retry_after) if retry_after and retry_after.isdigit() else 2.0 * (2**attempt)
                 self._sleep(min(wait, 60.0))
+                attempt += 1
                 continue
             return resp
-        raise HttpFailure(url, None, f"재시도 {RETRIES}회 실패: {last_err}")
+        raise HttpFailure(url, None, f"재시도 {attempt + limited}회 실패: {last_err}")
 
     # ---- JSON ------------------------------------------------------------
     def _json_path(self, namespace: str, key: str) -> Path:

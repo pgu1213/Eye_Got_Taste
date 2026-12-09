@@ -163,6 +163,10 @@ def assemble(
             "evidence_url": row["evidence_url"],
             "checked_at": row["checked_at"],
         }
+        # CC BY, CC BY-SA는 화면 표기가 필요하므로 작가와 표기 문구를 참조에 함께 싣는다(엔진은 읽지 않음)
+        for k in ("author", "attribution", "license_url"):
+            if row.get(k):
+                ref["rights"][k] = row[k]
         if not ref["rights"]["ai_analyzable"]:
             continue  # AI 분석 권리가 없으면 임베딩과 계측에 쓰지 않는다
         references.append(ref)

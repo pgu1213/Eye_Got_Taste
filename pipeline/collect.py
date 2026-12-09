@@ -342,3 +342,35 @@ def collect(
     report["downloaded_now"] = downloaded
     report["requests_sent"] = client.requests_sent
     return report
+
+
+# ---- 이미지 되살리기 ------------------------------------------------------------
+def restore_images(
+    client: PoliteClient, rows: list[dict[str, Any]], images_dir: Path = IMAGES_DIR
+) -> dict[str, Any]:
+    """장부의 image_url로 이미지를 다시 받아 sha256이 장부와 같은지 본다.
+
+    새 컨테이너에는 data/images/가 없으므로, 수집을 다시 돌리지 않고 장부에 적힌 그 파일을 되살린다.
+    sha256이 다르면 파일을 지우고 목록에 남긴다(기관이 파일을 바꾼 경우).
+    """
+    downloaded = 0
+    mismatched: list[dict[str, Any]] = []
+    failures: list[dict[str, Any]] = []
+    for row in sorted(rows, key=lambda r: r["id"]):
+        path = image_path(row["id"], images_dir)
+        try:
+            downloaded += client.download(row["image_url"], path)
+        except (HttpFailure, OfflineMiss) as e:
+            failures.append({"id": row["id"], "error": str(e)[:200]})
+            continue
+        got = sha256_bytes(path.read_bytes())
+        if got != row["sha256"]:
+            mismatched.append({"id": row["id"], "expected": row["sha256"], "got": got})
+            path.unlink()
+    return {
+        "rows": len(rows),
+        "downloaded_now": downloaded,
+        "mismatched": mismatched,
+        "failures": failures,
+        "requests_sent": client.requests_sent,
+    }

@@ -1,0 +1,280 @@
+# 1950년 이후 현대 이미지 선택자 (python -m pipeline collect-modern, KB 0.2.0)
+#
+# 선택자 하나가 후보 묶음 하나다. 종류는 셋:
+#   wikidata: SPARQL. 결과 열 item, label, img(Commons 파일), year, year_end, creators("|"로 이음), styles("|"로 이음)
+#             작품 연대와 작가는 Wikidata 값을 쓴다(date_basis: work_inception).
+#   category: Commons 분류 바로 아래 파일. 연대는 파일 날짜(DateTimeOriginal). creator를 주면 그 이름을 작가로 쓴다.
+#   search:   Commons 파일 검색. 나머지는 category와 같다.
+# take: 이 선택자에서 고를 수. per_creator: 이 선택자 안에서 같은 작가 최대 수(기본 2).
+# 라이선스(CC0, PD, CC BY, CC BY-SA), 크기(짧은 변 600px, 비 2.2), 연대(1950~2026)는 모든 선택자에 같이 적용한다.
+# 갈래마다 약 32장. 베르니 요청(2026-12-09): 그래픽과 포스터, 건축 사진, 제품과 가구, 실내, 타이포그래피,
+# 사진, 오픈소스 소프트웨어 화면, 게임 아트를 특히 넣는다.
+
+selectors:
+  # ---- architecture: 건축 외관과 실내 ----------------------------------------
+  - name: wd_buildings
+    stratum: architecture
+    kind: building
+    type: wikidata
+    take: 24
+    per_creator: 1
+    query: |
+      SELECT ?item (SAMPLE(?l) AS ?label) (MIN(STR(?i)) AS ?img) (MIN(?y) AS ?year) (MAX(?y2) AS ?year_end)
+             (GROUP_CONCAT(DISTINCT ?cl; separator="|") AS ?creators) (GROUP_CONCAT(DISTINCT ?stl; separator="|") AS ?styles)
+      WHERE {
+        ?item wdt:P84 ?c; wdt:P18 ?i; wdt:P571 ?inc; wikibase:sitelinks ?sl.
+        FILTER(?sl >= 15)
+        BIND(YEAR(?inc) AS ?y)
+        FILTER(?y >= 1950 && ?y <= 2026)
+        FILTER NOT EXISTS { ?item wdt:P571 ?old. FILTER(YEAR(?old) < 1950) }
+        OPTIONAL { ?item wdt:P1619 ?open. BIND(YEAR(?open) AS ?y2) }
+        ?item rdfs:label ?l. FILTER(LANG(?l) = "en")
+        ?c rdfs:label ?cl. FILTER(LANG(?cl) = "en")
+        OPTIONAL { ?item wdt:P149 ?st. ?st rdfs:label ?stl. FILTER(LANG(?stl) = "en") }
+      }
+      GROUP BY ?item
+  - name: wd_interiors
+    stratum: architecture
+    kind: interior
+    type: wikidata
+    take: 10
+    per_creator: 1
+    query: |
+      SELECT ?item (SAMPLE(?l) AS ?label) (MIN(STR(?i)) AS ?img) (MIN(?y) AS ?year)
+             (GROUP_CONCAT(DISTINCT ?cl; separator="|") AS ?creators) (GROUP_CONCAT(DISTINCT ?stl; separator="|") AS ?styles)
+      WHERE {
+        ?item wdt:P84 ?c; wdt:P5775 ?i; wdt:P571 ?inc; wikibase:sitelinks ?sl.
+        FILTER(?sl >= 3)
+        BIND(YEAR(?inc) AS ?y)
+        FILTER(?y >= 1950 && ?y <= 2026)
+        FILTER NOT EXISTS { ?item wdt:P571 ?old. FILTER(YEAR(?old) < 1950) }
+        ?item rdfs:label ?l. FILTER(LANG(?l) = "en")
+        ?c rdfs:label ?cl. FILTER(LANG(?cl) = "en")
+        OPTIONAL { ?item wdt:P149 ?st. ?st rdfs:label ?stl. FILTER(LANG(?stl) = "en") }
+      }
+      GROUP BY ?item
+
+  # ---- design: 제품과 가구, 소프트웨어 화면, 게임과 CG ---------------------------
+  - name: wd_products
+    stratum: design
+    kind: product_design
+    type: wikidata
+    take: 14
+    per_creator: 1
+    query: |
+      SELECT ?item (SAMPLE(?l) AS ?label) (MIN(STR(?i)) AS ?img) (MIN(?y) AS ?year)
+             (GROUP_CONCAT(DISTINCT ?cl; separator="|") AS ?creators) (GROUP_CONCAT(DISTINCT ?stl; separator="|") AS ?styles)
+      WHERE {
+        VALUES ?t { wd:Q10929058 wd:Q104927923 wd:Q243606 }
+        ?item wdt:P31 ?t; wdt:P287 ?c; wdt:P18 ?i; wdt:P571 ?inc.
+        BIND(YEAR(?inc) AS ?y)
+        FILTER(?y >= 1950 && ?y <= 2026)
+        ?item rdfs:label ?l. FILTER(LANG(?l) = "en")
+        ?c rdfs:label ?cl. FILTER(LANG(?cl) = "en")
+        OPTIONAL { ?item wdt:P135 ?st. ?st rdfs:label ?stl. FILTER(LANG(?stl) = "en") }
+      }
+      GROUP BY ?item
+  - name: wd_cars
+    stratum: design
+    kind: car_design
+    type: wikidata
+    take: 3
+    per_creator: 1
+    query: |
+      SELECT ?item (SAMPLE(?l) AS ?label) (MIN(STR(?i)) AS ?img) (MIN(?y) AS ?year)
+             (GROUP_CONCAT(DISTINCT ?cl; separator="|") AS ?creators)
+      WHERE {
+        VALUES ?t { wd:Q3231690 wd:Q850270 }
+        ?item wdt:P31 ?t; wdt:P287 ?c; wdt:P18 ?i; wdt:P571 ?inc; wikibase:sitelinks ?sl.
+        FILTER(?sl >= 10)
+        BIND(YEAR(?inc) AS ?y)
+        FILTER(?y >= 1950 && ?y <= 2026)
+        ?item rdfs:label ?l. FILTER(LANG(?l) = "en")
+        ?c rdfs:label ?cl. FILTER(LANG(?cl) = "en")
+      }
+      GROUP BY ?item
+  - {name: ui_gnome, stratum: design, kind: software_ui, type: category, category: "Category:GNOME Shell", creator: GNOME Project, take: 2}
+  - {name: ui_inkscape, stratum: design, kind: software_ui, type: category, category: "Category:Screenshots of Inkscape", creator: Inkscape Project, take: 1}
+  - {name: ui_krita, stratum: design, kind: software_ui, type: category, category: "Category:Screenshots of Krita", creator: Krita Foundation, take: 2}
+  - {name: ui_kde, stratum: design, kind: software_ui, type: category, category: "Category:KDE Plasma 6", creator: KDE, take: 1}
+  - {name: ui_libreoffice, stratum: design, kind: software_ui, type: category, category: "Category:Screenshots of LibreOffice", creator: The Document Foundation, take: 1}
+  - {name: game_0ad, stratum: design, kind: game_art, type: category, category: "Category:Screenshots of 0 A.D.", creator: Wildfire Games, take: 2}
+  - {name: game_stk, stratum: design, kind: game_art, type: category, category: "Category:Screenshots of SuperTuxKart", creator: SuperTuxKart team, take: 2}
+  - {name: game_minetest, stratum: design, kind: game_art, type: category, category: "Category:Minetest", creator: Minetest contributors, take: 2}
+  - {name: cg_bbb, stratum: design, kind: cg_animation, type: category, category: "Category:Big Buck Bunny", creator: Blender Foundation, take: 2}
+  - {name: cg_sintel, stratum: design, kind: cg_animation, type: category, category: "Category:Sintel", creator: Blender Foundation, take: 2}
+  - {name: cg_spring, stratum: design, kind: cg_animation, type: category, category: "Category:Spring (2019 film)", creator: Blender Foundation, take: 1}
+
+  # ---- poster_book: 타이포그래피와 포스터 ----------------------------------------
+  - name: wd_typefaces
+    stratum: poster_book
+    kind: typeface
+    type: wikidata
+    take: 6
+    per_creator: 1
+    query: |
+      SELECT ?item (SAMPLE(?l) AS ?label) (MIN(STR(?i)) AS ?img) (MIN(?y) AS ?year)
+             (GROUP_CONCAT(DISTINCT ?cl; separator="|") AS ?creators)
+      WHERE {
+        VALUES ?t { wd:Q17451 wd:Q58481926 wd:Q864011 wd:Q25416675 wd:Q424598 wd:Q1570349 wd:Q2250008 wd:Q2249794 }
+        ?item wdt:P31 ?t; wdt:P18 ?i.
+        { ?item wdt:P571 ?d } UNION { ?item wdt:P577 ?d }
+        BIND(YEAR(?d) AS ?y)
+        FILTER(?y >= 1950 && ?y <= 2026)
+        ?item rdfs:label ?l. FILTER(LANG(?l) = "en")
+        OPTIONAL { ?item wdt:P287|wdt:P170 ?c. ?c rdfs:label ?cl. FILTER(LANG(?cl) = "en") }
+      }
+      GROUP BY ?item
+  - name: wd_posters
+    stratum: poster_book
+    kind: poster
+    type: wikidata
+    take: 4
+    query: |
+      SELECT ?item (SAMPLE(?l) AS ?label) (MIN(STR(?i)) AS ?img) (MIN(?y) AS ?year)
+             (GROUP_CONCAT(DISTINCT ?cl; separator="|") AS ?creators)
+      WHERE {
+        ?item wdt:P31 wd:Q429785; wdt:P18 ?i; wdt:P571 ?inc.
+        BIND(YEAR(?inc) AS ?y)
+        FILTER(?y >= 1950 && ?y <= 2026)
+        ?item rdfs:label ?l. FILTER(LANG(?l) = "en")
+        OPTIONAL { ?item wdt:P170 ?c. ?c rdfs:label ?cl. FILTER(LANG(?cl) = "en") }
+      }
+      GROUP BY ?item
+  - {name: poster_exoplanet, stratum: poster_book, kind: poster, type: category, category: "Category:Exoplanet Travel Bureau", creator: NASA/JPL-Caltech, take: 3, per_creator: 3}
+  - {name: poster_jpl_visions, stratum: poster_book, kind: poster, type: search, query: "\"Visions of the Future\" JPL poster", creator: NASA/JPL-Caltech, take: 2, per_creator: 2, limit: 60}
+  - {name: poster_aids, stratum: poster_book, kind: poster, type: category, category: "Category:AIDS posters", take: 8, per_creator: 2}
+  - {name: poster_swiss, stratum: poster_book, kind: poster, type: category, category: "Category:International Typographic Style", take: 3}
+  - {name: poster_film, stratum: poster_book, kind: film_poster, type: search, query: "\"theatrical release poster\" public domain", take: 6, per_creator: 1, limit: 150}
+
+  # ---- painting -------------------------------------------------------------
+  - name: wd_paintings
+    stratum: painting
+    kind: painting
+    type: wikidata
+    take: 24
+    per_creator: 1
+    # 모든 회화를 1950년 이후로 거르는 질의는 Wikidata 60초 제한을 넘는다. 사조(P135)가 적힌 회화에서 시작한다.
+    query: |
+      SELECT ?item (SAMPLE(?l) AS ?label) (MIN(STR(?i)) AS ?img) (MIN(?y) AS ?year)
+             (GROUP_CONCAT(DISTINCT ?cl; separator="|") AS ?creators) (GROUP_CONCAT(DISTINCT ?stl; separator="|") AS ?styles)
+      WHERE {
+        VALUES ?st { wd:Q128115 wd:Q10822316 wd:Q39427 wd:Q186030 wd:Q281108 wd:Q134147 wd:Q177725 wd:Q38166
+                     wd:Q939559 wd:Q147516 wd:Q180902 wd:Q1147263 wd:Q369418 wd:Q2316866 wd:Q182331 wd:Q203209
+                     wd:Q589655 wd:Q108908 wd:Q276308 }
+        ?item wdt:P135 ?st; wdt:P31 wd:Q3305213; wdt:P18 ?i; wdt:P571 ?inc.
+        BIND(YEAR(?inc) AS ?y)
+        FILTER(?y >= 1950 && ?y <= 2026)
+        FILTER NOT EXISTS { ?item wdt:P571 ?old. FILTER(YEAR(?old) < 1950) }
+        ?item rdfs:label ?l. FILTER(LANG(?l) = "en")
+        OPTIONAL { ?item wdt:P170 ?c. ?c rdfs:label ?cl. FILTER(LANG(?cl) = "en") }
+        ?st rdfs:label ?stl. FILTER(LANG(?stl) = "en")
+      }
+      GROUP BY ?item
+  - {name: painting_space_colony, stratum: painting, kind: painting, type: category, category: "Category:Rick Guidice", creator: Rick Guidice, take: 4, per_creator: 4}
+  - {name: painting_abstract, stratum: painting, kind: painting, type: search, query: "abstract painting acrylic on canvas", take: 8, per_creator: 1, limit: 150}
+  - name: wd_murals
+    stratum: painting
+    kind: mural
+    type: wikidata
+    take: 8
+    per_creator: 1
+    # 벽화는 1950년 이후 회화가 가장 많이 공개된 갈래다(독일처럼 공공장소 작품 촬영이 자유로운 나라의 사진).
+    query: |
+      SELECT ?item (SAMPLE(?l) AS ?label) (MIN(STR(?i)) AS ?img) (MIN(?y) AS ?year)
+             (GROUP_CONCAT(DISTINCT ?cl; separator="|") AS ?creators) (GROUP_CONCAT(DISTINCT ?stl; separator="|") AS ?styles)
+      WHERE {
+        ?item wdt:P31 wd:Q219423; wdt:P18 ?i; wdt:P571 ?inc.
+        BIND(YEAR(?inc) AS ?y)
+        FILTER(?y >= 1950 && ?y <= 2026)
+        ?item rdfs:label ?l. FILTER(LANG(?l) = "en")
+        OPTIONAL { ?item wdt:P170 ?c. ?c rdfs:label ?cl. FILTER(LANG(?cl) = "en") }
+        OPTIONAL { ?item wdt:P135 ?st. ?st rdfs:label ?stl. FILTER(LANG(?stl) = "en") }
+      }
+      GROUP BY ?item
+  - {name: painting_nasa_art, stratum: painting, kind: painting, type: search, query: "Don Davis space colony painting NASA Ames", creator: Don Davis, take: 3, per_creator: 3, limit: 50}
+
+  # ---- photograph -------------------------------------------------------------
+  - name: wd_photographs
+    stratum: photograph
+    kind: photograph
+    type: wikidata
+    take: 7
+    per_creator: 1
+    query: |
+      SELECT ?item (SAMPLE(?l) AS ?label) (MIN(STR(?i)) AS ?img) (MIN(?y) AS ?year)
+             (GROUP_CONCAT(DISTINCT ?cl; separator="|") AS ?creators)
+      WHERE {
+        ?item wdt:P31 wd:Q125191; wdt:P18 ?i; wdt:P571 ?inc; wikibase:sitelinks ?sl.
+        FILTER(?sl >= 3)
+        BIND(YEAR(?inc) AS ?y)
+        FILTER(?y >= 1950 && ?y <= 2026)
+        ?item rdfs:label ?l. FILTER(LANG(?l) = "en")
+        OPTIONAL { ?item wdt:P170 ?c. ?c rdfs:label ?cl. FILTER(LANG(?cl) = "en") }
+      }
+      GROUP BY ?item
+  - {name: photo_fp_landscapes, stratum: photograph, kind: photograph, type: category, category: "Category:Featured pictures of landscapes", take: 9, per_creator: 1, date_basis: photo_taken}
+  - {name: photo_fp_objects, stratum: photograph, kind: photograph, type: category, category: "Category:Featured pictures of objects", take: 4, per_creator: 1, date_basis: photo_taken}
+  - {name: photo_fp_people, stratum: photograph, kind: photograph, type: category, category: "Category:Featured pictures of people", take: 4, per_creator: 1, date_basis: photo_taken}
+  - {name: photo_fp_sports, stratum: photograph, kind: photograph, type: category, category: "Category:Featured pictures of sports", take: 3, per_creator: 1, date_basis: photo_taken}
+  - {name: photo_fp_astronomy, stratum: photograph, kind: photograph, type: category, category: "Category:Featured pictures of astronomy", take: 3, per_creator: 1, date_basis: photo_taken}
+  - {name: photo_fp_plants, stratum: photograph, kind: photograph, type: category, category: "Category:Featured pictures of plants", take: 3, per_creator: 1, date_basis: photo_taken}
+
+  # ---- drawing: 드로잉, 일러스트, 디지털 아트 -------------------------------------
+  - name: wd_drawings
+    stratum: drawing
+    kind: drawing
+    type: wikidata
+    take: 14
+    per_creator: 1
+    query: |
+      SELECT ?item (SAMPLE(?l) AS ?label) (MIN(STR(?i)) AS ?img) (MIN(?y) AS ?year)
+             (GROUP_CONCAT(DISTINCT ?cl; separator="|") AS ?creators) (GROUP_CONCAT(DISTINCT ?stl; separator="|") AS ?styles)
+      WHERE {
+        ?item wdt:P31 wd:Q93184; wdt:P18 ?i; wdt:P571 ?inc; wdt:P170 ?c.
+        ?c wdt:P569 ?born. FILTER(YEAR(?born) >= 1890)
+        BIND(YEAR(?inc) AS ?y)
+        FILTER(?y >= 1950 && ?y <= 2026)
+        FILTER NOT EXISTS { ?item wdt:P571 ?old. FILTER(YEAR(?old) < 1950) }
+        ?item rdfs:label ?l. FILTER(LANG(?l) = "en")
+        ?c rdfs:label ?cl. FILTER(LANG(?cl) = "en")
+        OPTIONAL { ?item wdt:P135 ?st. ?st rdfs:label ?stl. FILTER(LANG(?stl) = "en") }
+      }
+      GROUP BY ?item
+  - {name: drawing_pepper_carrot, stratum: drawing, kind: digital_illustration, type: category, category: "Category:Pepper&Carrot", creator: David Revoy, take: 4, per_creator: 4}
+  - {name: drawing_concept_art, stratum: drawing, kind: concept_art, type: category, category: "Category:Concept art", take: 6, per_creator: 1}
+  - {name: drawing_fp_illustrations, stratum: drawing, kind: illustration, type: category, category: "Category:Featured pictures of illustrations", take: 4, per_creator: 1}
+  - {name: drawing_digital_art, stratum: drawing, kind: digital_illustration, type: category, category: "Category:Digital art", take: 5, per_creator: 1, limit: 200}
+
+  # ---- print: 판화와 우표 ----------------------------------------------------------
+  - name: wd_prints
+    stratum: print
+    kind: print
+    type: wikidata
+    take: 14
+    per_creator: 1
+    query: |
+      SELECT ?item (SAMPLE(?l) AS ?label) (MIN(STR(?i)) AS ?img) (MIN(?y) AS ?year)
+             (GROUP_CONCAT(DISTINCT ?cl; separator="|") AS ?creators) (GROUP_CONCAT(DISTINCT ?stl; separator="|") AS ?styles)
+      WHERE {
+        ?item wdt:P31 wd:Q11060274; wdt:P18 ?i; wdt:P571 ?inc; wdt:P170 ?c.
+        ?c wdt:P569 ?born. FILTER(YEAR(?born) >= 1890)
+        BIND(YEAR(?inc) AS ?y)
+        FILTER(?y >= 1950 && ?y <= 2026)
+        FILTER NOT EXISTS { ?item wdt:P571 ?old. FILTER(YEAR(?old) < 1950) }
+        ?item rdfs:label ?l. FILTER(LANG(?l) = "en")
+        ?c rdfs:label ?cl. FILTER(LANG(?cl) = "en")
+        OPTIONAL { ?item wdt:P135 ?st. ?st rdfs:label ?stl. FILTER(LANG(?stl) = "en") }
+      }
+      GROUP BY ?item
+  - {name: print_soviet_stamps, stratum: print, kind: postage_stamp, type: search, query: "intitle:\"Soviet Union\" intitle:CPA intitle:stamp", take: 10, per_creator: 1, limit: 300, date_source: title}
+  - {name: print_linocuts, stratum: print, kind: linocut, type: category, category: "Category:Linocuts", take: 5, per_creator: 1}
+  - {name: print_screenprints, stratum: print, kind: screenprint, type: category, category: "Category:Screenprints", take: 4, per_creator: 1}
+
+  # ---- textile: 직물과 패션 (연대는 촬영일) -----------------------------------------
+  - {name: textile_kente, stratum: textile, kind: textile, type: category, category: "Category:Kente cloth", take: 5, per_creator: 1, date_basis: photo_taken}
+  - {name: textile_batik, stratum: textile, kind: textile, type: category, category: "Category:Batik", take: 5, per_creator: 1, date_basis: photo_taken}
+  - {name: textile_ikat, stratum: textile, kind: textile, type: category, category: "Category:Ikat", take: 5, per_creator: 1, date_basis: photo_taken}
+  - {name: textile_quilts, stratum: textile, kind: quilt, type: category, category: "Category:Quilts", take: 7, per_creator: 1, date_basis: photo_taken}
+  - {name: textile_fashion_shows, stratum: textile, kind: fashion, type: category, category: "Category:Fashion shows", take: 5, per_creator: 1, date_basis: photo_taken}
+  - {name: textile_haute_couture, stratum: textile, kind: fashion, type: category, category: "Category:Haute couture", take: 5, per_creator: 1, date_basis: photo_taken}

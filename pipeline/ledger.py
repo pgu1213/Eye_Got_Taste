@@ -14,12 +14,15 @@ from pathlib import Path
 from typing import Any
 
 from pipeline.http import HttpFailure, PoliteClient
+from pipeline.licenses import rights_for
 
 ROOT = Path(__file__).resolve().parent.parent
 MANIFESTS = ROOT / "data" / "manifests"
 LEDGER = MANIFESTS / "ledger.jsonl"
 COLLECTION = MANIFESTS / "collection.jsonl"
-OPEN_LICENSES = {"CC0"}
+OPEN_LICENSES = {"CC0"}  # 미술관 수집(collect)이 받는 라이선스. 현대 수집은 pipeline.licenses 정책을 따른다
+# 현대 수집(Commons 등)에서만 붙는 표기 필드. 미술관 CC0 행은 0.1.0과 같게 두려고 있을 때만 적는다
+ATTRIBUTION_FIELDS = ("author", "attribution", "license_url", "source_sha256")
 
 LEDGER_FIELDS = (
     "id",
@@ -37,9 +40,9 @@ LEDGER_FIELDS = (
 
 
 def ledger_row(c: dict[str, Any]) -> dict[str, Any]:
-    """후보(이미지를 받은 뒤)에서 장부 한 행을 만든다. CC0만 세 권리가 모두 참이다."""
-    open_ = c["license"] in OPEN_LICENSES
-    return {
+    """후보(이미지를 받은 뒤)에서 장부 한 행을 만든다. 세 권리는 라이선스 정책(pipeline.licenses)을 따른다."""
+    rights = rights_for(c["license"])
+    row = {
         "id": c["id"],
         "source": c["source"],
         "source_id": c["source_id"],
@@ -47,11 +50,15 @@ def ledger_row(c: dict[str, Any]) -> dict[str, Any]:
         "evidence_url": c["evidence_url"],
         "checked_at": c["checked_at"],
         "sha256": c["image"]["sha256"],
-        "storable": open_,
-        "displayable": open_,
-        "ai_analyzable": open_,
+        "storable": rights["storable"],
+        "displayable": rights["displayable"],
+        "ai_analyzable": rights["ai_analyzable"],
         "image_url": c["image_url"],
     }
+    for k in ATTRIBUTION_FIELDS:
+        if c.get(k):
+            row[k] = c[k]
+    return row
 
 
 def write_jsonl(path: Path, rows: Iterable[dict[str, Any]]) -> int:
@@ -80,9 +87,13 @@ def verify_rights(
     seed: int = 20261209,
 ) -> dict[str, Any]:
     """장부에서 무작위 sample행을 뽑아 근거 주소를 새로 조회하고 공개 조건이 그대로인지 본다."""
-    from pipeline.sources import aic, cleveland
+    from pipeline.sources import aic, cleveland, commons
 
-    checkers = {aic.SOURCE: aic.check_rights, cleveland.SOURCE: cleveland.check_rights}
+    checkers = {
+        aic.SOURCE: aic.check_rights,
+        cleveland.SOURCE: cleveland.check_rights,
+        commons.SOURCE: commons.check_rights,
+    }
     ordered = sorted(rows, key=lambda r: r["id"])
     picked = random.Random(seed).sample(ordered, min(sample, len(ordered)))
     results = []
