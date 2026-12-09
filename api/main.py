@@ -51,6 +51,7 @@ def meta(state: State) -> dict[str, Any]:
         },
         "rating_limit": state.config.rating_limit,
         "finish_min_ratings": state.config.finish_min_ratings,
+        "showcase": state.showcase(),
     }
 
 

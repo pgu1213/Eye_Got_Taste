@@ -95,3 +95,6 @@ desktop.ini
 # Claude Code 개인 설정
 # ------------------------------------------------------------
 .claude/settings.local.json
+
+# next dev가 만드는 에이전트 안내 파일
+web/AGENTS.md

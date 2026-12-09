@@ -1159,6 +1159,10 @@ export interface components {
             height?: number | null;
             /** Id */
             id: string;
+            /** Source */
+            source?: string | null;
+            /** Source Url */
+            source_url?: string | null;
             /** Url 480 */
             url_480: string;
             /** Url 960 */
@@ -1241,6 +1245,8 @@ export interface components {
             /** Rating Limit */
             rating_limit: number;
             release: components["schemas"]["ReleaseInfo"];
+            /** Showcase */
+            showcase?: components["schemas"]["ShowcaseItem"][];
         };
         /** NextOut */
         NextOut: {
@@ -1496,6 +1502,31 @@ export interface components {
              * Format: date-time
              */
             updated_at: string;
+        };
+        /** ShowcaseItem */
+        ShowcaseItem: {
+            image: components["schemas"]["ImageRef"];
+            /** Notes */
+            notes: components["schemas"]["ShowcaseNote"][];
+            /** Stratum */
+            stratum: string;
+        };
+        /** ShowcaseNote */
+        ShowcaseNote: {
+            /** Attribute */
+            attribute: string;
+            attribute_label: components["schemas"]["LocalText"];
+            /**
+             * Pole
+             * @enum {string}
+             */
+            pole: "low" | "high";
+            pole_label: components["schemas"]["LocalText"];
+            text: components["schemas"]["LocalText"];
+            /** Tier */
+            tier: string;
+            /** Tier Label */
+            tier_label: string;
         };
         /** StyleLink */
         StyleLink: {

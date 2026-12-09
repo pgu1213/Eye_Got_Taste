@@ -10,6 +10,7 @@ import { TierTag } from "@/components/Tags";
 import { useToast } from "@/components/Toast";
 import { fmtDate, t } from "@/lib/i18n";
 import { useResource } from "@/lib/useResource";
+import { GuideRequestFirst, GuideSpread, GuideTabs } from "@/screens/alts/GuideAlts";
 
 type Guide = Schemas["GuideOut"];
 type Validator = Schemas["ValidatorResult"];
@@ -27,7 +28,7 @@ export function cssVars(css: string): Record<string, string> {
   return out;
 }
 
-type EvidenceRow = {
+export type EvidenceRow = {
   token: string;
   type: string;
   value: string;
@@ -40,7 +41,7 @@ type EvidenceRow = {
   attributes: { id: string; label: { ko: string }; pole_label: { ko: string }; tier: string }[];
 };
 
-function asRow(x: Record<string, unknown>): EvidenceRow {
+export function asRow(x: Record<string, unknown>): EvidenceRow {
   return {
     token: String(x.token ?? ""),
     type: String(x.type ?? ""),
@@ -55,7 +56,7 @@ function asRow(x: Record<string, unknown>): EvidenceRow {
   };
 }
 
-function Preview({ guide }: { guide: Guide }) {
+export function Preview({ guide }: { guide: Guide }) {
   const style = useMemo(() => cssVars(guide.css) as CSSProperties, [guide.css]);
   return (
     <div className="pv" style={style} role="img" aria-label={t("guide.previewLead")}>
@@ -92,7 +93,7 @@ function Preview({ guide }: { guide: Guide }) {
   );
 }
 
-function ValidationList({ items }: { items: Validator[] }) {
+export function ValidationList({ items }: { items: Validator[] }) {
   return (
     <ul className="checks">
       {items.map((v) => (
@@ -116,7 +117,7 @@ function ValidationList({ items }: { items: Validator[] }) {
   );
 }
 
-function EvidenceTable({ guide }: { guide: Guide }) {
+export function EvidenceTable({ guide }: { guide: Guide }) {
   const rows = guide.evidence.map(asRow);
   return (
     <div className="table-wrap" tabIndex={0} role="region" aria-label={t("guide.evidence")}>
@@ -138,14 +139,18 @@ function EvidenceTable({ guide }: { guide: Guide }) {
                 <code>{r.token}</code>
               </th>
               <td className="evidence-table__value">
-                {r.type === "color" ? <span className="swatch" style={{ background: r.value }} aria-hidden="true" /> : null}
+                {r.type === "color" ? (
+                  <span className="swatch" style={{ background: r.value }} aria-hidden="true" />
+                ) : null}
                 <span className="mono">{r.value}</span>
               </td>
               <td>
                 <span className={r.from_taste ? "evidence-table__taste" : "muted"}>
                   {r.from_taste ? t("guide.fromTaste") : t("guide.default")}
                 </span>
-                {r.rule_status === "draft" ? <span className="tag evidence-table__flag">{t("guide.draftRule")}</span> : null}
+                {r.rule_status === "draft" ? (
+                  <span className="tag evidence-table__flag">{t("guide.draftRule")}</span>
+                ) : null}
                 {r.adjusted ? <span className="evidence-table__note muted">{t("guide.adjusted")}</span> : null}
                 {r.attributes.length ? (
                   <span className="evidence-table__attrs">
@@ -182,7 +187,7 @@ function EvidenceTable({ guide }: { guide: Guide }) {
   );
 }
 
-function Briefs({ guide }: { guide: Guide }) {
+export function Briefs({ guide }: { guide: Guide }) {
   const toast = useToast();
   const [target, setTarget] = useState<Target>("ai");
   const [lang, setLang] = useState<Lang>("ko");
@@ -362,7 +367,13 @@ function GuideView({ guide, titleOf }: { guide: Guide; titleOf: (id: string | nu
   );
 }
 
-export function GuideScreen({ versionId }: { versionId: string }) {
+export function GuideScreen({
+  versionId,
+  layout = "long",
+}: {
+  versionId: string;
+  layout?: "long" | "tabs" | "spread" | "request";
+}) {
   const toast = useToast();
   const data = useResource(async () => {
     const p = { params: { path: { version_id: versionId } } };
@@ -451,6 +462,79 @@ export function GuideScreen({ versionId }: { versionId: string }) {
     }
   };
 
+  const compact = layout !== "long";
+  const form = (
+    <form className="guide-form" onSubmit={create}>
+      <fieldset className="start__group">
+        <legend>{t("guide.primary")}</legend>
+        <ul className="choice-list">
+          {likes.map((c) => (
+            <li key={c.id}>
+              <label className="choice">
+                <input
+                  type="radio"
+                  name="primary"
+                  value={c.id}
+                  checked={prim === c.id}
+                  onChange={() => {
+                    setPrimary(c.id);
+                    if (secondary === c.id) setSecondary("");
+                  }}
+                />
+                <span>
+                  <span className="choice__title">{c.title.ko}</span>
+                  <span className="choice__body" style={{ display: "block" }}>
+                    {t("collection.size", { n: c.size })} · {t("collection.strengthLabel")}{" "}
+                    {t(`strength.${c.display_tier}`)}
+                  </span>
+                </span>
+              </label>
+            </li>
+          ))}
+        </ul>
+      </fieldset>
+      <fieldset className="start__group">
+        <legend>{t("guide.secondary")}</legend>
+        <ul className="choice-list">
+          <li>
+            <label className="choice">
+              <input
+                type="radio"
+                name="secondary"
+                value=""
+                checked={secondary === ""}
+                onChange={() => setSecondary("")}
+              />
+              <span className="choice__title">{t("guide.secondaryNone")}</span>
+            </label>
+          </li>
+          {likes
+            .filter((c) => c.id !== prim)
+            .map((c) => (
+              <li key={c.id}>
+                <label className="choice">
+                  <input
+                    type="radio"
+                    name="secondary"
+                    value={c.id}
+                    checked={secondary === c.id}
+                    onChange={() => setSecondary(c.id)}
+                  />
+                  <span className="choice__title">{c.title.ko}</span>
+                </label>
+              </li>
+            ))}
+        </ul>
+      </fieldset>
+      <div className="guide-form__submit">
+        <button type="submit" className="btn" disabled={busy || !prim}>
+          {busy ? t("guide.creating") : t("guide.create")}
+        </button>
+        <InlineError error={err} />
+      </div>
+    </form>
+  );
+
   return (
     <div className="wrap">
       {head}
@@ -474,76 +558,13 @@ export function GuideScreen({ versionId }: { versionId: string }) {
             <p>{t("guide.noClusters")}</p>
           </div>
         </div>
+      ) : compact && current ? (
+        <details className="gx-change">
+          <summary>묶음 바꿔서 다시 만들기</summary>
+          {form}
+        </details>
       ) : (
-        <form className="guide-form" onSubmit={create}>
-          <fieldset className="start__group">
-            <legend>{t("guide.primary")}</legend>
-            <ul className="choice-list">
-              {likes.map((c) => (
-                <li key={c.id}>
-                  <label className="choice">
-                    <input
-                      type="radio"
-                      name="primary"
-                      value={c.id}
-                      checked={prim === c.id}
-                      onChange={() => {
-                        setPrimary(c.id);
-                        if (secondary === c.id) setSecondary("");
-                      }}
-                    />
-                    <span>
-                      <span className="choice__title">{c.title.ko}</span>
-                      <span className="choice__body" style={{ display: "block" }}>
-                        {t("collection.size", { n: c.size })} · {t("collection.strengthLabel")}{" "}
-                        {t(`strength.${c.display_tier}`)}
-                      </span>
-                    </span>
-                  </label>
-                </li>
-              ))}
-            </ul>
-          </fieldset>
-          <fieldset className="start__group">
-            <legend>{t("guide.secondary")}</legend>
-            <ul className="choice-list">
-              <li>
-                <label className="choice">
-                  <input
-                    type="radio"
-                    name="secondary"
-                    value=""
-                    checked={secondary === ""}
-                    onChange={() => setSecondary("")}
-                  />
-                  <span className="choice__title">{t("guide.secondaryNone")}</span>
-                </label>
-              </li>
-              {likes
-                .filter((c) => c.id !== prim)
-                .map((c) => (
-                  <li key={c.id}>
-                    <label className="choice">
-                      <input
-                        type="radio"
-                        name="secondary"
-                        value={c.id}
-                        checked={secondary === c.id}
-                        onChange={() => setSecondary(c.id)}
-                      />
-                      <span className="choice__title">{c.title.ko}</span>
-                    </label>
-                  </li>
-                ))}
-            </ul>
-          </fieldset>
-          <div className="guide-form__submit">
-            <button type="submit" className="btn" disabled={busy || !prim}>
-              {busy ? t("guide.creating") : t("guide.create")}
-            </button>
-            <InlineError error={err} />
-          </div>
-        </form>
+        form
       )}
 
       {blocked ? (
@@ -557,7 +578,7 @@ export function GuideScreen({ versionId }: { versionId: string }) {
         </div>
       ) : null}
 
-      {guides.length > 1 ? (
+      {guides.length > 1 && !compact ? (
         <section className="section" aria-labelledby="prev-title">
           <h2 id="prev-title">{t("guide.previous")}</h2>
           <ul className="prev-guides">
@@ -585,7 +606,17 @@ export function GuideScreen({ versionId }: { versionId: string }) {
         </section>
       ) : null}
 
-      {current ? <GuideView guide={current} titleOf={titleOf} key={current.id} /> : null}
+      {current ? (
+        layout === "tabs" ? (
+          <GuideTabs guide={current} titleOf={titleOf} key={current.id} />
+        ) : layout === "spread" ? (
+          <GuideSpread guide={current} titleOf={titleOf} key={current.id} />
+        ) : layout === "request" ? (
+          <GuideRequestFirst guide={current} titleOf={titleOf} key={current.id} />
+        ) : (
+          <GuideView guide={current} titleOf={titleOf} key={current.id} />
+        )
+      ) : null}
     </div>
   );
 }

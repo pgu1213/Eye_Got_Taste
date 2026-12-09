@@ -38,6 +38,8 @@ class ImageRef(Model):
     url_960: str
     width: int | None = None
     height: int | None = None
+    source: str | None = None
+    source_url: str | None = None
 
 
 class Ok(Model):
@@ -65,6 +67,22 @@ class Features(Model):
     password_reset: bool
 
 
+class ShowcaseNote(Model):
+    attribute: str
+    pole: Pole
+    text: LocalText
+    pole_label: LocalText
+    attribute_label: LocalText
+    tier: str
+    tier_label: str
+
+
+class ShowcaseItem(Model):
+    image: ImageRef
+    stratum: str
+    notes: list[ShowcaseNote]
+
+
 class MetaOut(Model):
     kb_version: str
     engine_config_version: str
@@ -73,6 +91,7 @@ class MetaOut(Model):
     release: ReleaseInfo
     rating_limit: int
     finish_min_ratings: int
+    showcase: list[ShowcaseItem] = Field(default_factory=list)
 
 
 # ---- 세션 --------------------------------------------------------------

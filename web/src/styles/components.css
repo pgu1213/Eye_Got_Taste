@@ -550,6 +550,8 @@
 .ref-img {
   position: relative;
   display: grid;
+  /* 한 칸을 틀 높이에 맞춰야 contain일 때 세로로 긴 이미지가 잘리지 않는다 */
+  grid-template: 100% / 100%;
   place-items: center;
   overflow: hidden;
   background: var(--wash);

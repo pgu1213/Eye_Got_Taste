@@ -1994,3 +1994,21 @@ body:has(.eval-zone) {
 .export__pre {
   margin-top: var(--s-4);
 }
+
+/* 이미지 출처 (PRD: 모든 이미지에 출처 표시). 평가 화면 안이라 중립 색만 쓴다 */
+.rate__credit {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--font-mono);
+  font-size: var(--t-meta);
+  color: var(--n-muted);
+  text-decoration: underline;
+  text-decoration-color: var(--n-rule-strong);
+  text-underline-offset: 0.25em;
+}
+
+.rate__credit .icon {
+  width: 12px;
+  height: 12px;
+}

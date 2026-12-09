@@ -30,6 +30,33 @@ from engine.version import diff, merge_for_approval
 
 TIER_LABEL = {"M": "계측", "C": "기관 기록", "A": "AI 추정", "H": "전문가 합의"}
 
+# 랜딩에 먼저 보여줄 이미지 (릴리스 0.1.0에서 갈래가 겹치지 않게 고름)
+SHOWCASE_IDS = (
+    "aic:178931",
+    "cleveland:149254",
+    "aic:76033",
+    "cleveland:94841",
+    "aic:80510",
+    "aic:72975",
+    "aic:54868",
+    "aic:115993",
+    "cleveland:170429",
+    "aic:27151",
+    "cleveland:95628",
+    "aic:153620",
+    "cleveland:137588",
+    "aic:66406",
+    "cleveland:124763",
+    "aic:236531",
+)
+
+# 출처 표시용 기관 이름 (PRD: 모든 이미지에 출처 표시)
+SOURCE_NAMES = {
+    "aic": "시카고 미술관",
+    "cleveland": "클리블랜드 미술관",
+    "fixture": "견본",
+}
+
 
 @dataclass
 class EngineView:
@@ -43,6 +70,7 @@ class AppState:
         self.release = release
         self.config = config
         self._cache: OrderedDict[tuple[str, int, str, str], EngineView] = OrderedDict()
+        self._showcase: list[dict[str, Any]] | None = None
         self.llm_brief = False
 
     # ---- 이미지 ----------------------------------------------------------
@@ -55,6 +83,8 @@ class AppState:
             "url_960": f"/api/v1/media/{reference_id}?w=960",
             "width": img.get("width"),
             "height": img.get("height"),
+            "source": SOURCE_NAMES.get(ref.source, ref.source) if ref else None,
+            "source_url": (ref.source_url or None) if ref else None,
         }
 
     def media_path(self, reference_id: str, width: int) -> Any:
@@ -142,6 +172,50 @@ class AppState:
         return v, rows, ctx
 
     # ---- 화면용 변환 -----------------------------------------------------
+    def showcase(self, n: int = 16) -> list[dict[str, Any]]:
+        """랜딩에 보여줄 이미지. 고른 목록 중 릴리스에 있는 것을 먼저, 모자라면 갈래마다 돌아가며 채운다."""
+        if self._showcase is not None:
+            return self._showcase
+        rel = self.release
+        info = rel.attribute_info
+        ids = [i for i in SHOWCASE_IDS if rel.reference(i) is not None]
+        by_stratum: dict[str, list[str]] = {}
+        for r in sorted(rel.references, key=lambda r: hashlib.sha1(r.id.encode()).hexdigest()):
+            by_stratum.setdefault(r.stratum, []).append(r.id)
+        while len(ids) < n and any(by_stratum.values()):
+            for k in sorted(by_stratum):
+                if by_stratum[k] and len(ids) < n:
+                    rid = by_stratum[k].pop(0)
+                    if rid not in ids:
+                        ids.append(rid)
+        out = []
+        for rid in ids[:n]:
+            ref = rel.reference(rid)
+            notes = []
+            for c in rel.chips.get(rid, ())[:4]:
+                tier = info[c.attribute].tier if c.attribute in info else "A"
+                concept = rel.concepts.get(c.attribute)
+                pole = (
+                    concept.poles[c.pole].to_dict()
+                    if concept and concept.poles
+                    else {"ko": c.pole, "en": c.pole}
+                )
+                label = concept.label.to_dict() if concept else {"ko": c.attribute, "en": c.attribute}
+                notes.append(
+                    {
+                        "attribute": c.attribute,
+                        "pole": c.pole,
+                        "text": c.text.to_dict(),
+                        "pole_label": pole,
+                        "attribute_label": label,
+                        "tier": tier,
+                        "tier_label": tier_label(tier),
+                    }
+                )
+            out.append({"image": self.image(rid), "stratum": ref.stratum if ref else "", "notes": notes})
+        self._showcase = out
+        return out
+
     def chips_out(self, reference_id: str) -> list[dict[str, Any]]:
         return [
             {"attribute": c.attribute, "pole": c.pole, "text": c.text.to_dict()}

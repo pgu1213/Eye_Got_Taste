@@ -170,7 +170,12 @@
     "sessionFinished": "이미 끝난 세션이에요.",
     "toCollection": "결과 보기",
     "releaseChanged": "이 세션을 시작한 뒤 지식 베이스가 바뀌어 이어서 진행할 수 없어요.",
-    "restart": "새로 시작하기"
+    "restart": "새로 시작하기",
+    "source": "출처 {name}",
+    "ledgerTitle": "방금 답한 이미지",
+    "ledgerEmpty": "아직 답한 이미지가 없어요.",
+    "ledgerSkip": "건너뜀",
+    "ledgerEdit": " 답 고치기"
   },
   "compare": {
     "title": "비교",

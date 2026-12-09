@@ -8,6 +8,7 @@ import { EmptyState, ErrorState, Loading } from "@/components/States";
 import { StatusTag, StrengthTag, TierTag } from "@/components/Tags";
 import { fmtNum, t } from "@/lib/i18n";
 import { useResource } from "@/lib/useResource";
+import { FieldPlates, IndexList } from "@/screens/alts/CollectionAlts";
 
 type Cluster = Schemas["ClusterSummary"];
 
@@ -65,7 +66,13 @@ function Plate({ c, versionId, index, avoid }: { c: Cluster; versionId: string; 
   );
 }
 
-export function CollectionScreen({ versionId }: { versionId: string }) {
+export function CollectionScreen({
+  versionId,
+  layout = "plates",
+}: {
+  versionId: string;
+  layout?: "plates" | "index" | "field";
+}) {
   const data = useResource(
     () =>
       unwrap(api.GET("/api/v1/profile-versions/{version_id}", { params: { path: { version_id: versionId } } })),
@@ -144,11 +151,17 @@ export function CollectionScreen({ versionId }: { versionId: string }) {
             </Link>
           </EmptyState>
         ) : (
-          <div className="plates">
-            {v.clusters.map((c, i) => (
-              <Plate key={c.id} c={c} versionId={versionId} index={i} />
-            ))}
-          </div>
+          layout === "index" ? (
+            <IndexList clusters={v.clusters} versionId={versionId} canGuide={status === "approved"} />
+          ) : layout === "field" ? (
+            <FieldPlates clusters={v.clusters} versionId={versionId} canGuide={status === "approved"} />
+          ) : (
+            <div className="plates">
+              {v.clusters.map((c, i) => (
+                <Plate key={c.id} c={c} versionId={versionId} index={i} />
+              ))}
+            </div>
+          )
         )}
       </section>
 
@@ -158,11 +171,15 @@ export function CollectionScreen({ versionId }: { versionId: string }) {
             <h2 id="avoid-title">{t("collection.avoidTitle")}</h2>
             <p>{t("collection.avoidLead")}</p>
           </header>
-          <div className="plates plates--avoid">
-            {v.avoid.map((c, i) => (
-              <Plate key={c.id} c={c} versionId={versionId} index={i} avoid />
-            ))}
-          </div>
+          {layout === "index" || layout === "field" ? (
+            <IndexList clusters={v.avoid} versionId={versionId} avoid canGuide={false} />
+          ) : (
+            <div className="plates plates--avoid">
+              {v.avoid.map((c, i) => (
+                <Plate key={c.id} c={c} versionId={versionId} index={i} avoid />
+              ))}
+            </div>
+          )}
         </section>
       ) : null}
 

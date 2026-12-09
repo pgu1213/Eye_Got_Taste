@@ -5,7 +5,16 @@ import { GuideScreen } from "@/screens/GuideScreen";
 
 export const metadata: Metadata = { title: t("guide.title") };
 
-export default async function Page({ params }: { params: Promise<{ versionId: string }> }) {
+// alt: 화면 대안 비교용 (베르니가 고르면 지운다)
+export default async function Page({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ versionId: string }>;
+  searchParams: Promise<{ alt?: string }>;
+}) {
   const { versionId } = await params;
-  return <GuideScreen versionId={versionId} />;
+  const { alt } = await searchParams;
+  const layout = alt === "tabs" || alt === "spread" || alt === "request" ? alt : "long";
+  return <GuideScreen versionId={versionId} layout={layout} />;
 }

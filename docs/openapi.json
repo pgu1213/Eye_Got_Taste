@@ -1490,6 +1490,28 @@
             "title": "Id",
             "type": "string"
           },
+          "source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source"
+          },
+          "source_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Url"
+          },
           "url_480": {
             "title": "Url 480",
             "type": "string"
@@ -1738,6 +1760,13 @@
           },
           "release": {
             "$ref": "#/components/schemas/ReleaseInfo"
+          },
+          "showcase": {
+            "items": {
+              "$ref": "#/components/schemas/ShowcaseItem"
+            },
+            "title": "Showcase",
+            "type": "array"
           }
         },
         "required": [
@@ -2557,6 +2586,77 @@
           "finish_min_ratings"
         ],
         "title": "SessionOut",
+        "type": "object"
+      },
+      "ShowcaseItem": {
+        "additionalProperties": false,
+        "properties": {
+          "image": {
+            "$ref": "#/components/schemas/ImageRef"
+          },
+          "notes": {
+            "items": {
+              "$ref": "#/components/schemas/ShowcaseNote"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "stratum": {
+            "title": "Stratum",
+            "type": "string"
+          }
+        },
+        "required": [
+          "image",
+          "stratum",
+          "notes"
+        ],
+        "title": "ShowcaseItem",
+        "type": "object"
+      },
+      "ShowcaseNote": {
+        "additionalProperties": false,
+        "properties": {
+          "attribute": {
+            "title": "Attribute",
+            "type": "string"
+          },
+          "attribute_label": {
+            "$ref": "#/components/schemas/LocalText"
+          },
+          "pole": {
+            "enum": [
+              "low",
+              "high"
+            ],
+            "title": "Pole",
+            "type": "string"
+          },
+          "pole_label": {
+            "$ref": "#/components/schemas/LocalText"
+          },
+          "text": {
+            "$ref": "#/components/schemas/LocalText"
+          },
+          "tier": {
+            "title": "Tier",
+            "type": "string"
+          },
+          "tier_label": {
+            "title": "Tier Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "attribute",
+          "pole",
+          "text",
+          "pole_label",
+          "attribute_label",
+          "tier",
+          "tier_label"
+        ],
+        "title": "ShowcaseNote",
         "type": "object"
       },
       "StyleLink": {
