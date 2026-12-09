@@ -12,6 +12,10 @@
   --muted-text: #62625b; /* Paper 위 5.06:1 */
   --marker: #d5e34d;
 
+  /* 지면: 넓은 면은 Off White, 그 위의 판은 흰색, 띠와 구획은 Paper (PRD) */
+  --ground: var(--offwhite);
+  --surface: #ffffff;
+
   /* 브랜드에서 파생한 값 */
   --ink-soft: #3a3a35;
   --rule: rgb(37 37 33 / 0.16);

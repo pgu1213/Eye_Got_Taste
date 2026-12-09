@@ -508,7 +508,7 @@ body:has(.eval-zone) {
   display: grid;
   gap: var(--s-4);
   padding: var(--s-5);
-  background: var(--offwhite);
+  background: var(--surface);
   border: 1px solid var(--ink);
 }
 
@@ -1468,7 +1468,7 @@ body:has(.eval-zone) {
   max-height: 560px;
   overflow: auto;
   padding: var(--s-5);
-  background: var(--offwhite);
+  background: var(--surface);
   border: 1px solid var(--rule-mid);
   font-size: 0.8125rem;
   line-height: 1.7;
@@ -1591,7 +1591,7 @@ body:has(.eval-zone) {
   gap: var(--s-3);
   padding: var(--s-4);
   border: 1px solid var(--danger);
-  background: var(--offwhite);
+  background: var(--surface);
 }
 
 .confirm strong {
@@ -1980,7 +1980,7 @@ body:has(.eval-zone) {
   max-height: 260px;
   overflow: auto;
   padding: var(--s-3);
-  background: var(--offwhite);
+  background: var(--surface);
   border: 1px solid var(--rule);
 }
 

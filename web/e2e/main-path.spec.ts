@@ -151,7 +151,7 @@ test("주 경로: 랜딩에서 요청서 복사까지 키보드로", async ({ pa
   await expect(page.locator(".evidence-table tbody tr").first()).toBeVisible();
   const previewBg = await page.locator(".pv").evaluate((el) => getComputedStyle(el).backgroundColor);
   const bodyBg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-  expect(bodyBg).toBe("rgb(235, 233, 227)"); // 나머지 화면은 브랜드 Paper 유지
+  expect(bodyBg).toBe("rgb(247, 246, 242)"); // 나머지 화면은 브랜드 지면(Off White) 유지
   expect(previewBg).not.toBe("");
   await expect(page.locator("pre.brief")).toBeVisible();
   await page.getByTestId("copy-brief").click();

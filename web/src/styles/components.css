@@ -54,6 +54,7 @@
 .site-footer {
   margin-top: var(--s-10);
   border-top: 1px solid var(--rule);
+  background: var(--paper);
   padding-block: var(--s-6) var(--s-7);
   font-size: var(--t-small);
 }
@@ -243,7 +244,7 @@
   padding: var(--s-3) var(--s-4);
   border: 1px solid var(--muted);
   border-radius: 0;
-  background: var(--offwhite);
+  background: var(--surface);
   color: var(--ink);
   transition: border-color var(--dur-fast) var(--ease-out);
 }
@@ -303,7 +304,7 @@
   margin: 2px 0 0;
   border: 1.5px solid var(--ink);
   border-radius: 0;
-  background: var(--offwhite);
+  background: var(--surface);
   display: grid;
   place-content: center;
   cursor: inherit;
@@ -436,7 +437,7 @@
   align-items: start;
   padding: var(--s-4);
   border: 1px solid var(--ink);
-  background: var(--offwhite);
+  background: var(--surface);
 }
 
 .notice > .icon {
