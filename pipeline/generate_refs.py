@@ -37,6 +37,8 @@ WORK_DIR = ROOT / "data" / "generated" / "refs" / "_work"
 LOG_PATH = ROOT / "data" / "generated" / "refs" / "run.log"
 
 CODEX_HOME = Path(os.environ.get("CODEX_HOME", Path.home() / ".codex"))
+# 베르니 요청: Codex 쪽 모델은 Luna 6 을 쓴다.
+CODEX_MODEL = os.environ.get("CODEX_MODEL", "gpt-6-luna")
 CODEX_EXE = os.environ.get(
     "CODEX_EXE",
     r"C:\Program Files\WindowsApps\OpenAI.Codex_26.1201.5006.0_x64__2p2nqsd0c76g0\app\resources\codex.exe",
@@ -160,13 +162,18 @@ def log(msg: str) -> None:
 
 
 def to_prompt(keywords: dict[str, str]) -> str:
-    return ", ".join(keywords[a] for a in AXIS_ORDER)
+    return ", ".join(keywords[a] for a in AXIS_ORDER if a in keywords)
 
 
 # ------------------------------------------------------------------
 # 계획
 # ------------------------------------------------------------------
 def build_plan(n_groups: int, seed: int) -> dict:
+    """키워드 몇 개만 무작위로 뽑는다.
+
+    장르 주제는 약 70% 확률로 넣고, 시각 축은 7개 중 3~4개만 고른다.
+    variant 는 고른 시각 축 중 1~2개의 값만 바꾼다.
+    """
     rng = random.Random(seed)
     genres = list(SUBJECTS)
     groups = []
@@ -175,14 +182,19 @@ def build_plan(n_groups: int, seed: int) -> dict:
     while len(groups) < n_groups:
         genre = genres[gi % len(genres)]  # 장르를 돌아가며 고르게 섞는다
         gi += 1
-        base = {"subject": rng.choice(SUBJECTS[genre])}
-        for axis, pool in AXES.items():
-            base[axis] = rng.choice(pool)
+        base: dict[str, str] = {}
+        if rng.random() < 0.7:
+            base["subject"] = rng.choice(SUBJECTS[genre])
+        else:
+            genre = "abstract"
+        for axis in rng.sample(VARIABLE_AXES, rng.choice([3, 4])):
+            base[axis] = rng.choice(AXES[axis])
         prompt = to_prompt(base)
         if prompt in seen:
             continue
+        chosen = [a for a in VARIABLE_AXES if a in base]
         n_diff = 1 if rng.random() < 0.6 else 2
-        diff_axes = rng.sample(VARIABLE_AXES, n_diff)
+        diff_axes = rng.sample(chosen, n_diff)
         variant = dict(base)
         for axis in diff_axes:
             variant[axis] = rng.choice([v for v in AXES[axis] if v != base[axis]])
@@ -198,9 +210,10 @@ def build_plan(n_groups: int, seed: int) -> dict:
             ],
         })
     return {
-        "version": 1,
+        "version": 2,
         "created_at": now(),
         "seed": seed,
+        "model": CODEX_MODEL,
         "axis_order": AXIS_ORDER,
         "subjects": SUBJECTS,
         "axes": AXES,
@@ -253,7 +266,7 @@ def prompt_from_rollout(path: Path) -> str | None:
 def generate_one(prompt: str) -> dict:
     WORK_DIR.mkdir(parents=True, exist_ok=True)
     cmd = [
-        CODEX_EXE, "exec", "--skip-git-repo-check", "-s", "read-only",
+        CODEX_EXE, "exec", "--skip-git-repo-check", "-s", "read-only", "-m", CODEX_MODEL,
         "-c", 'model_reasoning_effort="low"', "--json",
         INSTRUCTION.format(prompt=prompt),
     ]
@@ -392,7 +405,7 @@ def run(min_gap: float, max_gap: float, max_images: int | None) -> None:
                 "genre": g["genre"],
                 "diff_axes": g["diff_axes"],
                 "keywords": img["keywords"],
-                "labels": [img["keywords"][a] for a in AXIS_ORDER],
+                "labels": [img["keywords"][a] for a in AXIS_ORDER if a in img["keywords"]],
                 "prompt": sent_prompt,
                 "actual_prompt": res["actual_prompt"],
                 "prompt_verbatim": res["actual_prompt"] == sent_prompt,
@@ -402,6 +415,7 @@ def run(min_gap: float, max_gap: float, max_images: int | None) -> None:
                 "bytes": dest.stat().st_size,
                 "sha256": sha256(dest),
                 "source": "codex-cli image_gen (ChatGPT subscription)",
+                "codex_model": CODEX_MODEL,
                 "codex_thread_id": res["thread_id"],
                 "elapsed_s": res["elapsed_s"],
                 "created_at": now(),
