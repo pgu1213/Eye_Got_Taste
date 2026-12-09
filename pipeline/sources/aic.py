@@ -16,7 +16,8 @@ from pipeline.http import Cached, HttpFailure, PoliteClient
 SOURCE = "aic"
 API = "https://api.artic.edu/api/v1"
 SEARCH_URL = f"{API}/artworks/search"
-MAX_WINDOW = 10_000  # Elasticsearch from + size 상한
+MAX_WINDOW = 1_000  # 검색 API의 from + size 상한 (2026-12-09 실측. 1,000을 넘으면 403)
+SHUFFLE_SEED = 20261209  # 결과 순서를 고정 씨앗으로 섞는 값
 PAGE = 100
 FIELDS = [
     "id",
@@ -90,15 +91,21 @@ def build_query(selector: dict[str, Any], type_ids: dict[str, int]) -> dict[str,
 def _search(client: PoliteClient, query: dict[str, Any], offset: int, size: int) -> Cached:
     body: dict[str, Any] = {"query": query, "fields": ",".join(FIELDS), "size": size, "from": offset}
     if size > 0:
-        body["sort"] = [{"id": "asc"}]
+        # 앞 1,000건만 볼 수 있어서 id 순으로 자르면 오래된 기록만 남는다.
+        # 기관 인기 가중(boost)을 끄고 고정 씨앗으로 섞어 전체에서 고르게 뽑는다.
+        body["boost"] = False
+        body["query"] = {
+            "function_score": {
+                "query": query,
+                "boost_mode": "replace",
+                "random_score": {"seed": SHUFFLE_SEED, "field": "id"},
+            }
+        }
     try:
         return client.get_json(SOURCE, SEARCH_URL, method="POST", body=body)
     except HttpFailure as e:
         if e.status == 405:  # POST를 받지 않으면 같은 내용을 params로 보낸다
             return client.get_json(SOURCE, SEARCH_URL, {"params": json.dumps(body, sort_keys=True)})
-        if e.status == 400 and "sort" in body:  # 정렬을 거절하면 정렬 없이
-            body.pop("sort")
-            return client.get_json(SOURCE, SEARCH_URL, method="POST", body=body)
         raise
 
 

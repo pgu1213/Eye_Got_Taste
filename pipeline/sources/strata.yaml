@@ -11,7 +11,7 @@
 #   cleveland: type (필수, 목록. 값마다 따로 질의)
 #
 # 한 레코드가 여러 갈래에 걸리면 priority에서 앞선 갈래로 정한다.
-status: draft  # source-types와 대조한 뒤 checked로 바꾼다
+status: checked  # 2026-12-09 source-types 목록(data/manifests/source_types.json)과 대조함
 priority: [poster_book, architecture, photograph, textile, design, drawing, print, painting]
 strata:
   painting:
@@ -21,7 +21,7 @@ strata:
       - {type: [Painting]}
   print:
     aic:
-      - {artwork_type_title: [Print], classification_none: [poster, posters]}
+      - {artwork_type_title: [Print], classification_none: [poster]}
     cleveland:
       - {type: [Print]}
   drawing:
@@ -33,10 +33,11 @@ strata:
     aic:
       - {artwork_type_title: [Textile]}
     cleveland:
-      - {type: [Textile]}
+      - {type: [Textile, Tapestry, Embroidery]}
   design:
+    # 시카고 Design 유형은 공개 도메인이면서 이미지가 있는 것이 0건이라 장식 미술 유형으로 바꿈
     aic:
-      - {artwork_type_title: [Design]}
+      - {artwork_type_title: [Decorative Arts, Ceramics, Glass, Furniture, Metalwork]}
     cleveland:
       - {type: [Ceramic, Glass, Metalwork, Furniture and woodwork, Jewelry]}
   architecture:
@@ -49,8 +50,10 @@ strata:
     cleveland:
       - {type: [Photograph]}
   poster_book:
+    # 시카고 포스터는 유형이 Print이고 분류 용어가 poster (검색 API로 확인)
+    # 클리블랜드 Book Binding은 1건뿐이라 Bound Volume으로 바꿈
     aic:
       - {artwork_type_title: [Book]}
-      - {artwork_type_title: [Print], classification_any: [poster, posters]}
+      - {artwork_type_title: [Print], classification_any: [poster]}
     cleveland:
-      - {type: [Book Binding, Manuscript]}
+      - {type: [Bound Volume, Manuscript]}

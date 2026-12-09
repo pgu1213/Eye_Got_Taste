@@ -17,6 +17,8 @@ import httpx
 import numpy as np
 from PIL import Image, ImageDraw
 
+AIC_WINDOW = 1_000
+
 AIC_TYPES = [
     (1, "Painting"),
     (18, "Print"),
@@ -27,6 +29,11 @@ AIC_TYPES = [
     (7, "Photograph"),
     (8, "Book"),
     (9, "Sculpture"),
+    (10, "Decorative Arts"),
+    (11, "Ceramics"),
+    (12, "Glass"),
+    (13, "Furniture"),
+    (14, "Metalwork"),
 ]
 CMA_TYPES = [
     "Painting",
@@ -42,6 +49,9 @@ CMA_TYPES = [
     "Book Binding",
     "Manuscript",
     "Sculpture",
+    "Tapestry",
+    "Embroidery",
+    "Bound Volume",
 ]
 STYLE_CYCLE = ["Impressionism", "Art Deco", "Ukiyo-e", "Edo period (1615-1868)", "Bauhaus"]
 DUPLICATE_OF = {"aic-img-9": "aic-img-4"}  # 같은 그림이 두 레코드에 붙은 경우
@@ -163,8 +173,13 @@ class FakeWorld:
             return httpx.Response(200, json={"data": [{"id": i, "title": t} for i, t in AIC_TYPES]})
         if path == "/api/v1/artworks/search":
             body = json.loads(req.content)
-            hits = sorted((r for r in self.aic if _match_aic(r, body["query"])), key=lambda r: r["id"])
             size, off = body["size"], body["from"]
+            q = body["query"]
+            if "function_score" in q:  # 실제 API처럼 씨앗으로 섞은 순서를 흉내 낸다
+                q = q["function_score"]["query"]
+            hits = sorted((r for r in self.aic if _match_aic(r, q)), key=lambda r: r["id"])
+            if off + size > AIC_WINDOW:  # 실제 API는 from + size가 1,000을 넘으면 403
+                return httpx.Response(403, json={"error": "Invalid number of results"})
             return httpx.Response(
                 200, json={"pagination": {"total": len(hits)}, "data": hits[off : off + size] if size else []}
             )
