@@ -29,10 +29,57 @@ uv run python -m eval.checks release data/release/fixture   # 릴리스 조건 7
 uv run python -m eval.checks all data/release/fixture       # 권리, 출처, 노출, 격리 검사 전체
 ```
 
+## 서비스 띄우기
+
+API(8000)와 화면(3000)을 각각 띄웁니다. 화면은 `/api` 요청을 API로 넘기므로 브라우저에서는 `http://localhost:3000`만 엽니다.
+
+```bash
+# .env에 EGT_SECRET(아무 긴 문자열)과 EGT_ADMIN_EMAILS(관리자 이메일)를 채운 뒤
+uv run uvicorn api.main:app --port 8000      # 터미널 1: API (처음 뜰 때 데이터베이스를 만듭니다)
+
+cd web && pnpm install && pnpm build && pnpm start   # 터미널 2: 화면
+```
+
+개발 중에는 `pnpm build && pnpm start` 대신 `pnpm dev`를 씁니다. API 주소가 다르면 `EGT_API_ORIGIN`으로 바꿉니다.
+
+화면 없이 전체 흐름(세션, 평가, 마무리, 승인, 가이드, 요청서)을 확인하려면 다음을 씁니다.
+
+```bash
+uv run python -m api.demo                       # 견본 릴리스
+uv run python -m api.demo data/release/0.1.0    # 진짜 릴리스
+```
+
+## 진짜 릴리스 0.1.0
+
+진짜 릴리스(미술관 CC0 이미지 1,000장)는 git에 넣지 않고 프로젝트 파일 `kb-release/0.1.0.tar`로 전달합니다.
+
+```bash
+mkdir -p data/release && tar -xf 0.1.0.tar -C data/release   # data/release/0.1.0
+uv run python -m eval.checks all data/release/0.1.0 --skip-rebuild
+```
+
+`.env`의 `EGT_RELEASE_DIR=data/release/0.1.0`, `EGT_KB_VERSION=0.1.0`으로 바꾸고 API를 다시 띄우면 서비스가 진짜 릴리스를 씁니다.
+
 ## 코드 검사
 
 ```bash
 uv run ruff check . && uv run pyright && uv run pytest -q
+cd web && pnpm typecheck && pnpm test           # 화면 단위 검사
+```
+
+종단 검사는 API와 화면을 직접 띄워서 돕니다. 처음 한 번 브라우저를 설치합니다.
+
+```bash
+cd web && pnpm exec playwright install chromium
+pnpm build && pnpm exec playwright test                                  # 견본 릴리스
+EGT_RELEASE_DIR=data/release/0.1.0 pnpm exec playwright test             # 진짜 릴리스
+```
+
+선택 규칙의 효과는 가상 사용자 시뮬레이터로 잽니다. 격자 27개 조합을 돌려 `eval/reports/sim-<날짜>.json`에 남깁니다.
+
+```bash
+uv run python -m eval.simulator data/release/0.1.0 --users 200 --workers 3   # 4코어에서 약 1시간
+uv run python -m eval.simulator data/release/0.1.0 --quick                   # 백분위 하나만 (약 20분)
 ```
 
 ## 폴더
