@@ -304,6 +304,21 @@ def _hub_info(repo: str, filenames: Sequence[str]) -> dict[str, Any]:
     return info
 
 
+def _load_checkpoint(torch: Any, path: Path) -> Any:
+    """weights_only로 읽는다. CSD 체크포인트에는 학습 인자(argparse.Namespace)와 numpy 스칼라가
+    함께 들어 있어서, 그 세 가지만 허용 목록에 넣는다(get_unsafe_globals_in_checkpoint로 확인)."""
+    import argparse
+
+    allowed: list[Any] = [
+        argparse.Namespace,
+        (np._core.multiarray.scalar, "numpy.core.multiarray.scalar"),  # type: ignore[attr-defined]
+        np.dtype,
+    ]
+    allowed += [getattr(np.dtypes, n) for n in dir(np.dtypes) if n.endswith("DType")]
+    with torch.serialization.safe_globals(allowed):
+        return torch.load(path, map_location="cpu", weights_only=True)
+
+
 class CSDModel(ImageModel):
     name = "csd"
 
@@ -325,13 +340,7 @@ class CSDModel(ImageModel):
 
             sd = load_file(str(path))
         else:
-            try:
-                sd = torch.load(path, map_location="cpu", weights_only=True)
-            except Exception:
-                import argparse
-
-                torch.serialization.add_safe_globals([argparse.Namespace])
-                sd = torch.load(path, map_location="cpu", weights_only=True)
+            sd = _load_checkpoint(torch, path)
         self.module = build_csd_module()
         load_info = load_csd_weights(self.module, sd)
         self.module.eval()
