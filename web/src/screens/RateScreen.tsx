@@ -445,7 +445,8 @@ export function RateScreen({ sessionId }: { sessionId: string }) {
               onState={setImgState}
             />
           ) : null}
-          {image ? (
+          {/* 첫 안내가 떠 있는 동안에는 가려지는 출처와 신고 버튼을 두지 않는다 */}
+          {image && !intro ? (
             image.source_url ? (
               <a className="rate__credit" href={image.source_url} target="_blank" rel="noreferrer">
                 {t("rate.source", { name: sourceName })}
@@ -459,16 +460,18 @@ export function RateScreen({ sessionId }: { sessionId: string }) {
               </span>
             )
           ) : null}
-          <button
-            type="button"
-            className="rate__flag"
-            aria-expanded={flagOpen}
-            aria-controls="flag-form"
-            onClick={() => setFlagOpen((v) => !v)}
-          >
-            <Icon name="flag" />
-            {t("rate.flag")}
-          </button>
+          {intro ? null : (
+            <button
+              type="button"
+              className="rate__flag"
+              aria-expanded={flagOpen}
+              aria-controls="flag-form"
+              onClick={() => setFlagOpen((v) => !v)}
+            >
+              <Icon name="flag" />
+              {t("rate.flag")}
+            </button>
+          )}
           {intro ? (
             <section className="rate-intro" aria-labelledby="rate-intro-title">
               <h2 id="rate-intro-title">{t("rate.introTitle")}</h2>
