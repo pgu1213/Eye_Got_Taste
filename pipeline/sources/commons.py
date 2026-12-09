@@ -25,6 +25,10 @@ from pipeline.licenses import attribution_text, license_url, normalize_commons
 SOURCE = "commons"
 API = "https://commons.wikimedia.org/w/api.php"
 THUMB_WIDTH = 960
+# Wikimedia가 미리 만들어 두는 표준 섬네일 폭(https://www.mediawiki.org/wiki/Common_thumbnail_sizes).
+# 원본이 960px보다 좁으면 API가 섬네일 대신 원본 주소를 주는데, 원본 직접 요청은 같은 IP에서 429로 막힌다.
+# 그래서 원본보다 작은 표준 폭 가운데 가장 큰 것을 섬네일 서버에서 받는다.
+THUMB_STEPS = (250, 330, 500, 960)
 BATCH = 50
 EXT_FIELDS = (
     "LicenseShortName|License|LicenseUrl|Artist|Credit|DateTimeOriginal|DateTime|ObjectName|"
@@ -183,6 +187,23 @@ def file_info(page: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def standard_thumb(info: dict[str, Any]) -> str:
+    """받을 주소. API가 섬네일을 주었으면 그대로, 원본만 주었으면 원본보다 작은 표준 폭 섬네일."""
+    url, orig = info["thumb_url"], info["orig_url"]
+    if info.get("mime") == "image/svg+xml" or url != orig:
+        return url
+    width = int(info.get("width") or 0)
+    step = max((s for s in THUMB_STEPS if s < width), default=None)
+    parts = urlsplit(orig)
+    marker = "/wikipedia/commons/"
+    if step is None or marker not in parts.path:
+        return url
+    head, name = parts.path.rsplit("/", 1)
+    base, hashed = head.split(marker, 1)
+    path = f"{base}{marker}thumb/{hashed}/{name}/{step}px-{name}"
+    return urlunsplit(("https", "thumb.wikimedia.org", path, "", ""))
+
+
 def to_candidate(info: dict[str, Any], meta: dict[str, Any], fetched_at: str) -> dict[str, Any]:
     """파일 정보와 선택자 메타데이터(작품 이름, 작가, 연대, 갈래, 양식)를 후보 레코드로 바꾼다.
 
@@ -191,7 +212,7 @@ def to_candidate(info: dict[str, Any], meta: dict[str, Any], fetched_at: str) ->
     lic = info["license"]
     author = info["author"]
     svg = info.get("mime") == "image/svg+xml"
-    image_url = info["thumb_url"]
+    image_url = standard_thumb(info)
     return {
         "id": f"{SOURCE}:{info['pageid']}",
         "source": SOURCE,

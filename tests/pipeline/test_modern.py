@@ -97,3 +97,17 @@ def test_parse_year_and_title() -> None:
 def test_flatten_transparent_png_on_white() -> None:
     im = Image.new("RGBA", (4, 4), (0, 0, 0, 0))
     assert _flatten(im).getpixel((0, 0)) == (255, 255, 255)
+
+
+def test_standard_thumb_for_narrow_originals():
+    from pipeline.sources.commons import standard_thumb
+
+    orig = "https://upload.wikimedia.org/wikipedia/commons/4/4c/Lamp%20A.png"
+    info = {"thumb_url": orig, "orig_url": orig, "width": 800, "mime": "image/png"}
+    assert standard_thumb(info) == (
+        "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4c/Lamp%20A.png/500px-Lamp%20A.png"
+    )
+    wide = dict(info, thumb_url="https://thumb.wikimedia.org/x/960px-a.jpg", width=3000)
+    assert standard_thumb(wide) == "https://thumb.wikimedia.org/x/960px-a.jpg"
+    svg = dict(info, mime="image/svg+xml")
+    assert standard_thumb(svg) == orig

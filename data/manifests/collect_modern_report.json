@@ -1,0 +1,726 @@
+{
+ "by_selector": {
+  "cg_bbb": 1,
+  "cg_sintel": 1,
+  "drawing_concept_art": 7,
+  "drawing_digital_art": 7,
+  "drawing_pepper_carrot": 4,
+  "game_0ad": 3,
+  "game_stk": 2,
+  "painting_abstract": 8,
+  "painting_nasa_art": 1,
+  "painting_space_colony": 3,
+  "photo_fp_astronomy": 3,
+  "photo_fp_landscapes": 10,
+  "photo_fp_objects": 5,
+  "photo_fp_people": 4,
+  "photo_fp_plants": 3,
+  "photo_fp_sports": 3,
+  "poster_aids": 3,
+  "poster_exoplanet": 3,
+  "poster_film": 8,
+  "poster_jpl_visions": 2,
+  "poster_swiss": 3,
+  "print_linocuts": 7,
+  "print_screenprints": 6,
+  "print_soviet_stamps": 6,
+  "print_stamps_azerbaijan": 3,
+  "print_stamps_ukraine": 6,
+  "textile_batik": 5,
+  "textile_fashion_shows": 5,
+  "textile_haute_couture": 5,
+  "textile_ikat": 5,
+  "textile_kente": 5,
+  "textile_quilts": 7,
+  "ui_gnome": 2,
+  "ui_inkscape": 1,
+  "ui_kde": 1,
+  "ui_krita": 1,
+  "wd_buildings": 24,
+  "wd_cars": 3,
+  "wd_drawings": 9,
+  "wd_interiors": 10,
+  "wd_murals": 8,
+  "wd_paintings": 5,
+  "wd_paintings_free": 6,
+  "wd_photographs": 4,
+  "wd_posters": 4,
+  "wd_prints": 2,
+  "wd_products": 14,
+  "wd_typefaces": 5
+ },
+ "by_stratum_modern": {
+  "architecture": 34,
+  "design": 29,
+  "drawing": 27,
+  "painting": 31,
+  "photograph": 32,
+  "poster_book": 28,
+  "print": 30,
+  "textile": 32
+ },
+ "by_stratum_total": {
+  "architecture": 121,
+  "design": 181,
+  "drawing": 167,
+  "painting": 172,
+  "photograph": 134,
+  "poster_book": 141,
+  "print": 161,
+  "textile": 166
+ },
+ "checks": {
+  "caps": {
+   "century": 435,
+   "creator": 5,
+   "stratum": 248
+  },
+  "century_max": 350,
+  "century_over": {},
+  "creator_max": 5,
+  "creator_over": {},
+  "duplicate_pairs": 0,
+  "n": 1243,
+  "ok": true,
+  "stratum_max": 181,
+  "stratum_over": {}
+ },
+ "date_basis": {
+  "file_date": 77,
+  "file_title": 12,
+  "photo_taken": 60,
+  "work_inception": 94
+ },
+ "decades": {
+  "1950s": 20,
+  "1960s": 29,
+  "1970s": 22,
+  "1980s": 9,
+  "1990s": 17,
+  "2000s": 24,
+  "2010s": 82,
+  "2020s": 40
+ },
+ "download_failures": [],
+ "duplicates_dropped": [
+  [
+   "commons:177356745",
+   "commons:4602139",
+   6
+  ]
+ ],
+ "licenses": {
+  "CC BY 1.0": 1,
+  "CC BY 2.0": 10,
+  "CC BY 3.0": 8,
+  "CC BY 4.0": 18,
+  "CC BY-SA 2.0": 7,
+  "CC BY-SA 2.0 AT": 1,
+  "CC BY-SA 2.5": 3,
+  "CC BY-SA 3.0": 25,
+  "CC BY-SA 3.0 ES": 1,
+  "CC BY-SA 3.0 IT": 1,
+  "CC BY-SA 4.0": 101,
+  "CC0": 13,
+  "PD": 54
+ },
+ "modern": 243,
+ "museum": 1000,
+ "pending": 0,
+ "queries": [
+  {
+   "items": 1305,
+   "prefetched": 192,
+   "rows": 1305,
+   "selector": "wd_buildings",
+   "type": "wikidata"
+  },
+  {
+   "items": 767,
+   "prefetched": 80,
+   "rows": 767,
+   "selector": "wd_interiors",
+   "type": "wikidata"
+  },
+  {
+   "items": 54,
+   "prefetched": 54,
+   "rows": 54,
+   "selector": "wd_products",
+   "type": "wikidata"
+  },
+  {
+   "items": 20,
+   "prefetched": 20,
+   "rows": 20,
+   "selector": "wd_cars",
+   "type": "wikidata"
+  },
+  {
+   "files": 200,
+   "selector": "ui_gnome",
+   "type": "category"
+  },
+  {
+   "files": 159,
+   "selector": "ui_inkscape",
+   "type": "category"
+  },
+  {
+   "files": 35,
+   "selector": "ui_krita",
+   "type": "category"
+  },
+  {
+   "files": 5,
+   "selector": "ui_kde",
+   "type": "category"
+  },
+  {
+   "files": 7,
+   "selector": "ui_libreoffice",
+   "type": "category"
+  },
+  {
+   "files": 106,
+   "selector": "game_0ad",
+   "type": "category"
+  },
+  {
+   "files": 32,
+   "selector": "game_stk",
+   "type": "category"
+  },
+  {
+   "files": 27,
+   "selector": "game_minetest",
+   "type": "category"
+  },
+  {
+   "files": 82,
+   "selector": "cg_bbb",
+   "type": "category"
+  },
+  {
+   "files": 27,
+   "selector": "cg_sintel",
+   "type": "category"
+  },
+  {
+   "files": 13,
+   "selector": "cg_spring",
+   "type": "category"
+  },
+  {
+   "items": 963,
+   "prefetched": 60,
+   "rows": 963,
+   "selector": "wd_typefaces",
+   "type": "wikidata"
+  },
+  {
+   "items": 8,
+   "prefetched": 8,
+   "rows": 8,
+   "selector": "wd_posters",
+   "type": "wikidata"
+  },
+  {
+   "files": 15,
+   "selector": "poster_exoplanet",
+   "type": "category"
+  },
+  {
+   "files": 24,
+   "selector": "poster_jpl_visions",
+   "type": "search"
+  },
+  {
+   "files": 155,
+   "selector": "poster_aids",
+   "type": "category"
+  },
+  {
+   "files": 13,
+   "selector": "poster_swiss",
+   "type": "category"
+  },
+  {
+   "files": 150,
+   "selector": "poster_film",
+   "type": "search"
+  },
+  {
+   "items": 14,
+   "prefetched": 14,
+   "rows": 14,
+   "selector": "wd_paintings",
+   "type": "wikidata"
+  },
+  {
+   "files": 42,
+   "selector": "painting_space_colony",
+   "type": "category"
+  },
+  {
+   "files": 150,
+   "selector": "painting_abstract",
+   "type": "search"
+  },
+  {
+   "items": 902,
+   "prefetched": 64,
+   "rows": 902,
+   "selector": "wd_murals",
+   "type": "wikidata"
+  },
+  {
+   "files": 1,
+   "selector": "painting_nasa_art",
+   "type": "search"
+  },
+  {
+   "items": 19,
+   "prefetched": 19,
+   "rows": 19,
+   "selector": "wd_photographs",
+   "type": "wikidata"
+  },
+  {
+   "files": 200,
+   "selector": "photo_fp_landscapes",
+   "type": "category"
+  },
+  {
+   "files": 121,
+   "selector": "photo_fp_objects",
+   "type": "category"
+  },
+  {
+   "files": 138,
+   "selector": "photo_fp_people",
+   "type": "category"
+  },
+  {
+   "files": 34,
+   "selector": "photo_fp_sports",
+   "type": "category"
+  },
+  {
+   "files": 18,
+   "selector": "photo_fp_astronomy",
+   "type": "category"
+  },
+  {
+   "files": 53,
+   "selector": "photo_fp_plants",
+   "type": "category"
+  },
+  {
+   "items": 236,
+   "prefetched": 112,
+   "rows": 236,
+   "selector": "wd_drawings",
+   "type": "wikidata"
+  },
+  {
+   "files": 101,
+   "selector": "drawing_pepper_carrot",
+   "type": "category"
+  },
+  {
+   "files": 181,
+   "selector": "drawing_concept_art",
+   "type": "category"
+  },
+  {
+   "files": 21,
+   "selector": "drawing_fp_illustrations",
+   "type": "category"
+  },
+  {
+   "files": 200,
+   "selector": "drawing_digital_art",
+   "type": "category"
+  },
+  {
+   "items": 10,
+   "prefetched": 10,
+   "rows": 10,
+   "selector": "wd_prints",
+   "type": "wikidata"
+  },
+  {
+   "files": 50,
+   "selector": "print_soviet_stamps",
+   "type": "search"
+  },
+  {
+   "files": 150,
+   "selector": "print_stamps_ukraine",
+   "type": "search"
+  },
+  {
+   "files": 150,
+   "selector": "print_stamps_azerbaijan",
+   "type": "search"
+  },
+  {
+   "files": 191,
+   "selector": "print_linocuts",
+   "type": "category"
+  },
+  {
+   "files": 19,
+   "selector": "print_screenprints",
+   "type": "category"
+  },
+  {
+   "files": 80,
+   "selector": "textile_kente",
+   "type": "category"
+  },
+  {
+   "files": 200,
+   "selector": "textile_batik",
+   "type": "category"
+  },
+  {
+   "files": 111,
+   "selector": "textile_ikat",
+   "type": "category"
+  },
+  {
+   "files": 200,
+   "selector": "textile_quilts",
+   "type": "category"
+  },
+  {
+   "files": 200,
+   "selector": "textile_fashion_shows",
+   "type": "category"
+  },
+  {
+   "files": 70,
+   "selector": "textile_haute_couture",
+   "type": "category"
+  },
+  {
+   "items": 120,
+   "prefetched": 80,
+   "rows": 120,
+   "selector": "wd_paintings_free",
+   "type": "wikidata"
+  }
+ ],
+ "rejected_by_selector": {
+  "cg_bbb": {
+   "aspect_gt_2.2": 4,
+   "date_unknown": 6,
+   "license_not_allowed": 3,
+   "selector_creator_cap": 46,
+   "short_side_lt_600": 21
+  },
+  "cg_sintel": {
+   "date_unknown": 2,
+   "license_not_allowed": 2,
+   "not_still_image": 5,
+   "selector_creator_cap": 9,
+   "short_side_lt_600": 7
+  },
+  "cg_spring": {
+   "aspect_gt_2.2": 5,
+   "not_still_image": 1,
+   "selector_creator_cap": 5
+  },
+  "drawing_concept_art": {
+   "aspect_gt_2.2": 4,
+   "date_before_1950": 8,
+   "selector_creator_cap": 92,
+   "short_side_lt_600": 28
+  },
+  "drawing_digital_art": {
+   "aspect_gt_2.2": 1,
+   "date_unknown": 2,
+   "not_still_image": 2,
+   "selector_creator_cap": 133,
+   "short_side_lt_600": 24
+  },
+  "drawing_fp_illustrations": {
+   "date_before_1950": 20
+  },
+  "drawing_pepper_carrot": {
+   "aspect_gt_2.2": 3,
+   "selector_creator_cap": 67,
+   "short_side_lt_600": 27
+  },
+  "game_0ad": {
+   "license_not_allowed": 2,
+   "selector_creator_cap": 97,
+   "short_side_lt_600": 4
+  },
+  "game_minetest": {
+   "aspect_gt_2.2": 2,
+   "license_not_allowed": 1,
+   "selector_creator_cap": 7,
+   "short_side_lt_600": 15
+  },
+  "game_stk": {
+   "date_unknown": 1,
+   "license_not_allowed": 4,
+   "selector_creator_cap": 21,
+   "short_side_lt_600": 4
+  },
+  "painting_abstract": {
+   "date_unknown": 2,
+   "license_not_allowed": 1,
+   "selector_creator_cap": 92,
+   "short_side_lt_600": 16
+  },
+  "painting_nasa_art": {},
+  "painting_space_colony": {
+   "date_unknown": 1,
+   "license_not_allowed": 1,
+   "selector_creator_cap": 35,
+   "short_side_lt_600": 1
+  },
+  "photo_fp_astronomy": {
+   "date_before_1950": 3
+  },
+  "photo_fp_landscapes": {
+   "aspect_gt_2.2": 65,
+   "license_not_allowed": 3,
+   "selector_creator_cap": 81
+  },
+  "photo_fp_objects": {
+   "aspect_gt_2.2": 5,
+   "license_not_allowed": 4,
+   "same_file_or_item": 1,
+   "selector_creator_cap": 62,
+   "short_side_lt_600": 3
+  },
+  "photo_fp_people": {
+   "aspect_gt_2.2": 1,
+   "date_before_1950": 15,
+   "date_unknown": 8,
+   "license_not_allowed": 1,
+   "same_file_or_item": 1,
+   "selector_creator_cap": 42
+  },
+  "photo_fp_plants": {
+   "license_not_allowed": 1,
+   "selector_creator_cap": 38
+  },
+  "photo_fp_sports": {
+   "aspect_gt_2.2": 1,
+   "date_before_1950": 1,
+   "date_unknown": 1,
+   "not_still_image": 1,
+   "selector_creator_cap": 3
+  },
+  "poster_aids": {
+   "date_unknown": 104,
+   "license_not_allowed": 33,
+   "short_side_lt_600": 5
+  },
+  "poster_exoplanet": {
+   "selector_creator_cap": 12
+  },
+  "poster_film": {
+   "date_before_1950": 112,
+   "date_unknown": 7,
+   "selector_creator_cap": 4,
+   "short_side_lt_600": 5
+  },
+  "poster_jpl_visions": {
+   "not_still_image": 1,
+   "selector_creator_cap": 21
+  },
+  "poster_swiss": {
+   "not_still_image": 2,
+   "selector_creator_cap": 5,
+   "short_side_lt_600": 1
+  },
+  "print_linocuts": {
+   "date_before_1950": 69,
+   "date_unknown": 10,
+   "license_not_allowed": 3,
+   "not_still_image": 4,
+   "selector_creator_cap": 39,
+   "short_side_lt_600": 10
+  },
+  "print_screenprints": {
+   "date_before_1950": 1,
+   "date_unknown": 1,
+   "selector_creator_cap": 3,
+   "short_side_lt_600": 3
+  },
+  "print_soviet_stamps": {
+   "aspect_gt_2.2": 1,
+   "date_before_1950": 22,
+   "selector_creator_cap": 11,
+   "short_side_lt_600": 8
+  },
+  "print_stamps_azerbaijan": {
+   "aspect_gt_2.2": 1,
+   "selector_creator_cap": 25,
+   "short_side_lt_600": 119
+  },
+  "print_stamps_ukraine": {
+   "date_before_1950": 38,
+   "date_invalid": 4,
+   "date_unknown": 7,
+   "same_file_or_item": 2,
+   "selector_creator_cap": 8,
+   "short_side_lt_600": 83
+  },
+  "textile_batik": {
+   "date_unknown": 86,
+   "not_still_image": 1,
+   "selector_creator_cap": 65,
+   "short_side_lt_600": 9
+  },
+  "textile_fashion_shows": {
+   "aspect_gt_2.2": 1,
+   "date_unknown": 4,
+   "license_not_allowed": 1,
+   "not_still_image": 3,
+   "selector_creator_cap": 44,
+   "short_side_lt_600": 38
+  },
+  "textile_haute_couture": {
+   "aspect_gt_2.2": 2,
+   "date_before_1950": 22,
+   "not_still_image": 1,
+   "selector_creator_cap": 20,
+   "short_side_lt_600": 5
+  },
+  "textile_ikat": {
+   "aspect_gt_2.2": 1,
+   "date_before_1950": 26,
+   "date_unknown": 50,
+   "license_not_allowed": 2,
+   "selector_creator_cap": 10,
+   "short_side_lt_600": 5
+  },
+  "textile_kente": {
+   "date_before_1950": 3,
+   "not_still_image": 2,
+   "selector_creator_cap": 32,
+   "short_side_lt_600": 9
+  },
+  "textile_quilts": {
+   "date_before_1950": 50,
+   "date_unknown": 21,
+   "license_not_allowed": 3,
+   "selector_creator_cap": 42,
+   "short_side_lt_600": 16
+  },
+  "ui_gnome": {
+   "date_unknown": 5,
+   "license_not_allowed": 114,
+   "not_still_image": 1,
+   "selector_creator_cap": 72,
+   "short_side_lt_600": 6
+  },
+  "ui_inkscape": {
+   "date_unknown": 8,
+   "license_not_allowed": 54,
+   "selector_creator_cap": 44,
+   "short_side_lt_600": 51
+  },
+  "ui_kde": {
+   "aspect_gt_2.2": 1,
+   "license_not_allowed": 1,
+   "not_still_image": 2
+  },
+  "ui_krita": {
+   "date_unknown": 1,
+   "license_not_allowed": 7,
+   "selector_creator_cap": 13,
+   "short_side_lt_600": 12
+  },
+  "ui_libreoffice": {
+   "license_not_allowed": 2,
+   "short_side_lt_600": 4
+  },
+  "wd_buildings": {
+   "aspect_gt_2.2": 5,
+   "license_not_allowed": 7,
+   "selector_creator_cap": 14,
+   "short_side_lt_600": 11
+  },
+  "wd_cars": {
+   "license_not_allowed": 1,
+   "short_side_lt_600": 3
+  },
+  "wd_drawings": {
+   "selector_creator_cap": 99
+  },
+  "wd_interiors": {
+   "same_file_or_item": 2,
+   "selector_creator_cap": 5,
+   "short_side_lt_600": 4
+  },
+  "wd_murals": {
+   "aspect_gt_2.2": 4,
+   "selector_creator_cap": 7,
+   "short_side_lt_600": 1
+  },
+  "wd_paintings": {
+   "selector_creator_cap": 2,
+   "short_side_lt_600": 2
+  },
+  "wd_paintings_free": {
+   "same_file_or_item": 1,
+   "selector_creator_cap": 62,
+   "short_side_lt_600": 10
+  },
+  "wd_photographs": {
+   "aspect_gt_2.2": 1,
+   "selector_creator_cap": 1,
+   "short_side_lt_600": 1
+  },
+  "wd_posters": {},
+  "wd_prints": {
+   "same_file_or_item": 1,
+   "selector_creator_cap": 1,
+   "short_side_lt_600": 3
+  },
+  "wd_products": {
+   "license_not_allowed": 1,
+   "selector_creator_cap": 5,
+   "short_side_lt_600": 7
+  },
+  "wd_typefaces": {
+   "short_side_lt_600": 54
+  }
+ },
+ "review": {
+  "approved": 250,
+  "excluded": 129
+ },
+ "seed": 20261209,
+ "shortfall": {
+  "cg_bbb": 1,
+  "cg_sintel": 1,
+  "cg_spring": 1,
+  "drawing_fp_illustrations": 4,
+  "game_minetest": 2,
+  "painting_nasa_art": 2,
+  "painting_space_colony": 1,
+  "poster_aids": 1,
+  "print_soviet_stamps": 4,
+  "ui_libreoffice": 1,
+  "wd_drawings": 5,
+  "wd_paintings": 19,
+  "wd_paintings_free": 4,
+  "wd_photographs": 1,
+  "wd_prints": 12,
+  "wd_typefaces": 1
+ },
+ "skipped": {
+  "review_excluded": 114
+ },
+ "total": 1243
+}

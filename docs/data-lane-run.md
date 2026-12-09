@@ -123,3 +123,48 @@ tar -C data/release -cf /mnt/project-files/kb-release/0.1.0.tar 0.1.0
 - 양식 이름 일치는 AAT 우선 이름과 다른 이름의 영어 표기가 대소문자를 무시하고 같은 것입니다. 한국어 이름과 정의는 Wikidata에서 가져오고, 없으면 영어를 그대로 두고 `text_sources`에 `fallback_en`으로 표시합니다.
 - 클리블랜드 기록에는 양식 필드가 없어 양식 개념과 EXEMPLIFIES는 시카고 기록에서만 나옵니다.
 - 양식 사이의 IS_A(AAT 상위), RELATED_TO(AAT 연관), INFLUENCED_BY(Wikidata P737)는 양쪽이 모두 양식 목록에 있을 때만 만듭니다.
+
+## 0.2.0: 1950년 이후 현대 이미지 추가
+
+2026-12-09 · 브랜치 `claude/project-thread-op1bd9` · 0.1.0의 미술관 1,000장은 그대로 두고 Wikimedia Commons에서 현대 이미지를 더한다.
+
+### 출처와 권리
+
+- Commons만 씁니다. 허용 라이선스는 CC0, PD, CC BY, CC BY-SA이고 규칙은 `pipeline/licenses.py`에 있습니다. CC BY와 BY-SA는 화면에 출처 표시가 필요해서 장부와 릴리스 `references`의 `rights`에 `author`, `attribution`, `license_url`을 함께 넣습니다.
+- Unsplash는 넣지 않습니다. Unsplash 약관이 사진을 기계 학습과 AI 데이터셋에 쓰는 것을 막고 있어서 `ai_analyzable=false`가 되고, 릴리스는 이 값이 참인 것만 받습니다. 정책은 `licenses.rights_for`에 남겨 두었습니다.
+- 미술관 기록은 지금처럼 CC0만 받습니다(`eval/checks/integrity.py`).
+
+### 무엇을 어디서 고르는가
+
+- 선택자 목록은 `pipeline/sources/modern.yaml`입니다. 갈래 8개마다 Wikidata 질의(건축가가 있는 건물, 실내, 제품 디자인, 서체, 포스터, 회화, 벽화, 사진, 소묘, 판화)와 Commons 분류나 검색(공개 소프트웨어 화면, 공개 게임과 애니메이션, 우표, 리놀륨 판화, 직물, 패션쇼, 추천 사진 등)을 섞었습니다.
+- 연대는 1950~2026년만 받습니다. Wikidata는 작품의 시작 연도, Commons는 선택자에 적힌 기준(`date_basis`: 촬영일, 제목의 연도 등)을 씁니다. 연대를 모르거나 1950년 전이면 뺍니다.
+- 선택자마다 고정 씨앗으로 섞은 순서대로 고르고, 한 Wikidata 항목에서 한 장, 선택자 안에서 작가당 2장(선택자에 따라 1장)까지만 받습니다. 전체 상한(갈래 20%, 작가 5장, 세기 35%)은 0.1.0과 같습니다.
+
+### 실행 순서
+
+```bash
+# Wikimedia는 연락처가 있는 User-Agent에 훨씬 넉넉한 한도를 준다. 연락처는 실행할 때만 넘기고 커밋하지 않는다
+export EGT_UA_CONTACT=<연락처 주소>
+uv run python -m pipeline restore-images          # 0.1.0 이미지가 없을 때만. sha256까지 확인
+uv run python -m pipeline collect-modern          # 429로 미룬 이미지가 있으면 10분 뒤 다시 실행
+uv run python -m pipeline review-sheets           # 아직 안 본 현대 이미지를 갈래별 묶음 그림으로
+# data/review/*.jpg를 보고 pipeline/sources/modern_review.yaml의 excluded(이유와 함께)나 approved에 적는다
+# 다시 collect-modern을 돌리면 뺀 자리를 같은 선택자의 다음 후보로 채운다. 새 후보가 없을 때까지 되풀이
+uv run python -m pipeline collect-modern --offline  # 캐시만으로 같은 결과가 나오는지 확인
+uv run python -m pipeline embed
+uv run python -m pipeline styles
+uv run python -m pipeline release --version 0.2.0
+uv run python -m eval.checks release data/release/0.2.0
+uv run python -m pipeline verify-rights --sources commons --sample 30
+tar -C data/release -cf /mnt/project-files/kb-release/0.2.0.tar 0.2.0
+```
+
+### 요청 한도
+
+- Commons API는 같은 나가는 IP를 여러 세션이 함께 써서 1분에 4~5번 정도만 받아 줍니다. 호스트마다 5초 간격을 두고, 429가 오면 `Retry-After`만큼 기다립니다. 파일 정보는 50개씩 묶어 묻습니다.
+- 썸네일은 `thumb.wikimedia.org`의 표준 폭 960px로 받습니다. 아직 만들어지지 않은 썸네일은 429와 `Retry-After: 600`이 오는데, 이때는 기다리지 않고 "대기"로 표시한 뒤 다음 실행에서 이어 받습니다. 대기가 남아 있으면 그 선택자는 새 후보를 받지 않고 자리만 비워 둡니다.
+- 응답은 `data/raw/`에 남겨 두어 두 번째 실행부터는 바뀐 부분만 요청합니다.
+
+### 검수 기준
+
+작품이 잘 보일 것, 연대가 믿을 만할 것(스캔 날짜나 촬영 날짜가 작품 연대로 잡힌 것은 뺌), 폭력과 누드와 정치 인물 사진은 뺌, 전시장에서 찍은 현대 작품처럼 원작 저작권이 의심스러우면 뺌, 같은 양식이나 같은 작가가 겹치면 덜어 냄. 판단 이유는 `modern_review.yaml`에 한 줄씩 남아 있습니다.
