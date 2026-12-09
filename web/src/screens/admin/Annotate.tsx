@@ -3,7 +3,12 @@
 import { type FormEvent, useEffect, useRef, useState } from "react";
 import { type ApiFailure, api, toFailure, unwrap } from "@/api/client";
 import { RefImage } from "@/components/RefImage";
-import { EmptyState, ErrorState, InlineError, Loading } from "@/components/States";
+import {
+  EmptyState,
+  ErrorState,
+  InlineError,
+  Loading,
+} from "@/components/States";
 import { useToast } from "@/components/Toast";
 import { t } from "@/lib/i18n";
 import { useResource } from "@/lib/useResource";
@@ -13,7 +18,12 @@ export function AdminAnnotate() {
   const toast = useToast();
   const [round, setRound] = useState(1);
   const data = useResource(
-    () => unwrap(api.GET("/api/v1/admin/annotation/next", { params: { query: { round } } })),
+    () =>
+      unwrap(
+        api.GET("/api/v1/admin/annotation/next", {
+          params: { query: { round } },
+        }),
+      ),
     [round],
   );
   const [values, setValues] = useState<Record<string, number | null>>({});
@@ -34,7 +44,12 @@ export function AdminAnnotate() {
       <div className="admin-filters">
         <div className="field">
           <label htmlFor="round">{t("admin.annotRound")}</label>
-          <select id="round" className="select" value={round} onChange={(e) => setRound(Number(e.target.value))}>
+          <select
+            id="round"
+            className="select"
+            value={round}
+            onChange={(e) => setRound(Number(e.target.value))}
+          >
             {[1, 2, 3].map((r) => (
               <option key={r} value={r}>
                 {r}
@@ -46,7 +61,8 @@ export function AdminAnnotate() {
     </>
   );
 
-  if (data.status === "error") return <ErrorState error={data.error} onRetry={data.reload} />;
+  if (data.status === "error")
+    return <ErrorState error={data.error} onRetry={data.reload} />;
   if (data.status === "loading")
     return (
       <>
@@ -76,8 +92,12 @@ export function AdminAnnotate() {
             reference_id: reference.id,
             round: n.round,
             guideline_version: n.guideline_version,
-            seconds_spent: Math.round((Date.now() - started.current) / 100) / 10,
-            values: n.attributes.map((a) => ({ attribute_id: a.id, value: values[a.id] ?? null })),
+            seconds_spent:
+              Math.round((Date.now() - started.current) / 100) / 10,
+            values: n.attributes.map((a) => ({
+              attribute_id: a.id,
+              value: values[a.id] ?? null,
+            })),
           },
         }),
       );
@@ -95,8 +115,16 @@ export function AdminAnnotate() {
       {head}
       <form className="annot" onSubmit={save}>
         <div className="annot__stage" data-neutral-zone="">
-          <RefImage image={reference} alt={t("admin.annotAlt")} fit="contain" eager sizes="(min-width: 960px) 45vw, 100vw" />
-          <p className="mono annot__progress">{t("admin.annotProgress", { done: n.done, total: n.total })}</p>
+          <RefImage
+            image={reference}
+            alt={t("admin.annotAlt")}
+            fit="contain"
+            eager
+            sizes="(min-width: 960px) 45vw, 100vw"
+          />
+          <p className="mono annot__progress">
+            {t("admin.annotProgress", { done: n.done, total: n.total })}
+          </p>
         </div>
         <div className="annot__fields">
           {n.attributes.map((a) => (

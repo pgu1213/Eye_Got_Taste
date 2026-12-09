@@ -15,6 +15,7 @@ export default async function Page({
 }) {
   const { versionId } = await params;
   const { alt } = await searchParams;
-  const layout = alt === "tabs" || alt === "spread" || alt === "request" ? alt : "long";
+  const layout =
+    alt === "tabs" || alt === "spread" || alt === "request" ? alt : "long";
   return <GuideScreen versionId={versionId} layout={layout} />;
 }

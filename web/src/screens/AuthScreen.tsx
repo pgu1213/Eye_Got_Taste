@@ -33,14 +33,21 @@ export function AuthScreen({ mode }: { mode: "login" | "signup" }) {
     setBusy(true);
     try {
       const body = { email: email.trim(), password };
-      if (mode === "login") await unwrap(api.POST("/api/v1/auth/login", { body }));
+      if (mode === "login")
+        await unwrap(api.POST("/api/v1/auth/login", { body }));
       else await unwrap(api.POST("/api/v1/auth/signup", { body }));
       await refreshMe();
       router.push(safeNext());
     } catch (x) {
       const f = toFailure(x);
-      setError(f.status === 0 ? t("state.offline") : tMaybe(`auth.${f.code}`, f.message));
-      setField(f.code === "invalid_email" || f.code === "email_taken" ? "email" : null);
+      setError(
+        f.status === 0
+          ? t("state.offline")
+          : tMaybe(`auth.${f.code}`, f.message),
+      );
+      setField(
+        f.code === "invalid_email" || f.code === "email_taken" ? "email" : null,
+      );
       setBusy(false);
     }
   };
@@ -50,7 +57,9 @@ export function AuthScreen({ mode }: { mode: "login" | "signup" }) {
     <div className="wrap auth">
       <header className="page-head">
         <h1>{title}</h1>
-        <p className="lead">{mode === "login" ? t("auth.loginNote") : t("auth.signupNote")}</p>
+        <p className="lead">
+          {mode === "login" ? t("auth.loginNote") : t("auth.signupNote")}
+        </p>
       </header>
       <form className="auth__form" onSubmit={onSubmit} noValidate>
         <div className="field">
@@ -74,7 +83,9 @@ export function AuthScreen({ mode }: { mode: "login" | "signup" }) {
             id="password"
             className="input"
             type="password"
-            autoComplete={mode === "login" ? "current-password" : "new-password"}
+            autoComplete={
+              mode === "login" ? "current-password" : "new-password"
+            }
             required
             minLength={8}
             value={password}
@@ -93,7 +104,11 @@ export function AuthScreen({ mode }: { mode: "login" | "signup" }) {
           </p>
         ) : null}
         <button type="submit" className="btn btn--block" disabled={busy}>
-          {busy ? t("auth.working") : mode === "login" ? t("auth.loginSubmit") : t("auth.signupSubmit")}
+          {busy
+            ? t("auth.working")
+            : mode === "login"
+              ? t("auth.loginSubmit")
+              : t("auth.signupSubmit")}
         </button>
         <p className="auth__switch">
           {mode === "login" ? (

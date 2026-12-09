@@ -2,12 +2,30 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { type FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { type ApiFailure, api, type Schemas, toFailure, unwrap } from "@/api/client";
+import {
+  type FormEvent,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import {
+  type ApiFailure,
+  api,
+  type Schemas,
+  toFailure,
+  unwrap,
+} from "@/api/client";
 import { Progress } from "@/components/EvalShell";
 import { Icon } from "@/components/Icon";
 import { RefImage } from "@/components/RefImage";
-import { EmptyState, ErrorState, InlineError, Loading } from "@/components/States";
+import {
+  EmptyState,
+  ErrorState,
+  InlineError,
+  Loading,
+} from "@/components/States";
 import { useToast } from "@/components/Toast";
 import { type MsgKey, t } from "@/lib/i18n";
 
@@ -17,14 +35,25 @@ type Chip = Schemas["ChipOut"];
 type Resp = Schemas["ResponseOut"];
 
 const SCALE = [-2, -1, 0, 1, 2] as const;
-const FLAG_REASONS = ["flagInappropriate", "flagBroken", "flagRights", "flagOther"] as const;
+const FLAG_REASONS = [
+  "flagInappropriate",
+  "flagBroken",
+  "flagRights",
+  "flagOther",
+] as const;
 
-const chipKey = (c: { attribute: string; pole: string }) => `${c.attribute}|${c.pole}`;
+const chipKey = (c: { attribute: string; pole: string }) =>
+  `${c.attribute}|${c.pole}`;
 
 function isTyping(el: EventTarget | null): boolean {
   if (!(el instanceof HTMLElement)) return false;
   const tag = el.tagName;
-  return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || el.isContentEditable;
+  return (
+    tag === "INPUT" ||
+    tag === "TEXTAREA" ||
+    tag === "SELECT" ||
+    el.isContentEditable
+  );
 }
 
 export function RateScreen({
@@ -44,10 +73,15 @@ export function RateScreen({
   const [rating, setRating] = useState<number | null>(null);
   const [picked, setPicked] = useState<Set<string>>(new Set());
   const [freeText, setFreeText] = useState("");
-  const [imgState, setImgState] = useState<"loading" | "loaded" | "error">("loading");
+  const [imgState, setImgState] = useState<"loading" | "loaded" | "error">(
+    "loading",
+  );
   const [flagOpen, setFlagOpen] = useState(false);
-  const [flagReason, setFlagReason] = useState<(typeof FLAG_REASONS)[number]>("flagInappropriate");
-  const [edit, setEdit] = useState<{ list: Resp[]; index: number } | null>(null);
+  const [flagReason, setFlagReason] =
+    useState<(typeof FLAG_REASONS)[number]>("flagInappropriate");
+  const [edit, setEdit] = useState<{ list: Resp[]; index: number } | null>(
+    null,
+  );
   const [finishing, setFinishing] = useState(false);
   const [ledger, setLedger] = useState<Resp[]>([]);
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -62,8 +96,16 @@ export function RateScreen({
 
   const loadCurrent = useCallback(async () => {
     const [s, n] = await Promise.all([
-      unwrap(api.GET("/api/v1/sessions/{session_id}", { params: { path: { session_id: sessionId } } })),
-      unwrap(api.GET("/api/v1/sessions/{session_id}/next", { params: { path: { session_id: sessionId } } })),
+      unwrap(
+        api.GET("/api/v1/sessions/{session_id}", {
+          params: { path: { session_id: sessionId } },
+        }),
+      ),
+      unwrap(
+        api.GET("/api/v1/sessions/{session_id}/next", {
+          params: { path: { session_id: sessionId } },
+        }),
+      ),
     ]);
     if (s.state !== "finished" && n.kind === "pair") {
       setItem(null);
@@ -88,8 +130,14 @@ export function RateScreen({
   }, [loadCurrent]);
 
   const current: Resp | null = edit ? (edit.list[edit.index] ?? null) : null;
-  const image = current ? current.image : item?.kind === "reference" ? item.reference : null;
-  const chips: Chip[] = (current ? current.chips : item?.kind === "reference" ? item.chips : []) ?? [];
+  const image = current
+    ? current.image
+    : item?.kind === "reference"
+      ? item.reference
+      : null;
+  const chips: Chip[] =
+    (current ? current.chips : item?.kind === "reference" ? item.chips : []) ??
+    [];
 
   const handleFailure = useCallback(
     async (e: unknown) => {
@@ -116,7 +164,10 @@ export function RateScreen({
   }, [loadCurrent, resetAnswer]);
 
   const reasonsBody = useCallback(
-    () => chips.filter((c) => picked.has(chipKey(c))).map((c) => ({ attribute: c.attribute, pole: c.pole })),
+    () =>
+      chips
+        .filter((c) => picked.has(chipKey(c)))
+        .map((c) => ({ attribute: c.attribute, pole: c.pole })),
     [chips, picked],
   );
 
@@ -128,8 +179,14 @@ export function RateScreen({
       if (current) {
         await unwrap(
           api.PUT("/api/v1/sessions/{session_id}/responses/{response_id}", {
-            params: { path: { session_id: sessionId, response_id: current.id } },
-            body: { rating, reasons: reasonsBody(), free_text: freeText.trim() || null },
+            params: {
+              path: { session_id: sessionId, response_id: current.id },
+            },
+            body: {
+              rating,
+              reasons: reasonsBody(),
+              free_text: freeText.trim() || null,
+            },
           }),
         );
         setEdit(null);
@@ -154,7 +211,17 @@ export function RateScreen({
     } finally {
       setBusy(false);
     }
-  }, [afterAnswer, busy, current, freeText, handleFailure, item, rating, reasonsBody, sessionId]);
+  }, [
+    afterAnswer,
+    busy,
+    current,
+    freeText,
+    handleFailure,
+    item,
+    rating,
+    reasonsBody,
+    sessionId,
+  ]);
 
   const skip = useCallback(async () => {
     if (busy || edit || item?.kind !== "reference" || !item.reference) return;
@@ -184,7 +251,10 @@ export function RateScreen({
         : (
             await unwrap(
               api.GET("/api/v1/sessions/{session_id}/history", {
-                params: { path: { session_id: sessionId }, query: { limit: 20 } },
+                params: {
+                  path: { session_id: sessionId },
+                  query: { limit: 20 },
+                },
               }),
             )
           ).items;
@@ -264,9 +334,13 @@ export function RateScreen({
     setFinishing(true);
     try {
       const out = await unwrap(
-        api.POST("/api/v1/sessions/{session_id}/finish", { params: { path: { session_id: sessionId } } }),
+        api.POST("/api/v1/sessions/{session_id}/finish", {
+          params: { path: { session_id: sessionId } },
+        }),
       );
-      router.push(out.profile_version_id ? `/p/${out.profile_version_id}` : "/me");
+      router.push(
+        out.profile_version_id ? `/p/${out.profile_version_id}` : "/me",
+      );
     } catch (e) {
       setFinishing(false);
       setInline(toFailure(e));
@@ -290,7 +364,10 @@ export function RateScreen({
         return;
       }
       if (e.key === "Enter") {
-        const onOtherControl = target && target.closest("button, a, summary") && !target.closest(".scale__btn");
+        const onOtherControl =
+          target &&
+          target.closest("button, a, summary") &&
+          !target.closest(".scale__btn");
         if (onOtherControl) return;
         e.preventDefault();
         void submit();
@@ -316,14 +393,24 @@ export function RateScreen({
   };
 
   const guidance = session?.guidance;
-  const ratingLabel = useMemo(() => (rating === null ? null : t(`rate.s${rating}` as MsgKey)), [rating]);
+  const ratingLabel = useMemo(
+    () => (rating === null ? null : t(`rate.s${rating}` as MsgKey)),
+    [rating],
+  );
 
   if (fatal) {
     if (fatal.code === "session_finished") {
       return (
         <div className="wrap">
           <EmptyState as="h1" title={t("rate.sessionFinished")}>
-            <Link className="btn" href={session?.finished_version_id ? `/p/${session.finished_version_id}` : "/me"}>
+            <Link
+              className="btn"
+              href={
+                session?.finished_version_id
+                  ? `/p/${session.finished_version_id}`
+                  : "/me"
+              }
+            >
               {t("rate.toCollection")}
             </Link>
           </EmptyState>
@@ -367,7 +454,14 @@ export function RateScreen({
     return (
       <div className="wrap">
         <EmptyState as="h1" title={t("rate.sessionFinished")}>
-          <Link className="btn" href={session.finished_version_id ? `/p/${session.finished_version_id}` : "/me"}>
+          <Link
+            className="btn"
+            href={
+              session.finished_version_id
+                ? `/p/${session.finished_version_id}`
+                : "/me"
+            }
+          >
             {t("rate.toCollection")}
           </Link>
         </EmptyState>
@@ -376,13 +470,22 @@ export function RateScreen({
   }
 
   const progress = (
-    <Progress ratings={session.counts.ratings} min={session.finish_min_ratings} limit={session.rating_limit} />
+    <Progress
+      ratings={session.counts.ratings}
+      min={session.finish_min_ratings}
+      limit={session.rating_limit}
+    />
   );
 
   const endActions = (
     <div className="actions">
       {guidance?.finish_available ? (
-        <button type="button" className="btn" onClick={finish} disabled={finishing}>
+        <button
+          type="button"
+          className="btn"
+          onClick={finish}
+          disabled={finishing}
+        >
           {finishing ? t("rate.finishing") : t("rate.finishGo")}
         </button>
       ) : null}
@@ -412,12 +515,19 @@ export function RateScreen({
 
   const credit = image ? (
     image.source_url ? (
-      <a className="rate__credit" href={image.source_url} target="_blank" rel="noreferrer">
+      <a
+        className="rate__credit"
+        href={image.source_url}
+        target="_blank"
+        rel="noreferrer"
+      >
         {t("rate.source", { name: image.source ?? image.id })}
         <Icon name="external" />
       </a>
     ) : (
-      <span className="rate__credit">{t("rate.source", { name: image.source ?? image.id })}</span>
+      <span className="rate__credit">
+        {t("rate.source", { name: image.source ?? image.id })}
+      </span>
     )
   ) : null;
 
@@ -468,10 +578,19 @@ export function RateScreen({
             ))}
           </fieldset>
           <div className="actions">
-            <button type="button" className="btn btn--sm" onClick={sendFlag} disabled={busy}>
+            <button
+              type="button"
+              className="btn btn--sm"
+              onClick={sendFlag}
+              disabled={busy}
+            >
               {t("rate.flagSend")}
             </button>
-            <button type="button" className="btn btn--ghost btn--sm" onClick={() => setFlagOpen(false)}>
+            <button
+              type="button"
+              className="btn btn--ghost btn--sm"
+              onClick={() => setFlagOpen(false)}
+            >
               {t("rate.flagCancel")}
             </button>
           </div>
@@ -483,7 +602,11 @@ export function RateScreen({
   const editNote = edit ? (
     <div className="eval-note" role="status">
       <strong>{t("rate.editing")}</strong>
-      <span>{current?.kind === "skip" ? t("rate.editSkipped") : t("rate.editingBody")}</span>
+      <span>
+        {current?.kind === "skip"
+          ? t("rate.editSkipped")
+          : t("rate.editingBody")}
+      </span>
     </div>
   ) : null;
 
@@ -506,7 +629,9 @@ export function RateScreen({
             onClick={() => setRating(v)}
             disabled={imgState === "error" && !edit}
           >
-            <span className="scale__value">{v > 0 ? `+${v}` : v < 0 ? `−${-v}` : "0"}</span>
+            <span className="scale__value">
+              {v > 0 ? `+${v}` : v < 0 ? `−${-v}` : "0"}
+            </span>
             <span className="scale__label">{t(`rate.s${v}` as MsgKey)}</span>
             <span className="scale__key" aria-hidden="true">
               {i + 1}
@@ -566,7 +691,11 @@ export function RateScreen({
 
   const actions = (
     <div className="rate__actions">
-      <button type="submit" className="btn btn--block" disabled={rating === null || busy}>
+      <button
+        type="submit"
+        className="btn btn--block"
+        disabled={rating === null || busy}
+      >
         {edit
           ? t("rate.editSave")
           : rating !== null && picked.size === 0 && !freeText.trim()
@@ -578,10 +707,19 @@ export function RateScreen({
       <div className="rate__secondary">
         {edit ? (
           <>
-            <button type="button" className="btn btn--ghost btn--sm" onClick={cancelEdit}>
+            <button
+              type="button"
+              className="btn btn--ghost btn--sm"
+              onClick={cancelEdit}
+            >
               {t("rate.editCancel")}
             </button>
-            <button type="button" className="btn btn--quiet btn--sm" onClick={openEdit} disabled={busy}>
+            <button
+              type="button"
+              className="btn btn--quiet btn--sm"
+              onClick={openEdit}
+              disabled={busy}
+            >
               <Icon name="arrowLeft" />
               {t("rate.back")}
             </button>
@@ -597,7 +735,12 @@ export function RateScreen({
               {t("rate.skip")}
               <kbd aria-hidden="true">S</kbd>
             </button>
-            <button type="button" className="btn btn--quiet btn--sm" onClick={openEdit} disabled={busy}>
+            <button
+              type="button"
+              className="btn btn--quiet btn--sm"
+              onClick={openEdit}
+              disabled={busy}
+            >
               <Icon name="arrowLeft" />
               {t("rate.back")}
             </button>
@@ -645,8 +788,16 @@ export function RateScreen({
     return (
       <div className="wrap">
         <div className="rate__progress-row">{progress}</div>
-        <form className="rate rate--ledger" onSubmit={onSubmit} aria-busy={busy}>
-          <Ledger items={ledger} activeId={current?.id ?? null} onPick={(i) => void openEditAt(i)} />
+        <form
+          className="rate rate--ledger"
+          onSubmit={onSubmit}
+          aria-busy={busy}
+        >
+          <Ledger
+            items={ledger}
+            activeId={current?.id ?? null}
+            onPick={(i) => void openEditAt(i)}
+          />
           {stage}
           <div className="rate__panel">
             {editNote}
@@ -707,8 +858,16 @@ function Ledger({
                   aria-current={activeId === r.id ? "true" : undefined}
                   onClick={() => onPick(i)}
                 >
-                  <img src={r.image.url_480} alt="" width={48} height={48} loading="lazy" />
-                  <span className="ledger__seq">{String(r.seq).padStart(3, "0")}</span>
+                  <img
+                    src={r.image.url_480}
+                    alt=""
+                    width={48}
+                    height={48}
+                    loading="lazy"
+                  />
+                  <span className="ledger__seq">
+                    {String(r.seq).padStart(3, "0")}
+                  </span>
                   <span className="ledger__val">
                     {r.kind === "skip"
                       ? t("rate.ledgerSkip")

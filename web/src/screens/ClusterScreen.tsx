@@ -9,7 +9,13 @@ import { StatusTag, StrengthTag, TierTag } from "@/components/Tags";
 import { fmtNum, fmtSigned, t } from "@/lib/i18n";
 import { useResource } from "@/lib/useResource";
 
-export function ClusterScreen({ versionId, clusterId }: { versionId: string; clusterId: string }) {
+export function ClusterScreen({
+  versionId,
+  clusterId,
+}: {
+  versionId: string;
+  clusterId: string;
+}) {
   const data = useResource(
     () =>
       unwrap(
@@ -62,12 +68,19 @@ export function ClusterScreen({ versionId, clusterId }: { versionId: string; clu
         <div className="tag-row">
           <StrengthTag value={c.display_tier} />
           <StatusTag value={c.status} />
-          {avoid ? <span className="tag">{t("collection.avoidTitle")}</span> : null}
-          {c.carried_over ? <span className="tag">{t("collection.carried")}</span> : null}
-          {c.ai_only ? <span className="tag tag--tier-A">{t("collection.aiOnly")}</span> : null}
+          {avoid ? (
+            <span className="tag">{t("collection.avoidTitle")}</span>
+          ) : null}
+          {c.carried_over ? (
+            <span className="tag">{t("collection.carried")}</span>
+          ) : null}
+          {c.ai_only ? (
+            <span className="tag tag--tier-A">{t("collection.aiOnly")}</span>
+          ) : null}
         </div>
         <p className="page-head__meta mono">
-          {t("collection.size", { n: c.size })} · {t("collection.stability", { v: fmtNum(c.stability) })}
+          {t("collection.size", { n: c.size })} ·{" "}
+          {t("collection.stability", { v: fmtNum(c.stability) })}
         </p>
       </header>
 
@@ -85,7 +98,10 @@ export function ClusterScreen({ versionId, clusterId }: { versionId: string; clu
                   {avoid ? (
                     a.pole_label.ko
                   ) : (
-                    <span className="mark mark--draw" style={{ ["--i" as string]: i }}>
+                    <span
+                      className="mark mark--draw"
+                      style={{ ["--i" as string]: i }}
+                    >
                       {a.pole_label.ko}
                     </span>
                   )}{" "}
@@ -93,7 +109,9 @@ export function ClusterScreen({ versionId, clusterId }: { versionId: string; clu
                 </span>
               </div>
               <div className="evidence-row__facts mono">
-                <span>{t("cluster.agree", { pct: Math.round(a.agree_share * 100) })}</span>
+                <span>
+                  {t("cluster.agree", { pct: Math.round(a.agree_share * 100) })}
+                </span>
                 <span>{t("cluster.effect", { v: fmtNum(a.effect) })}</span>
                 <span>{t("cluster.basis", { n: a.n })}</span>
               </div>
@@ -102,7 +120,10 @@ export function ClusterScreen({ versionId, clusterId }: { versionId: string; clu
                 <a href="#evidence" className="evidence-row__link">
                   {t("cluster.seeEvidence")}
                 </a>
-                <Link className="evidence-row__link" href={`/concept/${encodeURIComponent(a.id)}`}>
+                <Link
+                  className="evidence-row__link"
+                  href={`/concept/${encodeURIComponent(a.id)}`}
+                >
                   {t("cluster.concept")}
                 </Link>
               </div>
@@ -111,7 +132,12 @@ export function ClusterScreen({ versionId, clusterId }: { versionId: string; clu
         </ul>
       </section>
 
-      <section className="section" id="evidence" aria-labelledby="evidence-title" tabIndex={-1}>
+      <section
+        className="section"
+        id="evidence"
+        aria-labelledby="evidence-title"
+        tabIndex={-1}
+      >
         <header>
           <h2 id="evidence-title">{t("cluster.evidence")}</h2>
           <p>{t("cluster.evidenceLead")}</p>
@@ -119,7 +145,13 @@ export function ClusterScreen({ versionId, clusterId }: { versionId: string; clu
         <ul className="evidence-grid">
           {d.members.map((m, j) => (
             <li key={m.image.id}>
-              <RefImage image={m.image} alt={t("cluster.imageAlt", { j: j + 1, v: fmtSigned(m.rating) })} />
+              <RefImage
+                image={m.image}
+                alt={t("cluster.imageAlt", {
+                  j: j + 1,
+                  v: fmtSigned(m.rating),
+                })}
+              />
               <span className="evidence-grid__cap mono">
                 {t("cluster.rating", { v: fmtSigned(m.rating) })}
                 <span className="muted">{m.image.id}</span>
@@ -143,9 +175,13 @@ export function ClusterScreen({ versionId, clusterId }: { versionId: string; clu
                 <li key={`${r.attribute}-${r.pole}`}>
                   <span>{r.pole_label.ko}</span>
                   <span className="count-list__bar" aria-hidden="true">
-                    <span style={{ width: `${(r.count / maxReason) * 100}%` }} />
+                    <span
+                      style={{ width: `${(r.count / maxReason) * 100}%` }}
+                    />
                   </span>
-                  <span className="mono">{t("cluster.times", { n: r.count })}</span>
+                  <span className="mono">
+                    {t("cluster.times", { n: r.count })}
+                  </span>
                 </li>
               ))}
             </ul>
@@ -166,7 +202,9 @@ export function ClusterScreen({ versionId, clusterId }: { versionId: string; clu
                   <span className="count-list__bar" aria-hidden="true">
                     <span style={{ width: `${(r.count / maxPair) * 100}%` }} />
                   </span>
-                  <span className="mono">{t("cluster.times", { n: r.count })}</span>
+                  <span className="mono">
+                    {t("cluster.times", { n: r.count })}
+                  </span>
                 </li>
               ))}
             </ul>
@@ -187,20 +225,33 @@ export function ClusterScreen({ versionId, clusterId }: { versionId: string; clu
               <li key={s.id}>
                 <div className="style-list__head">
                   <h3>
-                    <Link href={`/concept/${encodeURIComponent(s.id)}`}>{s.label.ko}</Link>
+                    <Link href={`/concept/${encodeURIComponent(s.id)}`}>
+                      {s.label.ko}
+                    </Link>
                   </h3>
                   <span className="detail__en">{s.label.en}</span>
                 </div>
                 <p className="mono style-list__count">
-                  {t("cluster.styleCount", { members: s.members, n: s.members_with_term })}
+                  {t("cluster.styleCount", {
+                    members: s.members,
+                    n: s.members_with_term,
+                  })}
                 </p>
                 <p>{s.evidence.ko}</p>
                 <div className="actions">
-                  <Link className="btn btn--ghost btn--sm" href={`/concept/${encodeURIComponent(s.id)}`}>
+                  <Link
+                    className="btn btn--ghost btn--sm"
+                    href={`/concept/${encodeURIComponent(s.id)}`}
+                  >
                     {t("cluster.concept")}
                   </Link>
                   {s.aat_url ? (
-                    <a className="btn btn--quiet btn--sm" href={s.aat_url} target="_blank" rel="noreferrer">
+                    <a
+                      className="btn btn--quiet btn--sm"
+                      href={s.aat_url}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
                       {t("cluster.aat")}
                       <Icon name="external" />
                     </a>

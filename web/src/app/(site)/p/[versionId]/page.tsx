@@ -14,6 +14,7 @@ export default async function Page({
 }) {
   const { versionId } = await params;
   const { alt } = await searchParams;
-  const layout = alt === "index" ? "index" : alt === "field" ? "field" : "plates";
+  const layout =
+    alt === "index" ? "index" : alt === "field" ? "field" : "plates";
   return <CollectionScreen versionId={versionId} layout={layout} />;
 }

@@ -1,10 +1,21 @@
 "use client";
 
 import { useState } from "react";
-import { type ApiFailure, api, type Schemas, toFailure, unwrap } from "@/api/client";
+import {
+  type ApiFailure,
+  api,
+  type Schemas,
+  toFailure,
+  unwrap,
+} from "@/api/client";
 import { Icon } from "@/components/Icon";
 import { RefImage } from "@/components/RefImage";
-import { EmptyState, ErrorState, InlineError, Loading } from "@/components/States";
+import {
+  EmptyState,
+  ErrorState,
+  InlineError,
+  Loading,
+} from "@/components/States";
 import { TierTag } from "@/components/Tags";
 import { useToast } from "@/components/Toast";
 import { t } from "@/lib/i18n";
@@ -32,7 +43,9 @@ function Row({ r, onChange }: { r: Ref; onChange: (r: Ref) => void }) {
         );
       } else {
         await unwrap(
-          api.POST("/api/v1/admin/references/{reference_id}/restore", { params: { path: { reference_id: r.id } } }),
+          api.POST("/api/v1/admin/references/{reference_id}/restore", {
+            params: { path: { reference_id: r.id } },
+          }),
         );
       }
       onChange({ ...r, excluded: kind === "exclude" });
@@ -59,9 +72,17 @@ function Row({ r, onChange }: { r: Ref; onChange: (r: Ref) => void }) {
         <div className="tag-row">
           <span className="tag">{r.license}</span>
           <span className="tag">{r.stratum}</span>
-          {!r.displayable ? <span className="tag">{t("admin.notDisplayable")}</span> : null}
-          {r.excluded ? <span className="tag tag--solid">{t("admin.excludedOnly")}</span> : null}
-          {r.flags ? <span className="tag tag--solid">{t("admin.flags", { n: r.flags })}</span> : null}
+          {!r.displayable ? (
+            <span className="tag">{t("admin.notDisplayable")}</span>
+          ) : null}
+          {r.excluded ? (
+            <span className="tag tag--solid">{t("admin.excludedOnly")}</span>
+          ) : null}
+          {r.flags ? (
+            <span className="tag tag--solid">
+              {t("admin.flags", { n: r.flags })}
+            </span>
+          ) : null}
         </div>
         <details className="admin-ref__attrs">
           <summary className="mono">{r.id}</summary>
@@ -69,7 +90,9 @@ function Row({ r, onChange }: { r: Ref; onChange: (r: Ref) => void }) {
             {r.attributes.map((a) => (
               <li key={String(a.id)}>
                 <span className="mono">{String(a.id)}</span>
-                <span className="mono">{a.value === null ? "-" : String(a.value)}</span>
+                <span className="mono">
+                  {a.value === null ? "-" : String(a.value)}
+                </span>
                 <TierTag tier={String(a.tier)} />
               </li>
             ))}
@@ -77,7 +100,12 @@ function Row({ r, onChange }: { r: Ref; onChange: (r: Ref) => void }) {
         </details>
         {r.excluded ? (
           <div className="actions">
-            <button type="button" className="btn btn--ghost btn--sm" disabled={busy} onClick={() => act("restore")}>
+            <button
+              type="button"
+              className="btn btn--ghost btn--sm"
+              disabled={busy}
+              onClick={() => act("restore")}
+            >
               {t("admin.restore")}
             </button>
           </div>
@@ -85,7 +113,12 @@ function Row({ r, onChange }: { r: Ref; onChange: (r: Ref) => void }) {
           <div className="admin-ref__exclude">
             <div className="field">
               <label htmlFor={rid}>{t("admin.excludeReason")}</label>
-              <input id={rid} className="input" value={reason} onChange={(e) => setReason(e.target.value)} />
+              <input
+                id={rid}
+                className="input"
+                value={reason}
+                onChange={(e) => setReason(e.target.value)}
+              />
             </div>
             <button
               type="button"
@@ -110,7 +143,9 @@ export function AdminReferences() {
     () =>
       unwrap(
         api.GET("/api/v1/admin/references", {
-          params: { query: { offset, limit: LIMIT, filter: filter || undefined } },
+          params: {
+            query: { offset, limit: LIMIT, filter: filter || undefined },
+          },
         }),
       ),
     [filter, offset],
@@ -154,7 +189,10 @@ export function AdminReferences() {
                 key={r.id}
                 r={r}
                 onChange={(n) =>
-                  data.set({ ...data.data, items: data.data.items.map((x) => (x.id === n.id ? n : x)) })
+                  data.set({
+                    ...data.data,
+                    items: data.data.items.map((x) => (x.id === n.id ? n : x)),
+                  })
                 }
               />
             ))}

@@ -12,7 +12,13 @@ import { Markdown } from "@/components/Markdown";
 import { TierTag } from "@/components/Tags";
 import { useToast } from "@/components/Toast";
 import { fmtDate, t } from "@/lib/i18n";
-import { asRow, Briefs, EvidenceTable, Preview, ValidationList } from "@/screens/GuideScreen";
+import {
+  asRow,
+  Briefs,
+  EvidenceTable,
+  Preview,
+  ValidationList,
+} from "@/screens/GuideScreen";
 
 type Guide = Schemas["GuideOut"];
 type TitleOf = (id: string | null) => string;
@@ -35,17 +41,25 @@ function Head({ guide, titleOf }: { guide: Guide; titleOf: TitleOf }) {
         <h2 className="gx-head__title">
           {titleOf(guide.primary_cluster_id)}
           {guide.secondary_cluster_id ? (
-            <span className="gx-head__plus"> + {titleOf(guide.secondary_cluster_id)}</span>
+            <span className="gx-head__plus">
+              {" "}
+              + {titleOf(guide.secondary_cluster_id)}
+            </span>
           ) : null}
         </h2>
         <p className="gx-head__meta mono">
-          웹·앱 · {t("guide.kb", { v: guide.kb_version })} · {fmtDate(guide.created_at)} ·{" "}
+          웹·앱 · {t("guide.kb", { v: guide.kb_version })} ·{" "}
+          {fmtDate(guide.created_at)} ·{" "}
           {passed ? "검증 6개 통과" : "검증 실패 있음"}
         </p>
       </div>
       <div className="gx-head__actions">
         <CopyBrief guide={guide} />
-        <a className="btn btn--ghost" href={`/api/v1/guides/${guide.id}/tokens?format=css`} download>
+        <a
+          className="btn btn--ghost"
+          href={`/api/v1/guides/${guide.id}/tokens?format=css`}
+          download
+        >
           <Icon name="download" />
           {t("guide.css")}
         </a>
@@ -62,7 +76,10 @@ function CopyBrief({ guide }: { guide: Guide }) {
     try {
       const b = await unwrap(
         api.GET("/api/v1/guides/{guide_id}/brief", {
-          params: { path: { guide_id: guide.id }, query: { target: "ai", lang: "ko" } },
+          params: {
+            path: { guide_id: guide.id },
+            query: { target: "ai", lang: "ko" },
+          },
         }),
       );
       await navigator.clipboard.writeText(b.text);
@@ -87,10 +104,11 @@ function Summary({ guide }: { guide: Guide }) {
   const colors = rows.filter((r) => r.type === "color");
   const pick = (k: string) => rows.find((r) => r.token === k)?.value ?? "-";
   const refs = [...new Set(rows.flatMap((r) => r.references))].slice(0, 8);
-  const attrs = [...new Map(rows.flatMap((r) => r.attributes).map((a) => [`${a.id}`, a] as const)).values()].slice(
-    0,
-    6,
-  );
+  const attrs = [
+    ...new Map(
+      rows.flatMap((r) => r.attributes).map((a) => [`${a.id}`, a] as const),
+    ).values(),
+  ].slice(0, 6);
   return (
     <div className="gx-sum">
       <section className="gx-sum__block" aria-labelledby="sum-color">
@@ -98,9 +116,15 @@ function Summary({ guide }: { guide: Guide }) {
         <ul className="gx-swatches">
           {colors.map((c) => (
             <li key={c.token}>
-              <span className="gx-swatch" style={{ background: c.value }} aria-hidden="true" />
+              <span
+                className="gx-swatch"
+                style={{ background: c.value }}
+                aria-hidden="true"
+              />
               <span className="mono">{c.value}</span>
-              <span className="gx-swatch__role">{ROLE[c.token] ?? c.token}</span>
+              <span className="gx-swatch__role">
+                {ROLE[c.token] ?? c.token}
+              </span>
             </li>
           ))}
         </ul>
@@ -111,7 +135,8 @@ function Summary({ guide }: { guide: Guide }) {
           <div>
             <dt>제목</dt>
             <dd>
-              {pick("font.family-display").split(",")[0]} · {pick("type.display")}
+              {pick("font.family-display").split(",")[0]} ·{" "}
+              {pick("type.display")}
             </dd>
           </div>
           <div>
@@ -166,7 +191,11 @@ function Summary({ guide }: { guide: Guide }) {
             {refs.map((id) => (
               <li key={id}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={`/api/v1/media/${encodeURIComponent(id)}?w=480`} alt={id} loading="lazy" />
+                <img
+                  src={`/api/v1/media/${encodeURIComponent(id)}?w=480`}
+                  alt={id}
+                  loading="lazy"
+                />
               </li>
             ))}
           </ul>
@@ -179,11 +208,19 @@ function Summary({ guide }: { guide: Guide }) {
 function Downloads({ guide }: { guide: Guide }) {
   return (
     <div className="actions">
-      <a className="btn btn--ghost" href={`/api/v1/guides/${guide.id}/tokens?format=dtcg`} download>
+      <a
+        className="btn btn--ghost"
+        href={`/api/v1/guides/${guide.id}/tokens?format=dtcg`}
+        download
+      >
         <Icon name="download" />
         {t("guide.dtcg")}
       </a>
-      <a className="btn btn--ghost" href={`/api/v1/guides/${guide.id}/tokens?format=css`} download>
+      <a
+        className="btn btn--ghost"
+        href={`/api/v1/guides/${guide.id}/tokens?format=css`}
+        download
+      >
         <Icon name="download" />
         {t("guide.css")}
       </a>
@@ -201,13 +238,22 @@ const TABS = [
 ] as const;
 type Tab = (typeof TABS)[number][0];
 
-export function GuideTabs({ guide, titleOf }: { guide: Guide; titleOf: TitleOf }) {
+export function GuideTabs({
+  guide,
+  titleOf,
+}: {
+  guide: Guide;
+  titleOf: TitleOf;
+}) {
   const [tab, setTab] = useState<Tab>("sum");
   const onKey = (e: KeyboardEvent<HTMLButtonElement>) => {
     if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
     e.preventDefault();
     const i = TABS.findIndex(([k]) => k === tab);
-    const n = TABS[(i + (e.key === "ArrowRight" ? 1 : TABS.length - 1)) % TABS.length]?.[0] ?? "sum";
+    const n =
+      TABS[
+        (i + (e.key === "ArrowRight" ? 1 : TABS.length - 1)) % TABS.length
+      ]?.[0] ?? "sum";
     setTab(n);
     document.getElementById(`gx-tab-${n}`)?.focus();
   };
@@ -232,7 +278,12 @@ export function GuideTabs({ guide, titleOf }: { guide: Guide; titleOf: TitleOf }
           </button>
         ))}
       </div>
-      <div id="gx-panel" role="tabpanel" aria-labelledby={`gx-tab-${tab}`} className="gx-panel">
+      <div
+        id="gx-panel"
+        role="tabpanel"
+        aria-labelledby={`gx-tab-${tab}`}
+        className="gx-panel"
+      >
         {tab === "sum" ? <Summary guide={guide} /> : null}
         {tab === "pv" ? <Preview guide={guide} /> : null}
         {tab === "brief" ? <Briefs guide={guide} /> : null}
@@ -244,7 +295,13 @@ export function GuideTabs({ guide, titleOf }: { guide: Guide; titleOf: TitleOf }
 }
 
 /* ---- G-B 명세서 펼침면 ------------------------------------------------- */
-export function GuideSpread({ guide, titleOf }: { guide: Guide; titleOf: TitleOf }) {
+export function GuideSpread({
+  guide,
+  titleOf,
+}: {
+  guide: Guide;
+  titleOf: TitleOf;
+}) {
   return (
     <div className="gx gx--spread">
       <Head guide={guide} titleOf={titleOf} />
@@ -281,7 +338,13 @@ export function GuideSpread({ guide, titleOf }: { guide: Guide; titleOf: TitleOf
 }
 
 /* ---- G-C 요청서 먼저 ---------------------------------------------------- */
-export function GuideRequestFirst({ guide, titleOf }: { guide: Guide; titleOf: TitleOf }) {
+export function GuideRequestFirst({
+  guide,
+  titleOf,
+}: {
+  guide: Guide;
+  titleOf: TitleOf;
+}) {
   return (
     <div className="gx gx--request">
       <header className="gx-head gx-head--plain">
@@ -289,11 +352,15 @@ export function GuideRequestFirst({ guide, titleOf }: { guide: Guide; titleOf: T
           <h2 className="gx-head__title">
             {titleOf(guide.primary_cluster_id)}
             {guide.secondary_cluster_id ? (
-              <span className="gx-head__plus"> + {titleOf(guide.secondary_cluster_id)}</span>
+              <span className="gx-head__plus">
+                {" "}
+                + {titleOf(guide.secondary_cluster_id)}
+              </span>
             ) : null}
           </h2>
           <p className="gx-head__meta mono">
-            웹·앱 · {t("guide.kb", { v: guide.kb_version })} · {fmtDate(guide.created_at)}
+            웹·앱 · {t("guide.kb", { v: guide.kb_version })} ·{" "}
+            {fmtDate(guide.created_at)}
           </p>
         </div>
       </header>

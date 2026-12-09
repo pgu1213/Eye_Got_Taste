@@ -60,9 +60,14 @@ export function ReviewScreen({ versionId }: { versionId: string }) {
 
   const { version, diff } = data.data;
   const isDraft = diff.status === "draft";
-  const decisionOf = (id: string, def: Decision, saved?: Decision | null): Decision =>
-    isDraft ? (choices[id] ?? def) : (saved ?? def);
-  const accepted = diff.items.filter((i) => decisionOf(i.id, i.default_decision, i.decision) === "accept").length;
+  const decisionOf = (
+    id: string,
+    def: Decision,
+    saved?: Decision | null,
+  ): Decision => (isDraft ? (choices[id] ?? def) : (saved ?? def));
+  const accepted = diff.items.filter(
+    (i) => decisionOf(i.id, i.default_decision, i.decision) === "accept",
+  ).length;
 
   const decide = async (decision: "approve" | "reject") => {
     setBusy(true);
@@ -75,13 +80,18 @@ export function ReviewScreen({ versionId }: { versionId: string }) {
             decision,
             items:
               decision === "approve"
-                ? diff.items.map((i) => ({ id: i.id, decision: decisionOf(i.id, i.default_decision) }))
+                ? diff.items.map((i) => ({
+                    id: i.id,
+                    decision: decisionOf(i.id, i.default_decision),
+                  }))
                 : [],
           },
         }),
       );
       await refreshMe();
-      toast(decision === "approve" ? t("status.approved") : t("status.rejected"));
+      toast(
+        decision === "approve" ? t("status.approved") : t("status.rejected"),
+      );
       router.push(`/p/${versionId}`);
     } catch (e) {
       setErr(toFailure(e));
@@ -122,18 +132,34 @@ export function ReviewScreen({ versionId }: { versionId: string }) {
             return (
               <li key={i.id} className={`diff-item diff-item--${d}`}>
                 <div className="diff-item__main">
-                  <span className="tag">{tMaybe(`review.kind_${i.kind}`, i.kind)}</span>
+                  <span className="tag">
+                    {tMaybe(`review.kind_${i.kind}`, i.kind)}
+                  </span>
                   <h2 className="diff-item__title">{i.title.ko}</h2>
                   {i.strength_before || i.strength_after ? (
                     <p className="mono muted diff-item__strength">
                       {t("review.strengthChange", {
-                        before: i.strength_before ? tMaybe(`strength.${i.strength_before}`, i.strength_before) : "-",
-                        after: i.strength_after ? tMaybe(`strength.${i.strength_after}`, i.strength_after) : "-",
+                        before: i.strength_before
+                          ? tMaybe(
+                              `strength.${i.strength_before}`,
+                              i.strength_before,
+                            )
+                          : "-",
+                        after: i.strength_after
+                          ? tMaybe(
+                              `strength.${i.strength_after}`,
+                              i.strength_after,
+                            )
+                          : "-",
                       })}
                     </p>
                   ) : null}
                 </div>
-                <div className="seg" role="group" aria-label={t("review.decisionLabel", { title: i.title.ko })}>
+                <div
+                  className="seg"
+                  role="group"
+                  aria-label={t("review.decisionLabel", { title: i.title.ko })}
+                >
                   {(["accept", "reject"] as const).map((opt) => (
                     <button
                       key={opt}
@@ -155,14 +181,27 @@ export function ReviewScreen({ versionId }: { versionId: string }) {
       {isDraft ? (
         <div className="review__foot">
           <p className="mono muted">
-            {t("review.summary", { a: accepted, r: diff.items.length - accepted })}
+            {t("review.summary", {
+              a: accepted,
+              r: diff.items.length - accepted,
+            })}
           </p>
           <div className="actions">
-            <button type="button" className="btn" onClick={() => decide("approve")} disabled={busy}>
+            <button
+              type="button"
+              className="btn"
+              onClick={() => decide("approve")}
+              disabled={busy}
+            >
               {busy ? t("review.working") : t("review.approve")}
             </button>
             {confirmReject ? null : (
-              <button type="button" className="btn btn--ghost" onClick={() => setConfirmReject(true)} disabled={busy}>
+              <button
+                type="button"
+                className="btn btn--ghost"
+                onClick={() => setConfirmReject(true)}
+                disabled={busy}
+              >
                 {t("review.rejectAll")}
               </button>
             )}
@@ -171,10 +210,19 @@ export function ReviewScreen({ versionId }: { versionId: string }) {
             <div className="confirm" role="group" aria-labelledby="reject-q">
               <strong id="reject-q">{t("review.rejectConfirm")}</strong>
               <div className="actions">
-                <button type="button" className="btn btn--danger btn--sm" onClick={() => decide("reject")} disabled={busy}>
+                <button
+                  type="button"
+                  className="btn btn--danger btn--sm"
+                  onClick={() => decide("reject")}
+                  disabled={busy}
+                >
                   {t("review.rejectYes")}
                 </button>
-                <button type="button" className="btn btn--ghost btn--sm" onClick={() => setConfirmReject(false)}>
+                <button
+                  type="button"
+                  className="btn btn--ghost btn--sm"
+                  onClick={() => setConfirmReject(false)}
+                >
                   {t("review.rejectNo")}
                 </button>
               </div>

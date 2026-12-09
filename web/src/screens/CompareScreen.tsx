@@ -2,7 +2,13 @@
 
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { type ApiFailure, api, type Schemas, toFailure, unwrap } from "@/api/client";
+import {
+  type ApiFailure,
+  api,
+  type Schemas,
+  toFailure,
+  unwrap,
+} from "@/api/client";
 import { Progress } from "@/components/EvalShell";
 import { RefImage } from "@/components/RefImage";
 import { ErrorState, InlineError, Loading } from "@/components/States";
@@ -22,8 +28,16 @@ export function CompareScreen({ sessionId }: { sessionId: string }) {
 
   const load = useCallback(async () => {
     const [s, n] = await Promise.all([
-      unwrap(api.GET("/api/v1/sessions/{session_id}", { params: { path: { session_id: sessionId } } })),
-      unwrap(api.GET("/api/v1/sessions/{session_id}/next", { params: { path: { session_id: sessionId } } })),
+      unwrap(
+        api.GET("/api/v1/sessions/{session_id}", {
+          params: { path: { session_id: sessionId } },
+        }),
+      ),
+      unwrap(
+        api.GET("/api/v1/sessions/{session_id}/next", {
+          params: { path: { session_id: sessionId } },
+        }),
+      ),
     ]);
     if (n.kind !== "pair" || s.state === "finished") {
       setItem(null);
@@ -73,7 +87,11 @@ export function CompareScreen({ sessionId }: { sessionId: string }) {
     const onKey = (e: KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       const el = e.target;
-      if (el instanceof HTMLElement && (el.tagName === "INPUT" || el.tagName === "TEXTAREA")) return;
+      if (
+        el instanceof HTMLElement &&
+        (el.tagName === "INPUT" || el.tagName === "TEXTAREA")
+      )
+        return;
       const k = e.key.toLowerCase();
       if (k === "a" || k === "b" || k === "n") {
         e.preventDefault();
@@ -87,7 +105,10 @@ export function CompareScreen({ sessionId }: { sessionId: string }) {
   if (fatal) {
     return (
       <div className="wrap">
-        <ErrorState error={fatal} onRetry={() => load().catch((e: unknown) => setFatal(toFailure(e)))} />
+        <ErrorState
+          error={fatal}
+          onRetry={() => load().catch((e: unknown) => setFatal(toFailure(e)))}
+        />
       </div>
     );
   }
@@ -104,7 +125,11 @@ export function CompareScreen({ sessionId }: { sessionId: string }) {
   return (
     <div className="wrap">
       <div className="rate__progress-row">
-        <Progress ratings={session.counts.ratings} min={session.finish_min_ratings} limit={session.rating_limit} />
+        <Progress
+          ratings={session.counts.ratings}
+          min={session.finish_min_ratings}
+          limit={session.rating_limit}
+        />
       </div>
       <section className="compare" aria-busy={busy}>
         <h1 className="rate__question" ref={headingRef} tabIndex={-1}>
@@ -124,7 +149,13 @@ export function CompareScreen({ sessionId }: { sessionId: string }) {
               onClick={() => choose(key)}
               disabled={busy}
             >
-              <RefImage image={img} alt={alt} fit="contain" eager sizes="(min-width: 720px) 50vw, 100vw" />
+              <RefImage
+                image={img}
+                alt={alt}
+                fit="contain"
+                eager
+                sizes="(min-width: 720px) 50vw, 100vw"
+              />
               <span className="compare__label">
                 {label}
                 <kbd aria-hidden="true">{kbd}</kbd>
@@ -133,7 +164,12 @@ export function CompareScreen({ sessionId }: { sessionId: string }) {
           ))}
         </div>
         <div className="compare__foot">
-          <button type="button" className="btn btn--ghost" onClick={() => choose("neither")} disabled={busy}>
+          <button
+            type="button"
+            className="btn btn--ghost"
+            onClick={() => choose("neither")}
+            disabled={busy}
+          >
             {t("compare.neither")}
             <kbd aria-hidden="true">N</kbd>
           </button>

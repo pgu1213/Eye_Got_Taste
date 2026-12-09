@@ -44,7 +44,11 @@ export function IndexList({
               <div className="tag-row">
                 <StrengthTag value={c.display_tier} />
                 <StatusTag value={c.status} />
-                {c.ai_only ? <span className="tag tag--tier-A">{t("collection.aiOnly")}</span> : null}
+                {c.ai_only ? (
+                  <span className="tag tag--tier-A">
+                    {t("collection.aiOnly")}
+                  </span>
+                ) : null}
               </div>
             </div>
             <p className="cidx__attrs">
@@ -58,14 +62,26 @@ export function IndexList({
             <ul className="cidx__imgs">
               {c.images.slice(0, 6).map((img, j) => (
                 <li key={img.id}>
-                  <RefImage image={img} alt={t("collection.imageAlt", { title: c.title.ko, j: j + 1 })} sizes="72px" />
+                  <RefImage
+                    image={img}
+                    alt={t("collection.imageAlt", {
+                      title: c.title.ko,
+                      j: j + 1,
+                    })}
+                    sizes="72px"
+                  />
                 </li>
               ))}
             </ul>
-            <p className="cidx__meta mono">{t("collection.size", { n: c.size })}</p>
+            <p className="cidx__meta mono">
+              {t("collection.size", { n: c.size })}
+            </p>
             <div className="cidx__go">
               {!avoid && canGuide ? (
-                <Link className="btn btn--sm" href={`/p/${versionId}/guide?c=${c.id}`}>
+                <Link
+                  className="btn btn--sm"
+                  href={`/p/${versionId}/guide?c=${c.id}`}
+                >
                   가이드 만들기
                 </Link>
               ) : null}
@@ -96,7 +112,11 @@ export function FieldPlates({
         const href = `/p/${versionId}/c/${c.id}`;
         const [first, ...rest] = c.attributes.slice(0, 5);
         return (
-          <article key={c.id} className={`fplate${i % 2 ? " fplate--flip" : ""}`} aria-labelledby={`fp-${c.id}`}>
+          <article
+            key={c.id}
+            className={`fplate${i % 2 ? " fplate--flip" : ""}`}
+            aria-labelledby={`fp-${c.id}`}
+          >
             <header className="fplate__head">
               <span className="fplate__num" aria-hidden="true">
                 {num(i)}
@@ -108,16 +128,30 @@ export function FieldPlates({
                 <div className="tag-row">
                   <StrengthTag value={c.display_tier} />
                   <StatusTag value={c.status} />
-                  <span className="tag">{t("collection.size", { n: c.size })}</span>
+                  <span className="tag">
+                    {t("collection.size", { n: c.size })}
+                  </span>
                 </div>
               </div>
             </header>
-            <ul className="fplate__imgs" style={{ ["--n" as string]: Math.min(c.images.length, 6) }}>
+            <ul
+              className="fplate__imgs"
+              style={{ ["--n" as string]: Math.min(c.images.length, 6) }}
+            >
               {c.images.slice(0, 6).map((img, j) => (
-                <li key={img.id} style={{ ["--ar" as string]: img.width && img.height ? img.width / img.height : 1 }}>
+                <li
+                  key={img.id}
+                  style={{
+                    ["--ar" as string]:
+                      img.width && img.height ? img.width / img.height : 1,
+                  }}
+                >
                   <RefImage
                     image={img}
-                    alt={t("collection.imageAlt", { title: c.title.ko, j: j + 1 })}
+                    alt={t("collection.imageAlt", {
+                      title: c.title.ko,
+                      j: j + 1,
+                    })}
                     sizes="(min-width: 1000px) 22vw, 45vw"
                     fit="contain"
                   />
@@ -128,10 +162,13 @@ export function FieldPlates({
               {first ? (
                 <p className="fplate__lead">
                   가장 자주 보인 특징은{" "}
-                  <span className="mark mark--draw" style={{ ["--i" as string]: 0 }}>
+                  <span
+                    className="mark mark--draw"
+                    style={{ ["--i" as string]: 0 }}
+                  >
                     {first.pole_label.ko}
-                  </span>
-                  이에요.
+                  </span>{" "}
+                  쪽이에요.
                 </p>
               ) : null}
               <dl className="fplate__attrs">
@@ -149,12 +186,16 @@ export function FieldPlates({
               </dl>
               {c.status === "candidate" ? (
                 <p className="fplate__unsure">
-                  근거 이미지가 아직 적어서 후보로 두었어요. 더 평가하면 확인할 수 있어요.
+                  근거 이미지가 아직 적어서 후보로 두었어요. 더 평가하면 확인할
+                  수 있어요.
                 </p>
               ) : null}
               <div className="actions">
                 {canGuide ? (
-                  <Link className="btn btn--sm" href={`/p/${versionId}/guide?c=${c.id}`}>
+                  <Link
+                    className="btn btn--sm"
+                    href={`/p/${versionId}/guide?c=${c.id}`}
+                  >
                     이 취향으로 가이드 만들기
                     <Icon name="arrowRight" />
                   </Link>
@@ -162,7 +203,10 @@ export function FieldPlates({
                 <Link className="btn btn--ghost btn--sm" href={href}>
                   근거 자세히
                 </Link>
-                <Link className="btn btn--quiet btn--sm" href="/start">
+                <Link
+                  className="btn btn--quiet btn--sm"
+                  href={`/start?path=deepen&focus=${c.id}`}
+                >
                   더 파고들기
                 </Link>
               </div>

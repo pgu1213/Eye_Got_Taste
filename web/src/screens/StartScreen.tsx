@@ -2,7 +2,13 @@
 
 import { useRouter } from "next/navigation";
 import { type FormEvent, useState } from "react";
-import { api, type Schemas, toFailure, unwrap, type ApiFailure } from "@/api/client";
+import {
+  api,
+  type Schemas,
+  toFailure,
+  unwrap,
+  type ApiFailure,
+} from "@/api/client";
 import { useAppData } from "@/components/AppData";
 import { Icon } from "@/components/Icon";
 import { ErrorState, InlineError, Loading } from "@/components/States";
@@ -11,7 +17,13 @@ import { useResource } from "@/lib/useResource";
 
 type Path = "new" | "transfer" | "deepen";
 
-export function StartScreen() {
+export function StartScreen({
+  initialPath = "new",
+  initialFocus = null,
+}: {
+  initialPath?: Path;
+  initialFocus?: string | null;
+} = {}) {
   const router = useRouter();
   const { meta, refreshMe } = useAppData();
   const data = useResource(async () => {
@@ -26,9 +38,9 @@ export function StartScreen() {
     }
     return { current, version };
   }, []);
-  const [path, setPath] = useState<Path>("new");
+  const [pathPick, setPath] = useState<Path>(initialPath);
   const [domain, setDomain] = useState("domain.web");
-  const [focus, setFocus] = useState<string | null>(null);
+  const [focus, setFocus] = useState<string | null>(initialFocus);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<ApiFailure | null>(null);
 
@@ -52,7 +64,12 @@ export function StartScreen() {
 
   const approved = data.data.current.approved;
   const likes = data.data.version?.clusters ?? [];
-  const focusId = focus ?? likes[0]?.id ?? null;
+  // 컬렉션의 '더 파고들기'에서 온 경우 그 묶음을 미리 고른다. 승인본이 없거나 묶음이 없으면 기본값으로 돌아간다
+  const path: Path = pathPick !== "new" && !approved ? "new" : pathPick;
+  const focusId =
+    (focus && likes.some((c) => c.id === focus) ? focus : null) ??
+    likes[0]?.id ??
+    null;
 
   const onSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -87,7 +104,11 @@ export function StartScreen() {
   ];
 
   const submitLabel =
-    path === "transfer" ? t("start.submitTransfer") : path === "deepen" ? t("start.submitDeepen") : t("start.submitNew");
+    path === "transfer"
+      ? t("start.submitTransfer")
+      : path === "deepen"
+        ? t("start.submitDeepen")
+        : t("start.submitNew");
   const canSubmit = !busy && (path !== "deepen" || !!focusId);
 
   return (
@@ -104,7 +125,9 @@ export function StartScreen() {
               const disabled = p.needs && !approved;
               return (
                 <li key={p.id}>
-                  <label className={`choice${disabled ? " choice--disabled" : ""}`}>
+                  <label
+                    className={`choice${disabled ? " choice--disabled" : ""}`}
+                  >
                     <input
                       type="radio"
                       name="path"
@@ -115,12 +138,22 @@ export function StartScreen() {
                       onChange={() => setPath(p.id)}
                     />
                     <span>
-                      <span className="choice__title">{t(`entry.${p.id}`)}</span>
-                      <span className="choice__body" id={`path-${p.id}-body`} style={{ display: "block" }}>
+                      <span className="choice__title">
+                        {t(`entry.${p.id}`)}
+                      </span>
+                      <span
+                        className="choice__body"
+                        id={`path-${p.id}-body`}
+                        style={{ display: "block" }}
+                      >
                         {p.body}
                       </span>
                       {disabled ? (
-                        <span className="choice__why" id={`path-${p.id}-why`} style={{ display: "block" }}>
+                        <span
+                          className="choice__why"
+                          id={`path-${p.id}-why`}
+                          style={{ display: "block" }}
+                        >
                           {t("start.needsApproved")}
                         </span>
                       ) : null}
@@ -151,8 +184,12 @@ export function StartScreen() {
                       />
                       <span>
                         <span className="choice__title">{c.title.ko}</span>
-                        <span className="choice__body" style={{ display: "block" }}>
-                          {t("collection.size", { n: c.size })} · {t("collection.strengthLabel")}{" "}
+                        <span
+                          className="choice__body"
+                          style={{ display: "block" }}
+                        >
+                          {t("collection.size", { n: c.size })} ·{" "}
+                          {t("collection.strengthLabel")}{" "}
                           {t(`strength.${c.strength}`)}
                         </span>
                       </span>
@@ -181,7 +218,10 @@ export function StartScreen() {
                   <span>
                     <span className="choice__title">{d.label.ko}</span>
                     {d.open ? null : (
-                      <span className="choice__body" style={{ display: "block" }}>
+                      <span
+                        className="choice__body"
+                        style={{ display: "block" }}
+                      >
                         {t("start.soon")}
                       </span>
                     )}
@@ -197,7 +237,9 @@ export function StartScreen() {
             {busy ? t("start.starting") : submitLabel}
             <Icon name="arrowRight" />
           </button>
-          {data.data.current.profile_id ? null : <p className="muted start__note">{t("start.anonNote")}</p>}
+          {data.data.current.profile_id ? null : (
+            <p className="muted start__note">{t("start.anonNote")}</p>
+          )}
           <InlineError error={err} />
         </div>
       </form>

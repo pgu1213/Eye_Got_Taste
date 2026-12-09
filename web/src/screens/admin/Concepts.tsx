@@ -1,8 +1,19 @@
 "use client";
 
 import { useState } from "react";
-import { type ApiFailure, api, type Schemas, toFailure, unwrap } from "@/api/client";
-import { EmptyState, ErrorState, InlineError, Loading } from "@/components/States";
+import {
+  type ApiFailure,
+  api,
+  type Schemas,
+  toFailure,
+  unwrap,
+} from "@/api/client";
+import {
+  EmptyState,
+  ErrorState,
+  InlineError,
+  Loading,
+} from "@/components/States";
 import { TierTag } from "@/components/Tags";
 import { useToast } from "@/components/Toast";
 import { t, tMaybe } from "@/lib/i18n";
@@ -44,15 +55,21 @@ function Row({ c, onSaved }: { c: Concept; onSaved: (c: Concept) => void }) {
           {c.label.ko} <span className="muted">{c.label.en}</span>
         </p>
         <div className="tag-row">
-          <span className="tag">{tMaybe(`concept.kind_${c.kind}`, c.kind)}</span>
+          <span className="tag">
+            {tMaybe(`concept.kind_${c.kind}`, c.kind)}
+          </span>
           <span className="tag">{c.status}</span>
           <TierTag tier={c.tier} />
           {c.reference_count !== null && c.reference_count !== undefined ? (
-            <span className="tag">{t("admin.refCount", { n: c.reference_count })}</span>
+            <span className="tag">
+              {t("admin.refCount", { n: c.reference_count })}
+            </span>
           ) : null}
           {c.last_decision ? (
             <span className="tag tag--solid">
-              {t("admin.lastDecision", { d: tMaybe(`admin.${c.last_decision}`, c.last_decision) })}
+              {t("admin.lastDecision", {
+                d: tMaybe(`admin.${c.last_decision}`, c.last_decision),
+              })}
             </span>
           ) : null}
         </div>
@@ -64,16 +81,36 @@ function Row({ c, onSaved }: { c: Concept; onSaved: (c: Concept) => void }) {
       <div className="admin-row__act">
         <div className="field">
           <label htmlFor={noteId}>{t("admin.note")}</label>
-          <input id={noteId} className="input" value={note} onChange={(e) => setNote(e.target.value)} />
+          <input
+            id={noteId}
+            className="input"
+            value={note}
+            onChange={(e) => setNote(e.target.value)}
+          />
         </div>
         <div className="actions">
-          <button type="button" className="btn btn--sm" disabled={busy} onClick={() => decide("approve")}>
+          <button
+            type="button"
+            className="btn btn--sm"
+            disabled={busy}
+            onClick={() => decide("approve")}
+          >
             {t("admin.approve")}
           </button>
-          <button type="button" className="btn btn--ghost btn--sm" disabled={busy} onClick={() => decide("hold")}>
+          <button
+            type="button"
+            className="btn btn--ghost btn--sm"
+            disabled={busy}
+            onClick={() => decide("hold")}
+          >
             {t("admin.hold")}
           </button>
-          <button type="button" className="btn btn--ghost btn--sm" disabled={busy} onClick={() => decide("reject")}>
+          <button
+            type="button"
+            className="btn btn--ghost btn--sm"
+            disabled={busy}
+            onClick={() => decide("reject")}
+          >
             {t("admin.reject")}
           </button>
         </div>
@@ -90,7 +127,9 @@ export function AdminConcepts() {
     () =>
       unwrap(
         api.GET("/api/v1/admin/concepts", {
-          params: { query: { kind: kind || undefined, status: status || undefined } },
+          params: {
+            query: { kind: kind || undefined, status: status || undefined },
+          },
         }),
       ),
     [kind, status],
@@ -101,7 +140,12 @@ export function AdminConcepts() {
       <div className="admin-filters">
         <div className="field">
           <label htmlFor="f-kind">{t("admin.filterKind")}</label>
-          <select id="f-kind" className="select" value={kind} onChange={(e) => setKind(e.target.value)}>
+          <select
+            id="f-kind"
+            className="select"
+            value={kind}
+            onChange={(e) => setKind(e.target.value)}
+          >
             {KINDS.map((k) => (
               <option key={k} value={k}>
                 {k ? tMaybe(`concept.kind_${k}`, k) : t("admin.all")}
@@ -111,7 +155,12 @@ export function AdminConcepts() {
         </div>
         <div className="field">
           <label htmlFor="f-status">{t("admin.filterStatus")}</label>
-          <select id="f-status" className="select" value={status} onChange={(e) => setStatus(e.target.value)}>
+          <select
+            id="f-status"
+            className="select"
+            value={status}
+            onChange={(e) => setStatus(e.target.value)}
+          >
             {STATUSES.map((s) => (
               <option key={s} value={s}>
                 {s || t("admin.all")}
@@ -132,7 +181,11 @@ export function AdminConcepts() {
             <Row
               key={c.id}
               c={c}
-              onSaved={(n) => data.set({ items: data.data.items.map((x) => (x.id === n.id ? n : x)) })}
+              onSaved={(n) =>
+                data.set({
+                  items: data.data.items.map((x) => (x.id === n.id ? n : x)),
+                })
+              }
             />
           ))}
         </ul>
