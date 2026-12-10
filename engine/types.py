@@ -31,7 +31,6 @@ STRATA: tuple[str, ...] = (
     "photograph",
     "poster_book",
     "interface",  # KB 0.4.0: 웹과 앱 화면 (디자인 시스템 캡처, WebSight)
-    "generated",  # KB 0.5.0: Codex로 만든 추상 이미지 (ai_generated)
 )
 
 
