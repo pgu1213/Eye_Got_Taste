@@ -3615,6 +3615,219 @@ def summarize_k(rows: list[dict[str, Any]]) -> dict[str, Any]:
     return out
 
 
+# ---- 실험 O/P: 결합·비선형 취향 (이상점, 반이상점, 곱, 거부, 최소 결합) ----------------
+KINDS_O: tuple[str, ...] = ("lin", "ideal", "anti", "inter", "veto", "conj")
+O_METHODS: tuple[str, ...] = ("gp", "lin", "quad", "hinge", "inter", "rule", "all", "sel")
+O_SEL: tuple[str, ...] = ("lin", "quad", "hinge", "inter", "rule")  # sel = 사용자마다 LOO 오차가 가장 작은 꼴
+O_CHECKS: tuple[int, ...] = (20, 40)
+O_THR = 1.2
+O_EXTRA_VAR = {"quad": 0.03, "hinge": 0.03, "inter": 0.01, "rule": 0.03}
+
+
+def _o_terms(release: Release) -> dict[str, tuple[list[str], NDArray[np.float64]]]:
+    """계측 속성으로 만든 비선형 항 묶음: 이름 목록과 (참조 수 × 항 수) 행렬 (열마다 평균 0, 표준편차 1)."""
+    key = "o_terms"
+    cache = release._cache  # noqa: SLF001
+    if key in cache:
+        return cache[key]  # type: ignore[no-any-return]
+    ids = _measured_ids(release)
+    z = np.stack([_zcol(release, a) for a in ids], axis=1)
+
+    def norm(m: NDArray[np.float64]) -> NDArray[np.float64]:
+        m = m - m.mean(axis=0)
+        sd = m.std(axis=0)
+        return np.asarray(m / np.where(sd > 0, sd, 1.0), dtype=np.float64)
+
+    out: dict[str, tuple[list[str], NDArray[np.float64]]] = {}
+    out["quad"] = ([f"sq:{a}" for a in ids], norm(z**2))
+    hn, hc = [], []
+    for j, a in enumerate(ids):
+        for k in (-1.0, 0.0, 1.0):
+            hn.append(f"hinge:{a}:{k:+.0f}")
+            hc.append(np.maximum(z[:, j] - k, 0.0))
+    out["hinge"] = (hn, norm(np.stack(hc, axis=1)))
+    pn, pc = [], []
+    for i in range(len(ids)):
+        for j in range(i + 1, len(ids)):
+            pn.append(f"x:{ids[i]}*{ids[j]}")
+            pc.append(z[:, i] * z[:, j])
+    out["inter"] = (pn, norm(np.stack(pc, axis=1)))
+    rn, rc = [], []
+    for j, a in enumerate(ids):
+        q10, q90 = np.quantile(z[:, j], [0.1, 0.9])
+        rn += [f"top:{a}", f"bottom:{a}"]
+        rc += [(z[:, j] >= q90).astype(float), (z[:, j] <= q10).astype(float)]
+    out["rule"] = (rn, norm(np.stack(rc, axis=1)))
+    cache[key] = out
+    return out
+
+
+def _o_space(release: Release, base: Any, method: str) -> Any:
+    from engine.hypothesis import FeatureSpace
+
+    if method in ("lin", "gp"):
+        return base
+    terms = _o_terms(release)
+    groups = ("quad", "hinge", "inter", "rule") if method == "all" else (method,)
+    names = list(base.names)
+    kinds = list(base.groups)
+    cols = [base.phi]
+    prior = [base.prior_var]
+    for g in groups:
+        n, m = terms[g]
+        names += n
+        kinds += [g] * len(n)
+        cols.append(m)
+        prior.append(np.full(len(n), O_EXTRA_VAR[g]))
+    return FeatureSpace(
+        names=tuple(names),
+        groups=tuple(kinds),
+        phi=np.concatenate(cols, axis=1),
+        prior_var=np.concatenate(prior),
+    )
+
+
+def o_user(release: Release, kind: str, seed: int, idio: float = 0.3) -> PrdUser:
+    """kind별 결합 규칙 사용자. truth = 선형 특징 정답, meta['form'] = 맞혀야 할 비선형 항 (이름, 부호)."""
+    rng = np.random.default_rng(seed)
+    ids = _measured_ids(release)
+    a, b = (str(x) for x in rng.choice(ids, size=2, replace=False))
+    za, zb = _zcol(release, a), _zcol(release, b)
+    sa, sb = (float(x) for x in rng.choice([-1.0, 1.0], size=2))
+    pole = {1.0: "high", -1.0: "low"}
+    form: list[tuple[str, float]] = []
+    truth: list[tuple[str, str]] = []
+    if kind == "lin":
+        lin = sa * za
+        truth = [(a, pole[sa])]
+    elif kind == "ideal":
+        c = float(rng.uniform(-0.8, 0.8))
+        lin = -((za - c) ** 2)
+        form = [(f"sq:{a}", -1.0)]
+    elif kind == "anti":
+        c = float(rng.uniform(-0.5, 0.5))
+        lin = (za - c) ** 2
+        form = [(f"sq:{a}", 1.0)]
+    elif kind == "inter":
+        lin = sa * za * sb * zb
+        i, j = sorted([ids.index(a), ids.index(b)])
+        form = [(f"x:{ids[i]}*{ids[j]}", sa * sb)]
+    elif kind == "veto":
+        q = np.quantile(zb, 0.9) if sb > 0 else np.quantile(zb, 0.1)
+        hit = zb >= q if sb > 0 else zb <= q
+        lin = _std(sa * za) - 3.0 * hit.astype(float)
+        truth = [(a, pole[sa])]
+        form = [(f"{'top' if sb > 0 else 'bottom'}:{b}", -1.0)]
+    elif kind == "conj":
+        lin = np.minimum(sa * za, sb * zb)
+        truth = [(a, pole[sa]), (b, pole[sb])]
+    else:
+        raise ValueError(kind)
+    u = np.sqrt(1 - idio) * _std(lin) + np.sqrt(idio) * _idio(release, rng)
+    pu = PrdUser(_from_utility(release, u, seed), truth)
+    pu.meta["form"] = form
+    pu.meta["attrs"] = [a, b]
+    return pu
+
+
+def run_o(path: str, kind: str, seed: int) -> dict[str, Any] | None:
+    """평가 40장(지금 엔진 선택)에 여러 모델 꼴을 맞춰, 선호 정확도와 결합 규칙 자체를 맞히는지 본다."""
+    release = _release(path)
+    config = DEFAULT_CONFIG
+    pu = o_user(release, kind, seed)
+    if not pu.user.regions or not any(pu.user.regions):
+        return None
+    hold = holdout_rows(release)
+    lab = np.zeros(len(release.references), dtype=bool)
+    lab[list(pu.user.regions[0])] = True
+    if lab[hold].sum() == 0:
+        return None
+    import dataclasses
+
+    from engine.types import SessionContext
+
+    cfg = dataclasses.replace(config, pair_max=0)
+    excl = frozenset(release.references[i].id for i in hold.tolist())
+    ctx = SessionContext(
+        session_id=f"o{seed}", seed_set=seed % max(1, len(release.seeds)), excluded_reference_ids=excl
+    )
+    responses = _rate_more(release, pu, cfg, ctx, [], max(O_CHECKS), "r")
+    base = feature_space(release)
+    t = {tuple(x) for x in pu.truth}
+    form = {(n, s) for n, s in pu.meta["form"]}
+    form_names = {n for n, _ in form}
+    out: dict[str, Any] = {"kind": kind, "seed": seed, "truth": pu.truth, "form": sorted(form)}
+    for n_r in O_CHECKS:
+        pre = prefix(responses, n_r)
+        for m in O_METHODS:
+            key = f"{m}@{n_r}"
+            if m == "gp":
+                out[f"{key}.auc"] = auc(fit(release, pre, config).mu[hold], lab[hold])
+                continue
+            if m == "sel":
+                fits = {c: (_o_space(release, base, c), None) for c in O_SEL}
+                fits = {c: (sp_, fit_hypotheses(release, pre, config, sp_)) for c, (sp_, _) in fits.items()}
+                pick = min(O_SEL, key=lambda c: fits[c][1].loo_mse)  # type: ignore[union-attr]
+                out[f"{key}.pick"] = pick
+                sp, h = fits[pick]
+            else:
+                sp = _o_space(release, base, m)
+                h = fit_hypotheses(release, pre, config, sp)
+            out[f"{key}.auc"] = auc(h.mu[hold], lab[hold])
+            z = h.z
+            lin_n = len(base.names)
+            claims = {
+                (sp.names[i], "high" if z[i] > 0 else "low") for i in range(lin_n) if abs(z[i]) >= O_THR
+            }
+            out[f"{key}.lin_tp"] = float(len(claims & t))
+            out[f"{key}.lin_fp"] = float(len(claims - t))
+            if len(sp.names) > lin_n:
+                extra = [(sp.names[i], float(z[i])) for i in range(lin_n, len(sp.names))]
+                conf = {(n, float(np.sign(v))) for n, v in extra if abs(v) >= O_THR}
+                out[f"{key}.form_tp"] = float(len(conf & form))
+                out[f"{key}.form_fp"] = float(len({c for c in conf if c not in form}))
+                cand = [(n, v) for n, v in extra if n in form_names]
+                if cand:
+                    others = [abs(v) for n, v in extra if n not in form_names]
+                    n0, v0 = cand[0]
+                    s0 = next(s for n, s in form if n == n0)
+                    out[f"{key}.form_rank"] = float(np.mean([s0 * v0 > o for o in others])) if others else 1.0
+    return out
+
+
+def summarize_o(rows: list[dict[str, Any]]) -> dict[str, Any]:
+    rng = np.random.default_rng(0)
+    out: dict[str, Any] = {}
+    for kind in KINDS_O:
+        rs = [r for r in rows if r["kind"] == kind]
+        if not rs:
+            continue
+        ek: dict[str, Any] = {"n": len(rs)}
+        for n_r in O_CHECKS:
+            for m in O_METHODS:
+                key = f"{m}@{n_r}"
+                e: dict[str, Any] = {}
+                for k in ("auc", "lin_tp", "lin_fp", "form_tp", "form_fp", "form_rank"):
+                    v = [r.get(f"{key}.{k}") for r in rs]
+                    v = [x for x in v if x is not None]
+                    if v:
+                        e[k] = round(float(np.nanmean(v)), 4)
+                if m == "sel":
+                    picks = [r.get(f"{key}.pick") for r in rs]
+                    e["pick"] = {c: round(picks.count(c) / len(rs), 3) for c in O_SEL}
+                ek[key] = e
+            pc = {}
+            for m in O_METHODS:
+                if m == "lin":
+                    continue
+                pc[f"{m} - lin"] = paired_ci(
+                    [r[f"{m}@{n_r}.auc"] for r in rs], [r[f"lin@{n_r}.auc"] for r in rs], rng
+                )
+            ek[f"paired_auc@{n_r}"] = pc
+        out[kind] = ek
+    return out
+
+
 EXPERIMENTS = {
     "A": (run_a, summarize_a, KINDS_A),
     "B": (run_b, summarize_b, KINDS_A),
@@ -3633,6 +3846,7 @@ EXPERIMENTS = {
     "L3": (run_l3, summarize_l, KINDS_L),
     "R": (run_r, summarize_r, KINDS_R),
     "K": (run_k, summarize_k, KINDS_K),
+    "O": (run_o, summarize_o, KINDS_O),
 }
 
 
