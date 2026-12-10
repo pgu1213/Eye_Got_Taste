@@ -2900,6 +2900,40 @@ def _l_choose(
         info["target"] = space.names[j]
         info["rival"] = space.names[k]
         info["corr"] = round(float(corr[k]), 3)
+    elif policy in ("onto_disc", "onto_gen", "onto_gate"):
+        # 온톨로지는 질문 만들기에만: 후보 가설의 온톨로지 짝(양식 ↔ 전형 속성)을 경쟁 가설로 세운다
+        from engine.hypothesis import ontology_links
+
+        partners: dict[int, list[int]] = {}
+        for si, aj, _ in ontology_links(release, space):
+            partners.setdefault(si, []).append(aj)
+            partners.setdefault(aj, []).append(si)
+        cj = [j for j in cand if j in partners]
+        if policy == "onto_gate":
+            # 응답이 연 관계만: 짝도 이미 후보(|z| ≥ L_CAND)일 때만 둘을 가르고, 아니면 confirm과 같다
+            cj = [j for j in cj if any(abs(z[k]) >= L_CAND for k in partners[j])]
+        if not cj:
+            sel = np.argsort(-np.abs(z), kind="stable")[:L_TOP]
+            score = _gain(pp, np.eye(p)[sel], config.pair_noise)
+            info["fallback"] = True
+        else:
+            j = cj[t % len(cj)]
+            ks = partners[j]
+            if policy in ("onto_disc", "onto_gate"):
+                # 짝 중 근거가 가장 큰 것과 j를 가르는 방향 (discrim과 같은 계산, 경쟁 상대만 온톨로지에서)
+                k = max(ks, key=lambda x: abs(z[x]))
+                ps = np.sqrt(space.prior_var[[j, k]])
+                sub = pp["cov_w"][np.ix_([j, k], [j, k])] / np.outer(ps, ps)
+                _, vec = np.linalg.eigh(sub)
+                v = np.zeros(p)
+                v[[j, k]] = vec[:, -1] / ps
+                score = _gain(pp, v[None, :], config.pair_noise)
+            else:
+                # 데이터가 아직 밀지 않은 짝을 새 가설로 세우고 그것만 확인
+                k = min(ks, key=lambda x: abs(z[x]))
+                score = _gain(pp, np.eye(p)[[k]], config.pair_noise)
+            info["target"] = space.names[j]
+            info["rival"] = space.names[k]
     elif policy == "disagree":
         hf = fit_hypotheses(release, responses, config, space, image_var=0.0, prior_mean=m0)
         g = fit(release, responses, config)
@@ -2926,6 +2960,7 @@ def _l_measure(
     w0: set[tuple[str, str]],
     hold: NDArray[np.int64],
     lab: Any,
+    related: set[str] | None = None,
 ) -> dict[str, float]:
     t = {tuple(x) for x in truth}
     ranked = h.ranked()
@@ -2935,6 +2970,11 @@ def _l_measure(
         c = {(n, p) for n, p, z in ranked if abs(z) >= thr}
         out[f"tp@{thr}"] = float(len(c & t))
         out[f"fp@{thr}"] = float(len(c - t))
+    if related is not None:
+        # 온톨로지로 정답과 이어진 특징을 잘못 확정 (양식 ↔ 그 양식의 전형 속성 같은 대리 설명)
+        for thr in L_THRESHOLDS:
+            c = {(n, p) for n, p, z in ranked if abs(z) >= thr}
+            out[f"proxy_fp@{thr}"] = float(sum(1 for n, p in c - t if n in related))
     cand = {(n, p) for n, p, z in ranked if abs(z) >= L_CAND}
     out["w0_alive"] = float(len(cand & w0))
     out["w_new"] = float(len((cand - t) - w0))
@@ -2987,7 +3027,15 @@ def run_l3(path: str, kind: str, seed: int) -> dict[str, Any] | None:
     return _run_l(path, kind, seed, plant=True, iv=0.0)
 
 
-def _run_l(path: str, kind: str, seed: int, plant: bool, iv: float = 0.5) -> dict[str, Any] | None:
+def _run_l(
+    path: str,
+    kind: str,
+    seed: int,
+    plant: bool,
+    iv: float = 0.5,
+    policies: tuple[str, ...] = L_POLICIES,
+    user_fn: Any = None,
+) -> dict[str, Any] | None:
     import dataclasses
 
     from engine.select import choose_pair as engine_choose_pair
@@ -2995,9 +3043,15 @@ def _run_l(path: str, kind: str, seed: int, plant: bool, iv: float = 0.5) -> dic
 
     release = _release(path)
     config = DEFAULT_CONFIG
-    pu = confound_user(release, seed) if kind == "confound" else make_prd_user(release, config, kind, seed)
-    if not pu.user.regions or not any(pu.user.regions):
+    if user_fn is not None:
+        pu = user_fn(release, config, kind, seed)
+    else:
+        pu = (
+            confound_user(release, seed) if kind == "confound" else make_prd_user(release, config, kind, seed)
+        )
+    if pu is None or not pu.user.regions or not any(pu.user.regions):
         return None
+    related = set(pu.meta["related"]) if "related" in pu.meta else None
     hold = holdout_rows(release)
     lab = np.zeros(len(release.references), dtype=bool)
     for r in pu.user.regions:
@@ -3030,12 +3084,12 @@ def _run_l(path: str, kind: str, seed: int, plant: bool, iv: float = 0.5) -> dic
         sp = 1.0 if planted[1] == "high" else -1.0
         out["planted"] = planted
         out["planted_z0"] = round(float(sp * h0.z[jp]), 3)
-    out["k0"] = _l_measure(h0, space, pu.truth, w0, hold, lab)
+    out["k0"] = _l_measure(h0, space, pu.truth, w0, hold, lab, related)
     if planted is not None:
         out["k0"]["pz"] = out["planted_z0"]
     pool = _l_pool(release, hold, seed)
     state = pu.user.rng.bit_generator.state
-    for policy in L_POLICIES:
+    for policy in policies:
         pu.user.rng.bit_generator.state = state  # 정책마다 같은 잡음 순서
         rng = np.random.default_rng(seed + 99)
         responses = list(base)
@@ -3045,7 +3099,7 @@ def _run_l(path: str, kind: str, seed: int, plant: bool, iv: float = 0.5) -> dic
                 done = sum(1 for r in responses if r.kind == "rating") - n_base
                 responses = _rate_more(release, pu, cfg, ctx, responses, k - done, f"x{k}_")
                 h = fit_hypotheses(release, responses, config, space, prior_mean=m0, image_var=iv)
-                rec[f"k{k}"] = _l_measure(h, space, pu.truth, w0, hold, lab)
+                rec[f"k{k}"] = _l_measure(h, space, pu.truth, w0, hold, lab, related)
                 if planted is not None:
                     rec[f"k{k}"]["pz"] = float(sp * h.z[jp])
             out[policy] = rec
@@ -3103,7 +3157,7 @@ def _run_l(path: str, kind: str, seed: int, plant: bool, iv: float = 0.5) -> dic
             log.append(info)
             h = fit_hypotheses(release, responses, config, space, prior_mean=m0, image_var=iv)
             if q + 1 in L_CHECKS:
-                rec[f"k{q + 1}"] = _l_measure(h, space, pu.truth, w0, hold, lab)
+                rec[f"k{q + 1}"] = _l_measure(h, space, pu.truth, w0, hold, lab, related)
                 if planted is not None:
                     rec[f"k{q + 1}"]["pz"] = float(sp * h.z[jp])
         ab = [x for x in log if x["choice"] in ("a", "b") and "p_a" in x]
@@ -4828,6 +4882,94 @@ def summarize_f2(rows: list[dict[str, Any]]) -> dict[str, Any]:
     return out
 
 
+# ---- 실험 C2: 온톨로지를 질문 만들기에만 쓰기 (경쟁 가설, 새 가설) ------------------------
+# L과 같은 틀: 평가 24장(공통) 뒤 비교 12쌍. 정책만 바꾼다. 온톨로지는 사전분포나 전파에 쓰지 않는다.
+KINDS_C2: tuple[str, ...] = ("concept", "typattr", "both_sa", "anti_rel", "feat")
+C2_POLICIES: tuple[str, ...] = ("rate", "random", "confirm", "discrim", "onto_disc", "onto_gen", "onto_gate")
+
+
+def _c2_related(release: Release, truth: list[tuple[str, str]]) -> set[str]:
+    from engine.hypothesis import ontology_links
+
+    fs = feature_space(release)
+    names = {n for n, _ in truth}
+    rel: set[str] = set()
+    for si, aj, _ in ontology_links(release, fs):
+        s_n, a_n = fs.names[si], fs.names[aj]
+        if s_n in names:
+            rel.add(a_n)
+        if a_n in names:
+            rel.add(s_n)
+    return rel - names
+
+
+def c2_user(
+    release: Release, config: EngineConfig, kind: str, seed: int, idio: float = 0.3
+) -> PrdUser | None:
+    from engine.hypothesis import ontology_links
+
+    if kind in ("concept", "typattr", "feat"):
+        pu = make_prd_user(release, config, kind, seed)
+    else:
+        rng = np.random.default_rng(seed)
+        fs = feature_space(release)
+        links = ontology_links(release, fs)
+        si, aj, sign = links[int(rng.integers(len(links)))]
+        s_n, a_n = fs.names[si], fs.names[aj]
+        member = _std((fs.phi[:, si] > 0).astype(np.float64))
+        za = _std(sign * _zcol(release, a_n))
+        if kind == "both_sa":
+            # 관계대로 좋아함: 양식 S도, S의 전형 속성 A도
+            lin = _std(member + za)
+            truth = [(s_n, "high"), (a_n, "high" if sign > 0 else "low")]
+        else:
+            # 관계를 거스름: S는 좋아하지만 S의 전형 속성 A는 싫어함 (S 안의 비전형 이미지를 좋아함)
+            lin = _std(member - za)
+            truth = [(s_n, "high"), (a_n, "low" if sign > 0 else "high")]
+        u = np.sqrt(1 - idio) * lin + np.sqrt(idio) * _idio(release, rng)
+        pu = PrdUser(_from_utility(release, u, seed), truth)
+        pu.meta["style"] = s_n
+    pu.meta["related"] = sorted(_c2_related(release, pu.truth))
+    return pu
+
+
+def run_c2(path: str, kind: str, seed: int) -> dict[str, Any] | None:
+    return _run_l(path, kind, seed, plant=False, policies=C2_POLICIES, user_fn=c2_user)
+
+
+def summarize_c2(rows: list[dict[str, Any]]) -> dict[str, Any]:
+    rng = np.random.default_rng(0)
+    out: dict[str, Any] = {}
+    keys = ("tp@1.2", "fp@1.2", "proxy_fp@1.2", "tp@1.0", "fp@1.0", "proxy_fp@1.0", "auc", "w_new")
+    groups = {k: [r for r in rows if r["kind"] == k] for k in sorted({r["kind"] for r in rows})}
+    for kind, rs in groups.items():
+        ek: dict[str, Any] = {
+            "n": len(rs),
+            "related_mean": round(float(np.mean([len(r.get("related", ())) for r in rs])), 2),
+            "k0": {k: round(float(np.nanmean([r["k0"][k] for r in rs])), 3) for k in keys},
+        }
+        for pol in C2_POLICIES:
+            e = {k: round(float(np.nanmean([r[pol]["k12"][k] for r in rs])), 3) for k in keys}
+            if pol != "rate":
+                tg = [x for r in rs for x in r[pol]["targets"]]
+                e["onto_used"] = round(len([x for x in tg if x[1] is not None]) / max(1, 12 * len(rs)), 3)
+            ek[pol] = e
+        pc: dict[str, Any] = {}
+        for pol in ("onto_disc", "onto_gen", "onto_gate", "discrim"):
+            for ref in ("confirm", "random"):
+                pc[f"{pol} - {ref}"] = {
+                    k: paired_ci([r[pol]["k12"][k] for r in rs], [r[ref]["k12"][k] for r in rs], rng)
+                    for k in ("tp@1.2", "fp@1.2", "proxy_fp@1.2", "auc")
+                }
+        pc["onto_disc - discrim"] = {
+            k: paired_ci([r["onto_disc"]["k12"][k] for r in rs], [r["discrim"]["k12"][k] for r in rs], rng)
+            for k in ("tp@1.2", "fp@1.2", "proxy_fp@1.2", "auc")
+        }
+        ek["paired"] = pc
+        out[kind] = ek
+    return out
+
+
 EXPERIMENTS = {
     "A": (run_a, summarize_a, KINDS_A),
     "B": (run_b, summarize_b, KINDS_A),
@@ -4851,6 +4993,7 @@ EXPERIMENTS = {
     "Q": (run_q, summarize_q, KINDS_Q),
     "M": (run_m, summarize_m, KINDS_M),
     "F2": (run_f2, summarize_f2, KINDS_F2),
+    "C2": (run_c2, summarize_c2, KINDS_C2),
 }
 
 
