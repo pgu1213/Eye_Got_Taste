@@ -49,3 +49,24 @@ def test_prefix_counts_ratings(fixture_release: Release) -> None:
     res = run_session(fixture_release, u, CFG, max_ratings=20, seed=1, track_found=False)
     p = prefix(res.responses, 10)
     assert sum(1 for r in p if r.kind == "rating") == 10
+
+
+def test_extra_kinds_and_fair_holdout(fixture_release: Release) -> None:
+    from eval.simulator.fair import holdout_rows, score_metrics, user_value
+    from eval.simulator.kinds import EXTRA_KINDS
+
+    hold = holdout_rows(fixture_release)
+    seeds = {rid for s in fixture_release.seeds for rid in s}
+    assert len(hold) > 0
+    assert not any(fixture_release.references[i].id in seeds for i in hold.tolist())
+    for kind in EXTRA_KINDS:
+        made = [make_kind(fixture_release, CFG, kind, seed=s) for s in range(8)]
+        assert any(u.regions for u in made), kind
+    u = make_kind(fixture_release, CFG, "region", seed=1)
+    exclude = tuple(fixture_release.references[i].id for i in hold.tolist())
+    res = run_session(fixture_release, u, CFG, max_ratings=15, seed=1, track_found=False, exclude=exclude)
+    shown = {r.reference_id for r in res.responses if r.reference_id}
+    assert not shown & set(exclude)
+    truth = liked_mask(fixture_release, u)
+    m = score_metrics(np.zeros(len(truth)), truth, user_value(fixture_release, u), hold)
+    assert set(m) == {"auc", "ap", "rho", "p10"}

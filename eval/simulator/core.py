@@ -190,10 +190,14 @@ def run_session(
     max_ratings: int = 80,
     seed: int = 0,
     track_found: bool = True,
+    exclude: tuple[str, ...] = (),
 ) -> SessionResult:
+    """exclude: 이 세션에서 절대 보여 주지 않을 참조(고정 검증 이미지)."""
     from engine.session import guidance
 
-    ctx = SessionContext(session_id=f"sim-{seed}", seed_set=seed % max(1, len(release.seeds)))
+    ctx = SessionContext(
+        session_id=f"sim-{seed}", seed_set=seed % max(1, len(release.seeds)), excluded_reference_ids=frozenset(exclude)
+    )
     rng = np.random.default_rng(seed + 104729)
     responses: list[Response] = []
     found_at: int | None = None

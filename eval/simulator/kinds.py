@@ -41,6 +41,8 @@ from engine.types import Response
 from eval.simulator.core import VirtualUser, found_regions, make_user, run_session
 
 KINDS: tuple[str, ...] = ("region", "attribute", "graded", "scale", "fickle")
+# 검토 문서(2026-12-10)의 가설을 시험하려고 더한 사용자: 기관 양식, 분야별 반대 취향, 적정점, 거부 조건, 공통 취향
+EXTRA_KINDS: tuple[str, ...] = ("label", "conditional", "ideal", "veto", "shared")
 POLICIES: tuple[str, ...] = ("engine", "similarity", "random")
 TOP_SHARE = 0.15  # graded 사용자의 '좋아하는 것' 비율
 
@@ -107,6 +109,112 @@ def graded_user(release: Release, seed: int, noise: float = 0.5, skip: float = 0
     )
 
 
+def label_user(release: Release, seed: int, noise: float = 0.5, skip: float = 0.05) -> VirtualUser:
+    """기관 기록의 양식 개념(세기 표기는 뺌) 2~3개에 속한 이미지를 좋아하는 사용자.
+
+    취향이 엔진의 임베딩이나 속성이 아니라 사람이 붙인 양식 분류로 정해진다.
+    """
+    rng = np.random.default_rng(seed)
+    by: dict[str, set[int]] = {}
+    for i, ref in enumerate(release.references):
+        if not release.displayable[i]:
+            continue
+        for c in ref.concepts:
+            cid = str(c.get("id", ""))
+            if cid.startswith("style.") and "century" not in cid:
+                by.setdefault(cid, set()).add(i)
+    names = sorted(k for k, v in by.items() if len(v) >= 8)
+    if not names:
+        return VirtualUser(centers=[], regions=[], dislike_attrs=[], noise=noise, skip_prob=skip, seed=seed)
+    k = int(rng.integers(2, 4))
+    picked = [str(x) for x in rng.choice(names, size=min(k, len(names)), replace=False)]
+    regions = [by[n] for n in picked]
+    # 영역끼리 겹치면 합친다 (한 이미지가 두 양식에 속할 수 있음)
+    merged: list[set[int]] = []
+    for r in regions:
+        for m in merged:
+            if m & r:
+                m |= r
+                break
+        else:
+            merged.append(set(r))
+    return VirtualUser(centers=[], regions=merged, dislike_attrs=[], noise=noise, skip_prob=skip, seed=seed)
+
+
+def conditional_user(release: Release, seed: int, noise: float = 0.5, skip: float = 0.05) -> VirtualUser:
+    """분야마다 반대 취향: 어떤 갈래들에서는 속성이 높은 것, 나머지 갈래에서는 낮은 것을 좋아함."""
+    rng = np.random.default_rng(seed)
+    measured = _measured(release)
+    strata = sorted(set(release.strata.tolist()))
+    for _ in range(50):
+        a = int(rng.choice(measured))
+        group = set(str(x) for x in rng.choice(strata, size=max(1, len(strata) // 2), replace=False))
+        in_group = np.array([s in group for s in release.strata.tolist()])
+        m = ((in_group & _extreme(release, a, True, 0.25)) | (~in_group & _extreme(release, a, False, 0.25)))
+        m &= release.displayable
+        region = set(np.nonzero(m)[0].tolist())
+        if len(region) >= 20:
+            return VirtualUser(centers=[], regions=[region], dislike_attrs=[], noise=noise, skip_prob=skip, seed=seed)
+    return VirtualUser(centers=[], regions=[], dislike_attrs=[], noise=noise, skip_prob=skip, seed=seed)
+
+
+def ideal_user(release: Release, seed: int, noise: float = 0.5, skip: float = 0.05) -> VirtualUser:
+    """적정점 취향: 속성 1~2개가 '중간쯤'일 때 가장 좋아함 (끝으로 갈수록 싫어함)."""
+    rng = np.random.default_rng(seed)
+    measured = _measured(release)
+    n = len(release.references)
+    u = np.zeros(n)
+    for c in rng.choice(measured, size=int(rng.integers(1, 3)), replace=False):
+        v = release.attributes[:, int(c)].astype(np.float64)
+        v = np.nan_to_num(v, nan=0.5)
+        peak = float(rng.uniform(0.35, 0.65))
+        u -= (v - peak) ** 2
+    u = _z(u)
+    utility = np.clip(u, -2.0, 2.0)
+    cut = np.quantile(utility[release.displayable], 1 - TOP_SHARE)
+    top = set(np.nonzero((utility >= cut) & release.displayable)[0].tolist())
+    return VirtualUser(centers=[], regions=[top], dislike_attrs=[], noise=noise, skip_prob=skip, seed=seed, utility=utility)
+
+
+def veto_user(release: Release, config: EngineConfig, seed: int) -> VirtualUser:
+    """거부 조건: 유사도 영역을 좋아하지만, 어떤 속성이 상위 20%이면 영역 안이어도 −2."""
+    u = make_user(release, config, seed)
+    rng = np.random.default_rng(seed + 31)
+    measured = _measured(release)
+    v = int(rng.choice(measured))
+    veto = _extreme(release, v, True, 0.2)
+    n = len(release.references)
+    utility = np.zeros(n)
+    for r in u.regions:
+        utility[list(r)] = 2.0
+    utility[veto] = -2.0
+    regions = [set(r) - set(np.nonzero(veto)[0].tolist()) for r in u.regions]
+    regions = [r for r in regions if len(r) >= 3]
+    return dataclasses.replace(u, regions=regions, utility=utility)
+
+
+_SHARED: dict[int, NDArray[np.float64]] = {}
+
+
+def shared_user(release: Release, seed: int, share: float = 0.5) -> VirtualUser:
+    """공통 취향이 섞인 점수형 사용자: 속마음 = √share × 모두에게 같은 점수 + √(1−share) × 개인 점수.
+
+    개인화가 아니라 '모두가 좋아하는 것'만 맞혀도 점수가 나오는 상황을 만들어, 남의 프로필 대조를 시험한다.
+    """
+    n = len(release.references)
+    if n not in _SHARED:
+        g = graded_user(release, seed=987654)
+        assert g.utility is not None
+        _SHARED[n] = _z(g.utility)
+    own = graded_user(release, seed)
+    assert own.utility is not None
+    u = _z(np.sqrt(share) * _SHARED[n] + np.sqrt(1 - share) * _z(own.utility))
+    utility = np.clip(u, -2.0, 2.0)
+    cut = np.quantile(utility[release.displayable], 1 - TOP_SHARE)
+    top = set(np.nonzero((utility >= cut) & release.displayable)[0].tolist())
+    return dataclasses.replace(own, regions=[top], utility=utility)
+
+
 def make_kind(release: Release, config: EngineConfig, kind: str, seed: int) -> VirtualUser:
     if kind == "region":
         return make_user(release, config, seed)
@@ -121,6 +229,16 @@ def make_kind(release: Release, config: EngineConfig, kind: str, seed: int) -> V
         return dataclasses.replace(u, squeeze=0.5)  # 가운데만 쓰는 사람: 좋아도 +1
     if kind == "fickle":
         return dataclasses.replace(make_user(release, config, seed), noise=1.0)
+    if kind == "label":
+        return label_user(release, seed)
+    if kind == "conditional":
+        return conditional_user(release, seed)
+    if kind == "ideal":
+        return ideal_user(release, seed)
+    if kind == "veto":
+        return veto_user(release, config, seed)
+    if kind == "shared":
+        return shared_user(release, seed)
     raise ValueError(kind)
 
 
