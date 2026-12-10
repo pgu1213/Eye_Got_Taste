@@ -149,6 +149,41 @@ def choose_attribute_kernel(
     return best_name
 
 
+def pair_observations(
+    release: Release, responses: list[Response], rated: set[int], config: EngineConfig
+) -> tuple[list[tuple[int, int, float]], list[tuple[int, float]]]:
+    """비교 응답을 관측으로 바꾼다.
+
+    a·b를 고르면 '고른 쪽 − 다른 쪽 = pair_diff'인 차이 관측 (a행, b행, 값).
+    둘 다 좋음/둘 다 별로는 두 이미지에 ±pair_point 점 관측 (행, 값). 이미 평가한 이미지는 평가가 이긴다.
+    잘 모르겠음은 버린다. 같은 쌍을 여러 번 답하면 마지막 답.
+    """
+    latest: dict[str, str] = {}
+    for r in responses:
+        if r.kind == "pair" and r.pair_id is not None and r.choice is not None:
+            latest[r.pair_id] = r.choice
+    diffs: list[tuple[int, int, float]] = []
+    points: dict[int, float] = {}
+    for pid in sorted(latest):
+        p = release.pair_index.get(pid)
+        if p is None:
+            continue
+        ra, rb = release.ref_index.get(p.a), release.ref_index.get(p.b)
+        if ra is None or rb is None:
+            continue
+        ch = latest[pid]
+        if ch == "a":
+            diffs.append((ra, rb, config.pair_diff))
+        elif ch == "b":
+            diffs.append((rb, ra, config.pair_diff))
+        elif ch in ("both", "neither"):
+            val = config.pair_point if ch == "both" else -config.pair_point
+            for row in (ra, rb):
+                if row not in rated:
+                    points[row] = val
+    return diffs, sorted(points.items())
+
+
 def fit(release: Release, responses: list[Response], config: EngineConfig) -> GPResult:
     c, _ = reason_counts(release, responses)
     m = np.minimum(1.0, c / config.reason_saturation)
@@ -157,14 +192,36 @@ def fit(release: Release, responses: list[Response], config: EngineConfig) -> GP
     k = kernel(release, config, m)
     if chosen:
         k = k + _attr_kernel(release, chosen)
-    if len(rows) == 0:
+    diffs: list[tuple[int, int, float]] = []
+    points: list[tuple[int, float]] = []
+    if config.pair_observations:
+        diffs, points = pair_observations(release, responses, set(rows.tolist()), config)
+    # 관측 = 평가 점(rows) + 비교에서 온 점(points) + 비교에서 온 차이(diffs)
+    p_rows = np.array([r for r, _ in points], dtype=np.int64)
+    obs_y = np.concatenate([y, np.array([v for _, v in points]), np.array([v for _, _, v in diffs])])
+    noise = np.concatenate(
+        [
+            np.full(len(rows), config.noise_var),
+            np.full(len(points), config.pair_noise),
+            np.full(len(diffs), config.pair_noise),
+        ]
+    )
+    if len(obs_y) == 0:
         cov = k
         mu = np.zeros(k.shape[0])
     else:
-        koo = k[np.ix_(rows, rows)] + config.noise_var * np.eye(len(rows))
+        cols = [k[:, rows], k[:, p_rows]]
+        if diffs:
+            da = np.array([a for a, _, _ in diffs], dtype=np.int64)
+            db = np.array([b for _, b, _ in diffs], dtype=np.int64)
+            cols.append(k[:, da] - k[:, db])
+        kxo = np.concatenate(cols, axis=1)
+        koo_rows = [kxo[rows], kxo[p_rows]]
+        if diffs:
+            koo_rows.append(kxo[da] - kxo[db])
+        koo = np.concatenate(koo_rows, axis=0) + np.diag(noise)
         chol = np.linalg.cholesky(koo)
-        alpha = np.linalg.solve(chol.T, np.linalg.solve(chol, y))
-        kxo = k[:, rows]
+        alpha = np.linalg.solve(chol.T, np.linalg.solve(chol, obs_y))
         mu = kxo @ alpha
         v = np.linalg.solve(chol, kxo.T)
         cov = k - v.T @ v

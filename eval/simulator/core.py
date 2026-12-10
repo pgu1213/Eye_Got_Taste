@@ -67,19 +67,34 @@ class VirtualUser:
         noisy = self.shift + self.squeeze * base + (self.rng.normal(0.0, self.noise) if self.noise > 0 else 0.0)
         return int(np.clip(np.round(noisy), -2, 2))
 
+    def _value(self, release: Release, row: int) -> float:
+        if self.utility is not None:
+            return float(self.utility[row])
+        if self.region_of(row) is not None:
+            return 2.0
+        if any(
+            not np.isnan(release.attributes[row, k]) and release.attributes[row, k] >= 0.8
+            for k in self.dislike_attrs
+        ):
+            return -2.0
+        return 0.0
+
     def choose_pair(self, release: Release, item: NextItem) -> PairChoice:
+        """두 이미지의 속마음 점수(잡음 포함)로 고른다. 차이가 작으면 둘 다 좋음/별로/모르겠음."""
         p = item.pair
         assert p is not None
         ra, rb = release.ref_index[p.a], release.ref_index[p.b]
-        if self.utility is not None:
-            d = float(self.utility[ra] - self.utility[rb])
-            return "a" if d > 0.5 else "b" if d < -0.5 else "neither"
-        ia, ib = self.region_of(ra) is not None, self.region_of(rb) is not None
-        if ia and not ib:
+        va = self._value(release, ra) + (self.rng.normal(0.0, self.noise) if self.noise > 0 else 0.0)
+        vb = self._value(release, rb) + (self.rng.normal(0.0, self.noise) if self.noise > 0 else 0.0)
+        if va - vb > 1.0:
             return "a"
-        if ib and not ia:
+        if vb - va > 1.0:
             return "b"
-        return "neither"
+        if min(va, vb) >= 1.0:
+            return "both"
+        if max(va, vb) <= -1.0:
+            return "neither"
+        return "unsure"
 
 
 def make_user(

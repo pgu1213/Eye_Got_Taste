@@ -14,7 +14,7 @@ DEFAULT_SLOT_CYCLE: tuple[str, ...] = ("fit", "fit", "info", "fit", "novel", "fi
 
 @dataclass(frozen=True)
 class EngineConfig:
-    version: str = "0.5.0"
+    version: str = "0.6.0"
     # 선호 모델 (가우시안 과정)
     length_scale: float = 0.35
     attr_gamma: float = 0.5
@@ -24,6 +24,11 @@ class EngineConfig:
     rating_transform: str = "center"
     rating_prior_n: float = 5.0
     rating_rank_scale: float = 0.6
+    # 비교 응답을 선호 모델 관측으로 (차이 관측과 둘 다 좋음/별로의 점 관측)
+    pair_observations: bool = True
+    pair_diff: float = 0.5
+    pair_point: float = 0.5
+    pair_noise: float = 0.3
     # 좋아요 판정: fixed(+1 이상), relative(평가 중앙값이 +1 이상인 후한 사람은 +2만 좋아요)
     like_rule: str = "relative"
     like_rule_min_ratings: int = 10

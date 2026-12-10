@@ -14,6 +14,7 @@ engine:
   attr_select_margin: {value: 0.02, status: provisional}
   rating_transform: {value: center, status: provisional}
   like_rule: {value: relative, status: provisional}
+  pair_observations: {value: true, status: provisional}
 criteria:
   - id: style.domain_accuracy
     description: 분야 방향 제거 뒤 갈래 분류 정확도
@@ -170,3 +171,8 @@ changes:
     old: "회귀 목표 y = 평가/2, 좋아요는 늘 +1 이상"
     new: "y는 세션 평균을 빼고(평가가 적을 땐 0 쪽으로 당김) 2로 나눔. 평가 10개 이상이고 중앙값이 +1 이상인 후한 사람은 +2만 좋아요(박한 사람은 −2만 싫어요). 엔진 설정 0.5.0"
     reason: "다섯 유형 40명씩 엔진만 6조합을 잼. raw+fixed: AUC 0.749, 좋아요 12.7, 섞임 0.432. center+relative: AUC 0.755, 좋아요 13.2, 섞임 0.257. 척도 습관형은 AUC 0.681→0.718, 섞임 0.496→0.229. rank(순서 정규 점수)는 center와 비슷하거나 조금 낮아 더 단순한 center를 씀. 섞임은 kinds.py 정의(3장 이상 묶음 중 주된 영역 밖 이미지가 10% 넘는 비율, 영역 밖 좋아요 포함). 기존 기준 재측정: 무작위 대비 55~59%, 섞임 0.019~0.030, 두 영역 0.87~0.89로 통과. 보고서 eval/reports/kinds-2026-12-10-scale.json"
+  - date: "2026-12-10"
+    item: engine.pair_observations (새 설정), eval.simulator 비교 응답
+    old: "비교 쌍 답은 속성 언급 횟수만 올리고 선호 모델에는 들어가지 않음. 가상 사용자는 영역 안/밖만 보고 a, b, neither로 답함"
+    new: "a·b 선택은 '고른 쪽 − 다른 쪽 = 0.5' 차이 관측(잡음 0.3), 둘 다 좋음/별로는 두 이미지에 ±0.5 점 관측, 모르겠음은 버림. 가상 사용자는 속마음 점수+잡음 차이가 1을 넘으면 고르고, 아니면 둘 다 좋음/별로/모르겠음. 엔진 설정 0.6.0"
+    reason: "새 가상 사용자 답에서 엔진만 40명씩: 다섯 유형 평균 AUC 평가 30개 0.751→0.765, 40개 0.774→0.787, 상위 20장 40개 0.797→0.818. 기존 기준 재측정: 무작위 대비 55~58%, 섞임 0.018~0.029, 두 영역 0.91~0.93으로 통과. 보고서 eval/reports/kinds-2026-12-10-pairs.json"
