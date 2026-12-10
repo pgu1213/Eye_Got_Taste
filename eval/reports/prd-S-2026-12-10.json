@@ -1,0 +1,6043 @@
+{
+ "date": "2026-12-10",
+ "experiment": "S",
+ "release": "/tmp/kb/0.4.0",
+ "measure_check_spearman": {
+  "attr.color.lightness": 1.0,
+  "attr.color.chroma": 1.0,
+  "attr.color.warmth": 0.977,
+  "attr.color.hue_spread": 0.902,
+  "attr.color.contrast": 1.0,
+  "attr.color.palette_size": 0.933,
+  "attr.space.emptiness": 0.99,
+  "attr.form.density": 1.0,
+  "attr.form.straightness": 1.0,
+  "attr.form.coarseness": 1.0,
+  "attr.composition.symmetry": 1.0,
+  "attr.texture.grain": 1.0
+ },
+ "part1": {
+  "attr.color.chroma": {
+   "rules": [
+    "app.web.color.accent_share"
+   ],
+   "pages": {
+    "landing": {
+     "attr.color.chroma": {
+      "rho": 1.0,
+      "delta": 0.658
+     },
+     "attr.color.palette_size": {
+      "rho": 0.105,
+      "delta": 0.117
+     },
+     "attr.space.emptiness": {
+      "rho": -1.0,
+      "delta": -0.135
+     },
+     "attr.form.density": {
+      "rho": -1.0,
+      "delta": -0.139
+     },
+     "attr.texture.grain": {
+      "rho": -1.0,
+      "delta": -0.137
+     }
+    },
+    "dashboard": {
+     "attr.color.chroma": {
+      "rho": 1.0,
+      "delta": 0.665
+     },
+     "attr.color.palette_size": {
+      "rho": 0.894,
+      "delta": 0.281
+     },
+     "attr.space.emptiness": {
+      "rho": -1.0,
+      "delta": -0.138
+     }
+    },
+    "article": {
+     "attr.color.chroma": {
+      "rho": 1.0,
+      "delta": 0.644
+     },
+     "attr.color.palette_size": {
+      "rho": 0.224,
+      "delta": 0.18
+     },
+     "attr.space.emptiness": {
+      "rho": -1.0,
+      "delta": -0.141
+     }
+    }
+   },
+   "attr.color.chroma.verdict": "correct"
+  },
+  "attr.color.contrast": {
+   "rules": [
+    "app.web.border"
+   ],
+   "pages": {
+    "landing": {
+     "attr.color.contrast": {
+      "rho": NaN,
+      "delta": 0.0
+     },
+     "attr.form.density": {
+      "rho": 1.0,
+      "delta": 0.143
+     },
+     "attr.form.straightness": {
+      "rho": 1.0,
+      "delta": 0.163
+     },
+     "attr.form.coarseness": {
+      "rho": -1.0,
+      "delta": -0.212
+     },
+     "attr.texture.grain": {
+      "rho": 1.0,
+      "delta": 0.515
+     }
+    },
+    "dashboard": {
+     "attr.color.contrast": {
+      "rho": NaN,
+      "delta": 0.0
+     },
+     "attr.color.palette_size": {
+      "rho": 0.707,
+      "delta": 0.164
+     },
+     "attr.form.density": {
+      "rho": 1.0,
+      "delta": 0.206
+     },
+     "attr.form.straightness": {
+      "rho": 1.0,
+      "delta": 0.208
+     },
+     "attr.form.coarseness": {
+      "rho": -1.0,
+      "delta": -0.353
+     },
+     "attr.texture.grain": {
+      "rho": 1.0,
+      "delta": 0.638
+     }
+    },
+    "article": {
+     "attr.color.contrast": {
+      "rho": NaN,
+      "delta": 0.0
+     },
+     "attr.color.palette_size": {
+      "rho": 0.577,
+      "delta": 0.164
+     },
+     "attr.form.straightness": {
+      "rho": 1.0,
+      "delta": 0.122
+     },
+     "attr.form.coarseness": {
+      "rho": -1.0,
+      "delta": -0.168
+     },
+     "attr.texture.grain": {
+      "rho": 1.0,
+      "delta": 0.351
+     }
+    }
+   },
+   "attr.color.contrast.verdict": "weak_or_mixed"
+  },
+  "attr.color.hue_spread": {
+   "rules": [
+    "app.web.color.hues"
+   ],
+   "pages": {
+    "landing": {
+     "attr.color.warmth": {
+      "rho": -0.894,
+      "delta": -0.787
+     },
+     "attr.color.hue_spread": {
+      "rho": 0.894,
+      "delta": 0.563
+     },
+     "attr.color.palette_size": {
+      "rho": 0.894,
+      "delta": 0.472
+     }
+    },
+    "dashboard": {
+     "attr.color.warmth": {
+      "rho": -0.894,
+      "delta": -0.802
+     },
+     "attr.color.hue_spread": {
+      "rho": 0.894,
+      "delta": 0.615
+     },
+     "attr.color.palette_size": {
+      "rho": 0.894,
+      "delta": 0.355
+     }
+    },
+    "article": {
+     "attr.color.warmth": {
+      "rho": -0.894,
+      "delta": -0.784
+     },
+     "attr.color.hue_spread": {
+      "rho": 0.894,
+      "delta": 0.54
+     },
+     "attr.color.palette_size": {
+      "rho": 0.707,
+      "delta": 0.281
+     }
+    }
+   },
+   "attr.color.hue_spread.verdict": "correct"
+  },
+  "attr.composition.symmetry": {
+   "rules": [
+    "app.web.layout.align"
+   ],
+   "pages": {
+    "landing": {
+     "attr.composition.symmetry": {
+      "rho": 0.949,
+      "delta": 0.113
+     }
+    },
+    "dashboard": {
+     "attr.composition.symmetry": {
+      "rho": 0.949,
+      "delta": 0.05
+     }
+    },
+    "article": {
+     "attr.composition.symmetry": {
+      "rho": 0.632,
+      "delta": 0.107
+     }
+    }
+   },
+   "attr.composition.symmetry.verdict": "correct"
+  },
+  "attr.depth.flatness": {
+   "rules": [
+    "app.web.shadow"
+   ],
+   "pages": {
+    "landing": {},
+    "dashboard": {
+     "attr.color.palette_size": {
+      "rho": -0.866,
+      "delta": -0.191
+     }
+    },
+    "article": {
+     "attr.color.palette_size": {
+      "rho": -0.866,
+      "delta": -0.164
+     }
+    }
+   }
+  },
+  "attr.form.coarseness": {
+   "rules": [
+    "app.web.type.scale"
+   ],
+   "pages": {
+    "landing": {
+     "attr.form.coarseness": {
+      "rho": -1.0,
+      "delta": -0.218
+     }
+    },
+    "dashboard": {
+     "attr.form.coarseness": {
+      "rho": -1.0,
+      "delta": -0.101
+     }
+    },
+    "article": {
+     "attr.color.palette_size": {
+      "rho": 0.577,
+      "delta": 0.164
+     },
+     "attr.form.coarseness": {
+      "rho": -1.0,
+      "delta": -0.212
+     },
+     "attr.texture.grain": {
+      "rho": 1.0,
+      "delta": 0.177
+     }
+    }
+   },
+   "attr.form.coarseness.verdict": "wrong"
+  },
+  "attr.form.density": {
+   "rules": [
+    "app.web.layout.gap",
+    "app.web.type.base"
+   ],
+   "pages": {
+    "landing": {
+     "attr.color.palette_size": {
+      "rho": 0.289,
+      "delta": 0.164
+     },
+     "attr.form.density": {
+      "rho": 0.3,
+      "delta": 0.014
+     }
+    },
+    "dashboard": {
+     "attr.color.palette_size": {
+      "rho": 0.707,
+      "delta": 0.164
+     },
+     "attr.form.density": {
+      "rho": 0.3,
+      "delta": 0.042
+     }
+    },
+    "article": {
+     "attr.color.palette_size": {
+      "rho": -0.289,
+      "delta": -0.164
+     },
+     "attr.form.density": {
+      "rho": -1.0,
+      "delta": -0.119
+     },
+     "attr.form.coarseness": {
+      "rho": 0.9,
+      "delta": 0.13
+     },
+     "attr.texture.grain": {
+      "rho": -1.0,
+      "delta": -0.124
+     }
+    }
+   },
+   "attr.form.density.verdict": "weak_or_mixed"
+  },
+  "attr.form.straightness": {
+   "rules": [
+    "app.web.radius"
+   ],
+   "pages": {
+    "landing": {
+     "attr.form.straightness": {
+      "rho": 0.975,
+      "delta": 0.009
+     }
+    },
+    "dashboard": {
+     "attr.color.palette_size": {
+      "rho": 0.707,
+      "delta": 0.164
+     },
+     "attr.form.straightness": {
+      "rho": 1.0,
+      "delta": 0.008
+     }
+    },
+    "article": {
+     "attr.form.straightness": {
+      "rho": 0.975,
+      "delta": 0.003
+     }
+    }
+   },
+   "attr.form.straightness.verdict": "weak_or_mixed"
+  },
+  "attr.line.weight": {
+   "rules": [
+    "app.web.type.weight"
+   ],
+   "pages": {
+    "landing": {},
+    "dashboard": {},
+    "article": {}
+   }
+  },
+  "attr.space.emptiness": {
+   "rules": [
+    "app.web.space.section",
+    "app.web.layout.measure"
+   ],
+   "pages": {
+    "landing": {
+     "attr.color.palette_size": {
+      "rho": -0.707,
+      "delta": -0.164
+     },
+     "attr.space.emptiness": {
+      "rho": 0.9,
+      "delta": 0.018
+     },
+     "attr.form.density": {
+      "rho": -0.9,
+      "delta": -0.149
+     }
+    },
+    "dashboard": {
+     "attr.color.palette_size": {
+      "rho": -0.707,
+      "delta": -0.164
+     },
+     "attr.space.emptiness": {
+      "rho": 0.8,
+      "delta": 0.022
+     }
+    },
+    "article": {
+     "attr.space.emptiness": {
+      "rho": 0.41,
+      "delta": 0.003
+     }
+    }
+   },
+   "attr.space.emptiness.verdict": "weak_or_mixed"
+  },
+  "attr.texture.grain": {
+   "rules": [
+    "app.web.texture"
+   ],
+   "pages": {
+    "landing": {
+     "attr.color.palette_size": {
+      "rho": 0.866,
+      "delta": 0.191
+     },
+     "attr.space.emptiness": {
+      "rho": -0.866,
+      "delta": -0.198
+     },
+     "attr.texture.grain": {
+      "rho": -0.866,
+      "delta": -0.055
+     }
+    },
+    "dashboard": {
+     "attr.color.palette_size": {
+      "rho": 0.866,
+      "delta": 0.191
+     },
+     "attr.space.emptiness": {
+      "rho": -0.866,
+      "delta": -0.33
+     },
+     "attr.texture.grain": {
+      "rho": -0.866,
+      "delta": -0.069
+     }
+    },
+    "article": {
+     "attr.color.palette_size": {
+      "rho": 0.866,
+      "delta": 0.191
+     },
+     "attr.space.emptiness": {
+      "rho": -0.866,
+      "delta": -0.115
+     },
+     "attr.texture.grain": {
+      "rho": -0.866,
+      "delta": -0.018
+     }
+    }
+   },
+   "attr.texture.grain.verdict": "weak_or_mixed"
+  },
+  "_neutral_pct": {
+   "landing": {
+    "attr.color.lightness": 0.9614576033637001,
+    "attr.color.chroma": 0.5360896986685354,
+    "attr.color.warmth": 0.16327960756832516,
+    "attr.color.hue_spread": 0.9593552908199019,
+    "attr.color.contrast": 0.4519971969166083,
+    "attr.color.palette_size": 0.358093903293623,
+    "attr.space.emptiness": 0.9229152067274001,
+    "attr.form.density": 0.33566923615977573,
+    "attr.form.straightness": 0.8241065171688857,
+    "attr.form.coarseness": 0.4442887175893483,
+    "attr.composition.symmetry": 0.9046951646811493,
+    "attr.texture.grain": 0.4316748423265592
+   },
+   "dashboard": {
+    "attr.color.lightness": 0.9705676243868255,
+    "attr.color.chroma": 0.5003503854239664,
+    "attr.color.warmth": 0.15487035739313246,
+    "attr.color.hue_spread": 0.9586545199719692,
+    "attr.color.contrast": 0.4519971969166083,
+    "attr.color.palette_size": 0.358093903293623,
+    "attr.space.emptiness": 0.9096005606166784,
+    "attr.form.density": 0.3686054660126139,
+    "attr.form.straightness": 0.831114225648213,
+    "attr.form.coarseness": 0.5143658023826209,
+    "attr.composition.symmetry": 0.9712683952347583,
+    "attr.texture.grain": 0.43237561317449197
+   },
+   "article": {
+    "attr.color.lightness": 0.9614576033637001,
+    "attr.color.chroma": 0.5353889278206027,
+    "attr.color.warmth": 0.16257883672039244,
+    "attr.color.hue_spread": 0.9607568325157674,
+    "attr.color.contrast": 0.4519971969166083,
+    "attr.color.palette_size": 0.358093903293623,
+    "attr.space.emptiness": 0.9229152067274001,
+    "attr.form.density": 0.34127540294323755,
+    "attr.form.straightness": 0.8220042046250876,
+    "attr.form.coarseness": 0.42536790469516467,
+    "attr.composition.symmetry": 0.866853538892782,
+    "attr.texture.grain": 0.41625788367203925
+   }
+  }
+ },
+ "part2": {
+  "n": 200,
+  "model": {
+   "changed": 0.185,
+   "better": 0.09,
+   "worse": 0.015,
+   "mean_du": 0.046
+  },
+  "oracle": {
+   "changed": 1.0,
+   "better": 0.52,
+   "worse": 0.235,
+   "mean_du": 0.258
+  },
+  "guide": {
+   "changed": 0.995,
+   "better": 0.61,
+   "worse": 0.245,
+   "mean_du": 0.402
+  },
+  "model_vs_guide": {
+   "mean": -0.3558,
+   "ci95": [
+    -0.4749,
+    -0.2464
+   ],
+   "n": 200
+  },
+  "oracle_vs_model": {
+   "mean": 0.2118,
+   "ci95": [
+    0.1247,
+    0.3087
+   ],
+   "n": 200
+  },
+  "model_with_wrong_reason": {
+   "n": 0,
+   "worse": null
+  },
+  "truth_with_rule_share": 0.925,
+  "reason_tp_mean": 0.195,
+  "reason_fp_mean": 0.0
+ },
+ "rows": [
+  {
+   "seed": 0,
+   "truth": [
+    [
+     "attr.color.palette_size",
+     "low"
+    ],
+    [
+     "attr.color.hue_spread",
+     "low"
+    ],
+    [
+     "attr.space.emptiness",
+     "low"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    false,
+    true,
+    true
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": 2.505688741456243,
+   "oracle.changed": true,
+   "guide.du": 3.1756903555773834,
+   "guide.changed": true
+  },
+  {
+   "seed": 1,
+   "truth": [
+    [
+     "attr.color.palette_size",
+     "low"
+    ],
+    [
+     "attr.form.coarseness",
+     "low"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    false,
+    true
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": -0.25489191185609794,
+   "oracle.changed": true,
+   "guide.du": 0.30147991954386677,
+   "guide.changed": true
+  },
+  {
+   "seed": 2,
+   "truth": [
+    [
+     "attr.color.warmth",
+     "low"
+    ],
+    [
+     "attr.color.hue_spread",
+     "low"
+    ],
+    [
+     "attr.color.chroma",
+     "low"
+    ]
+   ],
+   "claims": [
+    [
+     "attr.color.chroma",
+     "low"
+    ]
+   ],
+   "tp": 1,
+   "fp": 0,
+   "truth_has_rule": [
+    false,
+    true,
+    true
+   ],
+   "model.du": 0.7452553985647646,
+   "model.changed": true,
+   "oracle.du": -0.26945659496779717,
+   "oracle.changed": true,
+   "guide.du": 1.0147125745965033,
+   "guide.changed": true
+  },
+  {
+   "seed": 3,
+   "truth": [
+    [
+     "attr.color.warmth",
+     "high"
+    ],
+    [
+     "attr.color.chroma",
+     "high"
+    ],
+    [
+     "attr.color.lightness",
+     "low"
+    ]
+   ],
+   "claims": [
+    [
+     "attr.color.chroma",
+     "high"
+    ]
+   ],
+   "tp": 1,
+   "fp": 0,
+   "truth_has_rule": [
+    false,
+    true,
+    false
+   ],
+   "model.du": 0.7452553994268778,
+   "model.changed": true,
+   "oracle.du": 0.7452553994268778,
+   "oracle.changed": true,
+   "guide.du": 3.8088134257354103,
+   "guide.changed": true
+  },
+  {
+   "seed": 4,
+   "truth": [
+    [
+     "attr.form.coarseness",
+     "high"
+    ],
+    [
+     "attr.composition.symmetry",
+     "low"
+    ],
+    [
+     "attr.space.emptiness",
+     "low"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    true,
+    true,
+    true
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": -0.05826100842425097,
+   "oracle.changed": true,
+   "guide.du": -0.06797117649495954,
+   "guide.changed": true
+  },
+  {
+   "seed": 5,
+   "truth": [
+    [
+     "attr.form.straightness",
+     "high"
+    ],
+    [
+     "attr.form.coarseness",
+     "low"
+    ],
+    [
+     "attr.color.lightness",
+     "high"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    true,
+    true,
+    false
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": -0.2743122479975142,
+   "oracle.changed": true,
+   "guide.du": -0.3422834244924742,
+   "guide.changed": true
+  },
+  {
+   "seed": 6,
+   "truth": [
+    [
+     "attr.space.emptiness",
+     "high"
+    ],
+    [
+     "attr.color.palette_size",
+     "low"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    true,
+    false
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": 0.575792167541382,
+   "oracle.changed": true,
+   "guide.du": 0.563654457452996,
+   "guide.changed": true
+  },
+  {
+   "seed": 7,
+   "truth": [
+    [
+     "attr.space.emptiness",
+     "high"
+    ],
+    [
+     "attr.composition.symmetry",
+     "low"
+    ],
+    [
+     "attr.form.density",
+     "low"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    true,
+    true,
+    true
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": 0.1310872689545648,
+   "oracle.changed": true,
+   "guide.du": -0.029130504212125596,
+   "guide.changed": true
+  },
+  {
+   "seed": 8,
+   "truth": [
+    [
+     "attr.color.warmth",
+     "high"
+    ],
+    [
+     "attr.texture.grain",
+     "high"
+    ],
+    [
+     "attr.color.hue_spread",
+     "high"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    false,
+    true,
+    true
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": -0.11894952179533416,
+   "oracle.changed": true,
+   "guide.du": -0.04612326298924577,
+   "guide.changed": true
+  },
+  {
+   "seed": 9,
+   "truth": [
+    [
+     "attr.texture.grain",
+     "low"
+    ],
+    [
+     "attr.form.coarseness",
+     "high"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    true,
+    true
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": -0.21605123957326428,
+   "oracle.changed": true,
+   "guide.du": -0.9006180885582137,
+   "guide.changed": true
+  },
+  {
+   "seed": 10,
+   "truth": [
+    [
+     "attr.form.coarseness",
+     "high"
+    ],
+    [
+     "attr.color.warmth",
+     "low"
+    ],
+    [
+     "attr.texture.grain",
+     "high"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    true,
+    false,
+    true
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": -0.4490952732702685,
+   "oracle.changed": true,
+   "guide.du": 0.36413130265156834,
+   "guide.changed": true
+  },
+  {
+   "seed": 11,
+   "truth": [
+    [
+     "attr.color.chroma",
+     "high"
+    ]
+   ],
+   "claims": [
+    [
+     "attr.color.chroma",
+     "high"
+    ]
+   ],
+   "tp": 1,
+   "fp": 0,
+   "truth_has_rule": [
+    true
+   ],
+   "model.du": 0.6821393069672721,
+   "model.changed": true,
+   "oracle.du": 0.6821393069672721,
+   "oracle.changed": true,
+   "guide.du": 0.9200384246996307,
+   "guide.changed": true
+  },
+  {
+   "seed": 12,
+   "truth": [
+    [
+     "attr.color.warmth",
+     "low"
+    ],
+    [
+     "attr.texture.grain",
+     "low"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    false,
+    true
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": 0.0,
+   "oracle.changed": true,
+   "guide.du": -0.5559071220480618,
+   "guide.changed": true
+  },
+  {
+   "seed": 13,
+   "truth": [
+    [
+     "attr.composition.symmetry",
+     "high"
+    ],
+    [
+     "attr.form.coarseness",
+     "low"
+    ],
+    [
+     "attr.form.straightness",
+     "low"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    true,
+    true,
+    true
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": 0.08010888658334492,
+   "oracle.changed": true,
+   "guide.du": 0.16021777316669017,
+   "guide.changed": true
+  },
+  {
+   "seed": 14,
+   "truth": [
+    [
+     "attr.form.coarseness",
+     "high"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    true
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": -0.21362369755558708,
+   "oracle.changed": true,
+   "guide.du": -0.6675740548612097,
+   "guide.changed": true
+  },
+  {
+   "seed": 15,
+   "truth": [
+    [
+     "attr.form.density",
+     "low"
+    ],
+    [
+     "attr.form.coarseness",
+     "low"
+    ],
+    [
+     "attr.space.emptiness",
+     "low"
+    ]
+   ],
+   "claims": [
+    [
+     "attr.space.emptiness",
+     "low"
+    ]
+   ],
+   "tp": 1,
+   "fp": 0,
+   "truth_has_rule": [
+    true,
+    true,
+    true
+   ],
+   "model.du": -0.17721056729043028,
+   "model.changed": true,
+   "oracle.du": -0.17478302527275302,
+   "oracle.changed": true,
+   "guide.du": -0.18206565132578467,
+   "guide.changed": true
+  },
+  {
+   "seed": 16,
+   "truth": [
+    [
+     "attr.form.coarseness",
+     "high"
+    ],
+    [
+     "attr.space.emptiness",
+     "low"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    true,
+    true
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": -0.3301457144040896,
+   "oracle.changed": true,
+   "guide.du": -0.43938510519955987,
+   "guide.changed": true
+  },
+  {
+   "seed": 17,
+   "truth": [
+    [
+     "attr.form.straightness",
+     "high"
+    ],
+    [
+     "attr.texture.grain",
+     "low"
+    ],
+    [
+     "attr.color.chroma",
+     "low"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    true,
+    true,
+    true
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": 0.686994391002627,
+   "oracle.changed": true,
+   "guide.du": 1.1797854205910838,
+   "guide.changed": true
+  },
+  {
+   "seed": 18,
+   "truth": [
+    [
+     "attr.color.warmth",
+     "low"
+    ],
+    [
+     "attr.color.hue_spread",
+     "low"
+    ],
+    [
+     "attr.form.straightness",
+     "high"
+    ]
+   ],
+   "claims": [
+    [
+     "attr.form.straightness",
+     "high"
+    ]
+   ],
+   "tp": 1,
+   "fp": 0,
+   "truth_has_rule": [
+    false,
+    true,
+    true
+   ],
+   "model.du": 0.012137710088385933,
+   "model.changed": true,
+   "oracle.du": -0.8496390527055877,
+   "oracle.changed": true,
+   "guide.du": 0.012137710088385933,
+   "guide.changed": true
+  },
+  {
+   "seed": 19,
+   "truth": [
+    [
+     "attr.color.contrast",
+     "low"
+    ],
+    [
+     "attr.texture.grain",
+     "low"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    true,
+    true
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": 0.3447109665101519,
+   "oracle.changed": true,
+   "guide.du": 0.48308086279688267,
+   "guide.changed": true
+  },
+  {
+   "seed": 20,
+   "truth": [
+    [
+     "attr.composition.symmetry",
+     "low"
+    ],
+    [
+     "attr.color.warmth",
+     "high"
+    ],
+    [
+     "attr.color.palette_size",
+     "low"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    true,
+    false,
+    false
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": 0.08010888658334547,
+   "oracle.changed": true,
+   "guide.du": 3.7241119813038273,
+   "guide.changed": true
+  },
+  {
+   "seed": 21,
+   "truth": [
+    [
+     "attr.form.coarseness",
+     "low"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    true
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": -0.254891911856098,
+   "oracle.changed": true,
+   "guide.du": -0.3155804622980263,
+   "guide.changed": true
+  },
+  {
+   "seed": 22,
+   "truth": [
+    [
+     "attr.form.density",
+     "low"
+    ],
+    [
+     "attr.color.hue_spread",
+     "high"
+    ],
+    [
+     "attr.color.warmth",
+     "low"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    true,
+    true,
+    false
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": -0.014565212448879539,
+   "oracle.changed": true,
+   "guide.du": -0.5267766169738235,
+   "guide.changed": true
+  },
+  {
+   "seed": 23,
+   "truth": [
+    [
+     "attr.form.straightness",
+     "low"
+    ]
+   ],
+   "claims": [
+    [
+     "attr.form.straightness",
+     "low"
+    ]
+   ],
+   "tp": 1,
+   "fp": 0,
+   "truth_has_rule": [
+    true
+   ],
+   "model.du": 0.014565252106062632,
+   "model.changed": true,
+   "oracle.du": 0.014565252106062632,
+   "oracle.changed": true,
+   "guide.du": 0.03398558824747955,
+   "guide.changed": true
+  },
+  {
+   "seed": 24,
+   "truth": [
+    [
+     "attr.form.coarseness",
+     "high"
+    ],
+    [
+     "attr.color.hue_spread",
+     "high"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    true,
+    true
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": -0.2209062839514353,
+   "oracle.changed": true,
+   "guide.du": -0.8447846221516395,
+   "guide.changed": true
+  },
+  {
+   "seed": 25,
+   "truth": [
+    [
+     "attr.composition.symmetry",
+     "low"
+    ],
+    [
+     "attr.color.chroma",
+     "low"
+    ]
+   ],
+   "claims": [
+    [
+     "attr.color.chroma",
+     "low"
+    ]
+   ],
+   "tp": 1,
+   "fp": 0,
+   "truth_has_rule": [
+    true,
+    true
+   ],
+   "model.du": 0.8010888658334515,
+   "model.changed": true,
+   "oracle.du": 0.9006180885582139,
+   "oracle.changed": true,
+   "guide.du": 1.2793146433158453,
+   "guide.changed": true
+  },
+  {
+   "seed": 26,
+   "truth": [
+    [
+     "attr.color.warmth",
+     "low"
+    ],
+    [
+     "attr.color.contrast",
+     "high"
+    ],
+    [
+     "attr.space.emptiness",
+     "high"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    false,
+    true,
+    true
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": -0.014565252106062854,
+   "oracle.changed": true,
+   "guide.du": -0.06311609373874028,
+   "guide.changed": true
+  },
+  {
+   "seed": 27,
+   "truth": [
+    [
+     "attr.form.straightness",
+     "low"
+    ]
+   ],
+   "claims": [
+    [
+     "attr.form.straightness",
+     "low"
+    ]
+   ],
+   "tp": 1,
+   "fp": 0,
+   "truth_has_rule": [
+    true
+   ],
+   "model.du": 0.014565252106062632,
+   "model.changed": true,
+   "oracle.du": 0.014565252106062632,
+   "oracle.changed": true,
+   "guide.du": -0.11409447483082524,
+   "guide.changed": true
+  },
+  {
+   "seed": 28,
+   "truth": [
+    [
+     "attr.form.coarseness",
+     "high"
+    ],
+    [
+     "attr.color.warmth",
+     "high"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    true,
+    false
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": -0.2136236975555872,
+   "oracle.changed": true,
+   "guide.du": -0.41996476905814273,
+   "guide.changed": true
+  },
+  {
+   "seed": 29,
+   "truth": [
+    [
+     "attr.texture.grain",
+     "high"
+    ],
+    [
+     "attr.space.emptiness",
+     "low"
+    ],
+    [
+     "attr.color.lightness",
+     "high"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    true,
+    true,
+    false
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": 0.7671032775859716,
+   "oracle.changed": true,
+   "guide.du": 0.0024275420176770035,
+   "guide.changed": true
+  },
+  {
+   "seed": 30,
+   "truth": [
+    [
+     "attr.color.warmth",
+     "high"
+    ]
+   ],
+   "claims": [
+    [
+     "attr.color.warmth",
+     "high"
+    ]
+   ],
+   "tp": 1,
+   "fp": 0,
+   "truth_has_rule": [
+    false
+   ],
+   "model.du": 0.0,
+   "model.changed": true,
+   "oracle.du": 0.0,
+   "oracle.changed": true,
+   "guide.du": 0.0024275420176771423,
+   "guide.changed": true
+  },
+  {
+   "seed": 31,
+   "truth": [
+    [
+     "attr.color.palette_size",
+     "high"
+    ],
+    [
+     "attr.form.coarseness",
+     "high"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    false,
+    true
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": -0.2136236975555872,
+   "oracle.changed": true,
+   "guide.du": 0.06583938589008453,
+   "guide.changed": true
+  },
+  {
+   "seed": 32,
+   "truth": [
+    [
+     "attr.space.emptiness",
+     "low"
+    ],
+    [
+     "attr.color.chroma",
+     "low"
+    ],
+    [
+     "attr.form.coarseness",
+     "high"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    true,
+    true,
+    true
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": 0.2621745379091296,
+   "oracle.changed": true,
+   "guide.du": 0.1189495588661793,
+   "guide.changed": true
+  },
+  {
+   "seed": 33,
+   "truth": [
+    [
+     "attr.color.contrast",
+     "low"
+    ],
+    [
+     "attr.composition.symmetry",
+     "low"
+    ],
+    [
+     "attr.space.emptiness",
+     "high"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    true,
+    true,
+    true
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": 0.08253642860102242,
+   "oracle.changed": true,
+   "guide.du": 0.04612329961499986,
+   "guide.changed": true
+  },
+  {
+   "seed": 34,
+   "truth": [
+    [
+     "attr.color.lightness",
+     "low"
+    ]
+   ],
+   "claims": [
+    [
+     "attr.color.lightness",
+     "low"
+    ]
+   ],
+   "tp": 1,
+   "fp": 0,
+   "truth_has_rule": [
+    false
+   ],
+   "model.du": 0.0,
+   "model.changed": true,
+   "oracle.du": 0.0,
+   "oracle.changed": true,
+   "guide.du": 0.0048550840353542846,
+   "guide.changed": true
+  },
+  {
+   "seed": 35,
+   "truth": [
+    [
+     "attr.color.contrast",
+     "high"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    true
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": 0.0,
+   "oracle.changed": true,
+   "guide.du": -0.09710168153233309,
+   "guide.changed": true
+  },
+  {
+   "seed": 36,
+   "truth": [
+    [
+     "attr.color.palette_size",
+     "low"
+    ],
+    [
+     "attr.color.chroma",
+     "high"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    false,
+    true
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": 1.2579314745086538,
+   "oracle.changed": true,
+   "guide.du": 1.4764102560995958,
+   "guide.changed": true
+  },
+  {
+   "seed": 37,
+   "truth": [
+    [
+     "attr.form.straightness",
+     "high"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    true
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": 0.012137710088385933,
+   "oracle.changed": true,
+   "guide.du": -0.04126821430051075,
+   "guide.changed": true
+  },
+  {
+   "seed": 38,
+   "truth": [
+    [
+     "attr.color.palette_size",
+     "low"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    false
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": 0.0,
+   "oracle.changed": true,
+   "guide.du": 0.9858445853640287,
+   "guide.changed": true
+  },
+  {
+   "seed": 39,
+   "truth": [
+    [
+     "attr.color.warmth",
+     "low"
+    ],
+    [
+     "attr.color.palette_size",
+     "low"
+    ],
+    [
+     "attr.space.emptiness",
+     "high"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    false,
+    false,
+    true
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": 0.5733646255237046,
+   "oracle.changed": true,
+   "guide.du": 0.6728938482484672,
+   "guide.changed": true
+  },
+  {
+   "seed": 40,
+   "truth": [
+    [
+     "attr.form.straightness",
+     "low"
+    ],
+    [
+     "attr.color.lightness",
+     "high"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    true,
+    false
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": 0.014565252106062632,
+   "oracle.changed": true,
+   "guide.du": 0.050978382371219544,
+   "guide.changed": true
+  },
+  {
+   "seed": 41,
+   "truth": [
+    [
+     "attr.composition.symmetry",
+     "high"
+    ],
+    [
+     "attr.form.coarseness",
+     "low"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    true,
+    true
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": 0.050978382371219766,
+   "oracle.changed": true,
+   "guide.du": 0.07768134456566789,
+   "guide.changed": true
+  },
+  {
+   "seed": 42,
+   "truth": [
+    [
+     "attr.form.coarseness",
+     "high"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    true
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": -0.21362369755558708,
+   "oracle.changed": true,
+   "guide.du": -0.24518174378538965,
+   "guide.changed": true
+  },
+  {
+   "seed": 43,
+   "truth": [
+    [
+     "attr.color.contrast",
+     "high"
+    ],
+    [
+     "attr.form.density",
+     "low"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    true,
+    true
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": -0.25974699589145256,
+   "oracle.changed": true,
+   "guide.du": -0.25246436983842113,
+   "guide.changed": true
+  },
+  {
+   "seed": 44,
+   "truth": [
+    [
+     "attr.color.hue_spread",
+     "low"
+    ],
+    [
+     "attr.color.chroma",
+     "high"
+    ],
+    [
+     "attr.form.coarseness",
+     "high"
+    ]
+   ],
+   "claims": [
+    [
+     "attr.color.chroma",
+     "high"
+    ]
+   ],
+   "tp": 1,
+   "fp": 0,
+   "truth_has_rule": [
+    true,
+    true,
+    true
+   ],
+   "model.du": 0.6505812633238075,
+   "model.changed": true,
+   "oracle.du": 2.4542456911145294,
+   "oracle.changed": true,
+   "guide.du": 3.0077252832144916,
+   "guide.changed": true
+  },
+  {
+   "seed": 45,
+   "truth": [
+    [
+     "attr.color.palette_size",
+     "high"
+    ],
+    [
+     "attr.space.emptiness",
+     "high"
+    ],
+    [
+     "attr.form.straightness",
+     "high"
+    ]
+   ],
+   "claims": [
+    [
+     "attr.form.straightness",
+     "high"
+    ]
+   ],
+   "tp": 1,
+   "fp": 0,
+   "truth_has_rule": [
+    false,
+    true,
+    true
+   ],
+   "model.du": 0.012137710088385933,
+   "model.changed": true,
+   "oracle.du": 0.012137710088385933,
+   "oracle.changed": true,
+   "guide.du": 0.33014571440408913,
+   "guide.changed": true
+  },
+  {
+   "seed": 46,
+   "truth": [
+    [
+     "attr.color.warmth",
+     "high"
+    ],
+    [
+     "attr.form.coarseness",
+     "low"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    false,
+    true
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": -0.2573194538737752,
+   "oracle.changed": true,
+   "guide.du": 2.0973963032730367,
+   "guide.changed": true
+  },
+  {
+   "seed": 47,
+   "truth": [
+    [
+     "attr.form.straightness",
+     "high"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    true
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": 0.012137710088385933,
+   "oracle.changed": true,
+   "guide.du": -0.2451817437853896,
+   "guide.changed": true
+  },
+  {
+   "seed": 48,
+   "truth": [
+    [
+     "attr.color.contrast",
+     "low"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    true
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": 0.0,
+   "oracle.changed": true,
+   "guide.du": 0.15050760637511632,
+   "guide.changed": true
+  },
+  {
+   "seed": 49,
+   "truth": [
+    [
+     "attr.color.contrast",
+     "high"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    true
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": 0.0,
+   "oracle.changed": true,
+   "guide.du": -0.15050760637511632,
+   "guide.changed": true
+  },
+  {
+   "seed": 50,
+   "truth": [
+    [
+     "attr.form.density",
+     "low"
+    ],
+    [
+     "attr.composition.symmetry",
+     "high"
+    ],
+    [
+     "attr.texture.grain",
+     "high"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    true,
+    true,
+    true
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": 0.07039871851263646,
+   "oracle.changed": true,
+   "guide.du": 0.3180080043157032,
+   "guide.changed": true
+  },
+  {
+   "seed": 51,
+   "truth": [
+    [
+     "attr.texture.grain",
+     "low"
+    ],
+    [
+     "attr.composition.symmetry",
+     "low"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    true,
+    true
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": 0.08981905465405382,
+   "oracle.changed": true,
+   "guide.du": 0.24275420176771279,
+   "guide.changed": true
+  },
+  {
+   "seed": 52,
+   "truth": [
+    [
+     "attr.space.emptiness",
+     "high"
+    ],
+    [
+     "attr.texture.grain",
+     "low"
+    ],
+    [
+     "attr.color.warmth",
+     "low"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    true,
+    true,
+    false
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": 0.14079743702527336,
+   "oracle.changed": true,
+   "guide.du": 0.6700015968788864,
+   "guide.changed": true
+  },
+  {
+   "seed": 53,
+   "truth": [
+    [
+     "attr.form.density",
+     "high"
+    ],
+    [
+     "attr.color.lightness",
+     "high"
+    ],
+    [
+     "attr.form.straightness",
+     "low"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    true,
+    false,
+    true
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": 0.31072537826267205,
+   "oracle.changed": true,
+   "guide.du": 0.12380464290153326,
+   "guide.changed": true
+  },
+  {
+   "seed": 54,
+   "truth": [
+    [
+     "attr.color.warmth",
+     "low"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    false
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": 0.0,
+   "oracle.changed": true,
+   "guide.du": 0.04369575631818812,
+   "guide.changed": true
+  },
+  {
+   "seed": 55,
+   "truth": [
+    [
+     "attr.composition.symmetry",
+     "high"
+    ],
+    [
+     "attr.texture.grain",
+     "low"
+    ],
+    [
+     "attr.form.straightness",
+     "high"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    true,
+    true,
+    true
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": 0.344710966510152,
+   "oracle.changed": true,
+   "guide.du": 0.13836989500759644,
+   "guide.changed": true
+  },
+  {
+   "seed": 56,
+   "truth": [
+    [
+     "attr.color.contrast",
+     "high"
+    ],
+    [
+     "attr.form.density",
+     "high"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    true,
+    true
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": 0.3034427522096408,
+   "oracle.changed": true,
+   "guide.du": 0.09710168070708503,
+   "guide.changed": true
+  },
+  {
+   "seed": 57,
+   "truth": [
+    [
+     "attr.form.straightness",
+     "high"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    true
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": 0.012137710088385933,
+   "oracle.changed": true,
+   "guide.du": -0.02670296219444812,
+   "guide.changed": true
+  },
+  {
+   "seed": 58,
+   "truth": [
+    [
+     "attr.color.hue_spread",
+     "high"
+    ],
+    [
+     "attr.space.emptiness",
+     "low"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    true,
+    true
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": 0.16507290030767807,
+   "oracle.changed": true,
+   "guide.du": 0.1723555254985969,
+   "guide.changed": true
+  },
+  {
+   "seed": 59,
+   "truth": [
+    [
+     "attr.form.coarseness",
+     "high"
+    ],
+    [
+     "attr.color.palette_size",
+     "low"
+    ],
+    [
+     "attr.form.straightness",
+     "low"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    true,
+    false,
+    true
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": -0.2500368278207439,
+   "oracle.changed": true,
+   "guide.du": 0.09999393207666496,
+   "guide.changed": true
+  },
+  {
+   "seed": 60,
+   "truth": [
+    [
+     "attr.color.hue_spread",
+     "low"
+    ]
+   ],
+   "claims": [
+    [
+     "attr.color.hue_spread",
+     "low"
+    ]
+   ],
+   "tp": 1,
+   "fp": 0,
+   "truth_has_rule": [
+    true
+   ],
+   "model.du": 1.8400775028806673,
+   "model.changed": true,
+   "oracle.du": 1.8400775028806673,
+   "oracle.changed": true,
+   "guide.du": 1.8109469883231897,
+   "guide.changed": true
+  },
+  {
+   "seed": 61,
+   "truth": [
+    [
+     "attr.color.contrast",
+     "low"
+    ],
+    [
+     "attr.form.coarseness",
+     "high"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    true,
+    true
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": -0.13594235298991914,
+   "oracle.changed": true,
+   "guide.du": -0.23547157571468133,
+   "guide.changed": true
+  },
+  {
+   "seed": 62,
+   "truth": [
+    [
+     "attr.space.emptiness",
+     "high"
+    ],
+    [
+     "attr.texture.grain",
+     "high"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    true,
+    true
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": -0.7840960717097115,
+   "oracle.changed": true,
+   "guide.du": -0.6675740548612099,
+   "guide.changed": true
+  },
+  {
+   "seed": 63,
+   "truth": [
+    [
+     "attr.space.emptiness",
+     "high"
+    ],
+    [
+     "attr.texture.grain",
+     "low"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    true,
+    true
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": 0.1432249790429505,
+   "oracle.changed": true,
+   "guide.du": 0.3908342648460177,
+   "guide.changed": true
+  },
+  {
+   "seed": 64,
+   "truth": [
+    [
+     "attr.composition.symmetry",
+     "low"
+    ],
+    [
+     "attr.texture.grain",
+     "low"
+    ]
+   ],
+   "claims": [
+    [
+     "attr.composition.symmetry",
+     "low"
+    ]
+   ],
+   "tp": 1,
+   "fp": 0,
+   "truth_has_rule": [
+    true,
+    true
+   ],
+   "model.du": 0.08981905465405382,
+   "model.changed": true,
+   "oracle.du": 0.08981905465405382,
+   "oracle.changed": true,
+   "guide.du": 0.11409447483082502,
+   "guide.changed": true
+  },
+  {
+   "seed": 65,
+   "truth": [
+    [
+     "attr.color.lightness",
+     "high"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    false
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": 0.0,
+   "oracle.changed": true,
+   "guide.du": 0.08253642860102217,
+   "guide.changed": true
+  },
+  {
+   "seed": 66,
+   "truth": [
+    [
+     "attr.form.straightness",
+     "high"
+    ],
+    [
+     "attr.form.coarseness",
+     "high"
+    ],
+    [
+     "attr.color.warmth",
+     "high"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    true,
+    true,
+    false
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": -0.15779023114901303,
+   "oracle.changed": true,
+   "guide.du": 2.3328678789877184,
+   "guide.changed": true
+  },
+  {
+   "seed": 67,
+   "truth": [
+    [
+     "attr.color.contrast",
+     "high"
+    ],
+    [
+     "attr.color.chroma",
+     "low"
+    ],
+    [
+     "attr.space.emptiness",
+     "high"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    true,
+    true,
+    true
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": 0.9224659667173076,
+   "oracle.changed": true,
+   "guide.du": 1.2477565970860425,
+   "guide.changed": true
+  },
+  {
+   "seed": 68,
+   "truth": [
+    [
+     "attr.color.palette_size",
+     "low"
+    ],
+    [
+     "attr.space.emptiness",
+     "high"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    false,
+    true
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": 0.575792167541382,
+   "oracle.changed": true,
+   "guide.du": 0.49811082297571385,
+   "guide.changed": true
+  },
+  {
+   "seed": 69,
+   "truth": [
+    [
+     "attr.space.emptiness",
+     "high"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    true
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": 0.0,
+   "oracle.changed": true,
+   "guide.du": 0.1844931933434617,
+   "guide.changed": true
+  },
+  {
+   "seed": 70,
+   "truth": [
+    [
+     "attr.color.contrast",
+     "low"
+    ],
+    [
+     "attr.color.hue_spread",
+     "low"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    true,
+    true
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": 1.9905851092557838,
+   "oracle.changed": true,
+   "guide.du": 1.961454594698306,
+   "guide.changed": true
+  },
+  {
+   "seed": 71,
+   "truth": [
+    [
+     "attr.color.warmth",
+     "low"
+    ],
+    [
+     "attr.space.emptiness",
+     "high"
+    ],
+    [
+     "attr.color.palette_size",
+     "high"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    false,
+    true,
+    false
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": -0.5782197095590591,
+   "oracle.changed": true,
+   "guide.du": -0.43742227253378596,
+   "guide.changed": true
+  },
+  {
+   "seed": 72,
+   "truth": [
+    [
+     "attr.color.lightness",
+     "low"
+    ],
+    [
+     "attr.form.straightness",
+     "low"
+    ],
+    [
+     "attr.space.emptiness",
+     "low"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    false,
+    true,
+    true
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": 0.13351481097224038,
+   "oracle.changed": true,
+   "guide.du": 0.009710168070708569,
+   "guide.changed": true
+  },
+  {
+   "seed": 73,
+   "truth": [
+    [
+     "attr.form.straightness",
+     "high"
+    ],
+    [
+     "attr.color.hue_spread",
+     "high"
+    ],
+    [
+     "attr.color.contrast",
+     "high"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    true,
+    true,
+    true
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": 0.4733707331042232,
+   "oracle.changed": true,
+   "guide.du": 0.39083426484601747,
+   "guide.changed": true
+  },
+  {
+   "seed": 74,
+   "truth": [
+    [
+     "attr.composition.symmetry",
+     "low"
+    ]
+   ],
+   "claims": [
+    [
+     "attr.composition.symmetry",
+     "low"
+    ]
+   ],
+   "tp": 1,
+   "fp": 0,
+   "truth_has_rule": [
+    true
+   ],
+   "model.du": 0.08010888658334525,
+   "model.changed": true,
+   "oracle.du": 0.08010888658334525,
+   "oracle.changed": true,
+   "guide.du": 0.08739151263637646,
+   "guide.changed": true
+  },
+  {
+   "seed": 75,
+   "truth": [
+    [
+     "attr.texture.grain",
+     "high"
+    ],
+    [
+     "attr.color.warmth",
+     "high"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    true,
+    false
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": -0.1844931933434617,
+   "oracle.changed": true,
+   "guide.du": 2.1750776478387044,
+   "guide.changed": true
+  },
+  {
+   "seed": 76,
+   "truth": [
+    [
+     "attr.form.straightness",
+     "low"
+    ],
+    [
+     "attr.color.palette_size",
+     "high"
+    ]
+   ],
+   "claims": [
+    [
+     "attr.form.straightness",
+     "low"
+    ]
+   ],
+   "tp": 1,
+   "fp": 0,
+   "truth_has_rule": [
+    true,
+    false
+   ],
+   "model.du": 0.014565252106062632,
+   "model.changed": true,
+   "oracle.du": 0.014565252106062632,
+   "oracle.changed": true,
+   "guide.du": -0.8938001718570852,
+   "guide.changed": true
+  },
+  {
+   "seed": 77,
+   "truth": [
+    [
+     "attr.form.coarseness",
+     "high"
+    ]
+   ],
+   "claims": [
+    [
+     "attr.form.coarseness",
+     "high"
+    ]
+   ],
+   "tp": 1,
+   "fp": 0,
+   "truth_has_rule": [
+    true
+   ],
+   "model.du": -0.21362369755558708,
+   "model.changed": true,
+   "oracle.du": -0.21362369755558708,
+   "oracle.changed": true,
+   "guide.du": -0.36655884466924604,
+   "guide.changed": true
+  },
+  {
+   "seed": 78,
+   "truth": [
+    [
+     "attr.composition.symmetry",
+     "low"
+    ],
+    [
+     "attr.color.warmth",
+     "high"
+    ],
+    [
+     "attr.color.contrast",
+     "low"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    true,
+    false,
+    true
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": 0.07768134456566811,
+   "oracle.changed": true,
+   "guide.du": 0.08739151263637668,
+   "guide.changed": true
+  },
+  {
+   "seed": 79,
+   "truth": [
+    [
+     "attr.texture.grain",
+     "high"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    true
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": -0.19177581939649305,
+   "oracle.changed": true,
+   "guide.du": 0.08739151263637651,
+   "guide.changed": true
+  },
+  {
+   "seed": 80,
+   "truth": [
+    [
+     "attr.color.lightness",
+     "low"
+    ],
+    [
+     "attr.form.density",
+     "high"
+    ],
+    [
+     "attr.texture.grain",
+     "low"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    false,
+    true,
+    true
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": 0.172355483255076,
+   "oracle.changed": true,
+   "guide.du": 0.3956893488813715,
+   "guide.changed": true
+  },
+  {
+   "seed": 81,
+   "truth": [
+    [
+     "attr.color.palette_size",
+     "low"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    false
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": 0.0,
+   "oracle.changed": true,
+   "guide.du": 0.9858445853640287,
+   "guide.changed": true
+  },
+  {
+   "seed": 82,
+   "truth": [
+    [
+     "attr.form.density",
+     "high"
+    ],
+    [
+     "attr.form.coarseness",
+     "high"
+    ],
+    [
+     "attr.composition.symmetry",
+     "high"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    true,
+    true,
+    true
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": 0.2451817437853896,
+   "oracle.changed": true,
+   "guide.du": -0.20148598746720153,
+   "guide.changed": true
+  },
+  {
+   "seed": 83,
+   "truth": [
+    [
+     "attr.color.lightness",
+     "low"
+    ],
+    [
+     "attr.space.emptiness",
+     "low"
+    ],
+    [
+     "attr.color.hue_spread",
+     "low"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    false,
+    true,
+    true
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": 1.9298965739148612,
+   "oracle.changed": true,
+   "guide.du": 0.963734181017819,
+   "guide.changed": true
+  },
+  {
+   "seed": 84,
+   "truth": [
+    [
+     "attr.form.straightness",
+     "high"
+    ],
+    [
+     "attr.color.warmth",
+     "high"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    true,
+    false
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": 0.012137710088385933,
+   "oracle.changed": true,
+   "guide.du": 0.13351481097224216,
+   "guide.changed": true
+  },
+  {
+   "seed": 85,
+   "truth": [
+    [
+     "attr.color.palette_size",
+     "high"
+    ],
+    [
+     "attr.color.lightness",
+     "low"
+    ],
+    [
+     "attr.composition.symmetry",
+     "low"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    false,
+    false,
+    true
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": 0.08010888658334547,
+   "oracle.changed": true,
+   "guide.du": 1.7778605261136602,
+   "guide.changed": true
+  },
+  {
+   "seed": 86,
+   "truth": [
+    [
+     "attr.texture.grain",
+     "low"
+    ],
+    [
+     "attr.color.warmth",
+     "low"
+    ],
+    [
+     "attr.space.emptiness",
+     "low"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    true,
+    false,
+    true
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": 0.08981905465405368,
+   "oracle.changed": true,
+   "guide.du": -0.13836989500759628,
+   "guide.changed": true
+  },
+  {
+   "seed": 87,
+   "truth": [
+    [
+     "attr.space.emptiness",
+     "high"
+    ],
+    [
+     "attr.color.lightness",
+     "low"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    true,
+    false
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": 0.0,
+   "oracle.changed": true,
+   "guide.du": 0.009710168070708569,
+   "guide.changed": true
+  },
+  {
+   "seed": 88,
+   "truth": [
+    [
+     "attr.color.warmth",
+     "high"
+    ],
+    [
+     "attr.texture.grain",
+     "high"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    false,
+    true
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": -0.1844931933434617,
+   "oracle.changed": true,
+   "guide.du": -0.1310872689545648,
+   "guide.changed": true
+  },
+  {
+   "seed": 89,
+   "truth": [
+    [
+     "attr.form.coarseness",
+     "low"
+    ],
+    [
+     "attr.color.warmth",
+     "low"
+    ],
+    [
+     "attr.color.palette_size",
+     "high"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    true,
+    false,
+    false
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": -0.2524643698384209,
+   "oracle.changed": true,
+   "guide.du": 1.2116392182336875,
+   "guide.changed": true
+  },
+  {
+   "seed": 90,
+   "truth": [
+    [
+     "attr.color.contrast",
+     "low"
+    ],
+    [
+     "attr.color.chroma",
+     "high"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    true,
+    true
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": 0.6821393069672722,
+   "oracle.changed": true,
+   "guide.du": 0.7671032775859719,
+   "guide.changed": true
+  },
+  {
+   "seed": 91,
+   "truth": [
+    [
+     "attr.composition.symmetry",
+     "high"
+    ],
+    [
+     "attr.color.hue_spread",
+     "low"
+    ],
+    [
+     "attr.color.warmth",
+     "high"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    true,
+    true,
+    false
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": 4.838091894711917,
+   "oracle.changed": true,
+   "guide.du": -0.050978381509107384,
+   "guide.changed": true
+  },
+  {
+   "seed": 92,
+   "truth": [
+    [
+     "attr.texture.grain",
+     "low"
+    ],
+    [
+     "attr.space.emptiness",
+     "low"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    true,
+    true
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": 0.08496397061869954,
+   "oracle.changed": true,
+   "guide.du": -0.07768134456566766,
+   "guide.changed": true
+  },
+  {
+   "seed": 93,
+   "truth": [
+    [
+     "attr.space.emptiness",
+     "low"
+    ],
+    [
+     "attr.texture.grain",
+     "low"
+    ],
+    [
+     "attr.form.coarseness",
+     "high"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    true,
+    true,
+    true
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": -0.5194939917829051,
+   "oracle.changed": true,
+   "guide.du": -1.4201120803411187,
+   "guide.changed": true
+  },
+  {
+   "seed": 94,
+   "truth": [
+    [
+     "attr.color.warmth",
+     "high"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    false
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": 0.0,
+   "oracle.changed": true,
+   "guide.du": 0.03641313026515691,
+   "guide.changed": true
+  },
+  {
+   "seed": 95,
+   "truth": [
+    [
+     "attr.color.palette_size",
+     "low"
+    ],
+    [
+     "attr.color.lightness",
+     "low"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    false,
+    false
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": 0.0,
+   "oracle.changed": true,
+   "guide.du": 0.580647251576736,
+   "guide.changed": true
+  },
+  {
+   "seed": 96,
+   "truth": [
+    [
+     "attr.texture.grain",
+     "high"
+    ],
+    [
+     "attr.form.straightness",
+     "low"
+    ],
+    [
+     "attr.form.density",
+     "high"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    true,
+    true,
+    true
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": 0.21847878159094125,
+   "oracle.changed": true,
+   "guide.du": -0.6117405884546356,
+   "guide.changed": true
+  },
+  {
+   "seed": 97,
+   "truth": [
+    [
+     "attr.form.straightness",
+     "low"
+    ]
+   ],
+   "claims": [
+    [
+     "attr.form.straightness",
+     "low"
+    ]
+   ],
+   "tp": 1,
+   "fp": 0,
+   "truth_has_rule": [
+    true
+   ],
+   "model.du": 0.014565252106062632,
+   "model.changed": true,
+   "oracle.du": 0.014565252106062632,
+   "oracle.changed": true,
+   "guide.du": 0.1747830252727529,
+   "guide.changed": true
+  },
+  {
+   "seed": 98,
+   "truth": [
+    [
+     "attr.composition.symmetry",
+     "high"
+    ],
+    [
+     "attr.form.straightness",
+     "low"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    true,
+    true
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": 0.31558046229802583,
+   "oracle.changed": true,
+   "guide.du": 0.27431224799751486,
+   "guide.changed": true
+  },
+  {
+   "seed": 99,
+   "truth": [
+    [
+     "attr.space.emptiness",
+     "high"
+    ],
+    [
+     "attr.form.straightness",
+     "high"
+    ],
+    [
+     "attr.color.palette_size",
+     "high"
+    ]
+   ],
+   "claims": [
+    [
+     "attr.form.straightness",
+     "high"
+    ]
+   ],
+   "tp": 1,
+   "fp": 0,
+   "truth_has_rule": [
+    true,
+    true,
+    false
+   ],
+   "model.du": 0.012137710088385933,
+   "model.changed": true,
+   "oracle.du": 0.012137710088385933,
+   "oracle.changed": true,
+   "guide.du": -0.4252845624454,
+   "guide.changed": true
+  },
+  {
+   "seed": 100,
+   "truth": [
+    [
+     "attr.color.chroma",
+     "low"
+    ],
+    [
+     "attr.form.density",
+     "low"
+    ],
+    [
+     "attr.form.straightness",
+     "high"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    true,
+    true,
+    true
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": 0.45637789932329986,
+   "oracle.changed": true,
+   "guide.du": 0.3107253782626722,
+   "guide.changed": true
+  },
+  {
+   "seed": 101,
+   "truth": [
+    [
+     "attr.texture.grain",
+     "high"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    true
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": -0.19177581939649305,
+   "oracle.changed": true,
+   "guide.du": -0.009710168070708514,
+   "guide.changed": true
+  },
+  {
+   "seed": 102,
+   "truth": [
+    [
+     "attr.color.chroma",
+     "low"
+    ],
+    [
+     "attr.space.emptiness",
+     "high"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    true,
+    true
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": 0.9394587608410474,
+   "oracle.changed": true,
+   "guide.du": 1.2307638029623027,
+   "guide.changed": true
+  },
+  {
+   "seed": 103,
+   "truth": [
+    [
+     "attr.color.lightness",
+     "high"
+    ],
+    [
+     "attr.color.hue_spread",
+     "low"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    false,
+    true
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": 1.8400775028806673,
+   "oracle.changed": true,
+   "guide.du": 1.801236815079805,
+   "guide.changed": true
+  },
+  {
+   "seed": 104,
+   "truth": [
+    [
+     "attr.color.hue_spread",
+     "low"
+    ],
+    [
+     "attr.texture.grain",
+     "low"
+    ],
+    [
+     "attr.form.straightness",
+     "high"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    true,
+    true,
+    true
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": 1.8303673348099592,
+   "oracle.changed": true,
+   "guide.du": 2.0876867731657063,
+   "guide.changed": true
+  },
+  {
+   "seed": 105,
+   "truth": [
+    [
+     "attr.form.density",
+     "high"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    true
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": 0.21362369755558713,
+   "oracle.changed": true,
+   "guide.du": 0.029130504212125596,
+   "guide.changed": true
+  },
+  {
+   "seed": 106,
+   "truth": [
+    [
+     "attr.color.palette_size",
+     "low"
+    ],
+    [
+     "attr.composition.symmetry",
+     "low"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    false,
+    true
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": 0.08010888658334525,
+   "oracle.changed": true,
+   "guide.du": 0.26021170524335546,
+   "guide.changed": true
+  },
+  {
+   "seed": 107,
+   "truth": [
+    [
+     "attr.form.density",
+     "high"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    true
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": 0.21362369755558713,
+   "oracle.changed": true,
+   "guide.du": -0.01213771008838549,
+   "guide.changed": true
+  },
+  {
+   "seed": 108,
+   "truth": [
+    [
+     "attr.composition.symmetry",
+     "high"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    true
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": 0.310725378262672,
+   "oracle.changed": true,
+   "guide.du": 0.310725378262672,
+   "guide.changed": true
+  },
+  {
+   "seed": 109,
+   "truth": [
+    [
+     "attr.color.palette_size",
+     "low"
+    ],
+    [
+     "attr.color.hue_spread",
+     "high"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    false,
+    true
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": -0.5562028338036806,
+   "oracle.changed": true,
+   "guide.du": 0.6243430251371778,
+   "guide.changed": true
+  },
+  {
+   "seed": 110,
+   "truth": [
+    [
+     "attr.composition.symmetry",
+     "low"
+    ],
+    [
+     "attr.form.density",
+     "high"
+    ]
+   ],
+   "claims": [
+    [
+     "attr.composition.symmetry",
+     "low"
+    ]
+   ],
+   "tp": 1,
+   "fp": 0,
+   "truth_has_rule": [
+    true,
+    true
+   ],
+   "model.du": 0.08010888658334503,
+   "model.changed": true,
+   "oracle.du": 0.42239231107581987,
+   "oracle.changed": true,
+   "guide.du": 0.5510520380127077,
+   "guide.changed": true
+  },
+  {
+   "seed": 111,
+   "truth": [
+    [
+     "attr.form.straightness",
+     "high"
+    ],
+    [
+     "attr.color.chroma",
+     "high"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    true,
+    true
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": 0.655436344772824,
+   "oracle.changed": true,
+   "guide.du": 0.9807269751415586,
+   "guide.changed": true
+  },
+  {
+   "seed": 112,
+   "truth": [
+    [
+     "attr.color.chroma",
+     "high"
+    ]
+   ],
+   "claims": [
+    [
+     "attr.color.chroma",
+     "high"
+    ]
+   ],
+   "tp": 1,
+   "fp": 0,
+   "truth_has_rule": [
+    true
+   ],
+   "model.du": 0.6821393069672721,
+   "model.changed": true,
+   "oracle.du": 0.6821393069672721,
+   "oracle.changed": true,
+   "guide.du": 0.0,
+   "guide.changed": false
+  },
+  {
+   "seed": 113,
+   "truth": [
+    [
+     "attr.color.lightness",
+     "high"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    false
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": 0.0,
+   "oracle.changed": true,
+   "guide.du": 0.10195676474243931,
+   "guide.changed": true
+  },
+  {
+   "seed": 114,
+   "truth": [
+    [
+     "attr.form.straightness",
+     "high"
+    ]
+   ],
+   "claims": [
+    [
+     "attr.form.straightness",
+     "high"
+    ]
+   ],
+   "tp": 1,
+   "fp": 0,
+   "truth_has_rule": [
+    true
+   ],
+   "model.du": 0.012137710088385933,
+   "model.changed": true,
+   "oracle.du": 0.012137710088385933,
+   "oracle.changed": true,
+   "guide.du": 0.3277181723864122,
+   "guide.changed": true
+  },
+  {
+   "seed": 115,
+   "truth": [
+    [
+     "attr.form.density",
+     "low"
+    ],
+    [
+     "attr.color.warmth",
+     "high"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    true,
+    false
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": -0.1675003992197217,
+   "oracle.changed": true,
+   "guide.du": 3.0611304842908558,
+   "guide.changed": true
+  },
+  {
+   "seed": 116,
+   "truth": [
+    [
+     "attr.color.warmth",
+     "high"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    false
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": 0.0,
+   "oracle.changed": true,
+   "guide.du": -0.0048550840353542846,
+   "guide.changed": true
+  },
+  {
+   "seed": 117,
+   "truth": [
+    [
+     "attr.composition.symmetry",
+     "low"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    true
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": 0.08010888658334525,
+   "oracle.changed": true,
+   "guide.du": 0.12380464290153337,
+   "guide.changed": true
+  },
+  {
+   "seed": 118,
+   "truth": [
+    [
+     "attr.composition.symmetry",
+     "low"
+    ],
+    [
+     "attr.form.density",
+     "low"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    true,
+    true
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": -0.06554363447728251,
+   "oracle.changed": true,
+   "guide.du": 0.09952922272476195,
+   "guide.changed": true
+  },
+  {
+   "seed": 119,
+   "truth": [
+    [
+     "attr.composition.symmetry",
+     "high"
+    ],
+    [
+     "attr.form.density",
+     "high"
+    ]
+   ],
+   "claims": [
+    [
+     "attr.composition.symmetry",
+     "high"
+    ]
+   ],
+   "tp": 1,
+   "fp": 0,
+   "truth_has_rule": [
+    true,
+    true
+   ],
+   "model.du": 0.3107253782626721,
+   "model.changed": true,
+   "oracle.du": 0.5267766178359362,
+   "oracle.changed": true,
+   "guide.du": 0.16021777316669028,
+   "guide.changed": true
+  },
+  {
+   "seed": 120,
+   "truth": [
+    [
+     "attr.composition.symmetry",
+     "low"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    true
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": 0.08010888658334525,
+   "oracle.changed": true,
+   "guide.du": 0.33742834045712056,
+   "guide.changed": true
+  },
+  {
+   "seed": 121,
+   "truth": [
+    [
+     "attr.form.density",
+     "low"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    true
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": -0.16992794123739885,
+   "oracle.changed": true,
+   "guide.du": -0.2524643698384212,
+   "guide.changed": true
+  },
+  {
+   "seed": 122,
+   "truth": [
+    [
+     "attr.color.warmth",
+     "low"
+    ],
+    [
+     "attr.form.straightness",
+     "low"
+    ],
+    [
+     "attr.color.chroma",
+     "low"
+    ]
+   ],
+   "claims": [
+    [
+     "attr.form.straightness",
+     "low"
+    ]
+   ],
+   "tp": 1,
+   "fp": 0,
+   "truth_has_rule": [
+    false,
+    true,
+    true
+   ],
+   "model.du": 0.014565252106062632,
+   "model.changed": true,
+   "oracle.du": 0.8107990339041595,
+   "oracle.changed": true,
+   "guide.du": 0.9855820591769127,
+   "guide.changed": true
+  },
+  {
+   "seed": 123,
+   "truth": [
+    [
+     "attr.form.straightness",
+     "high"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    true
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": 0.012137710088385933,
+   "oracle.changed": true,
+   "guide.du": -0.07039871851263646,
+   "guide.changed": true
+  },
+  {
+   "seed": 124,
+   "truth": [
+    [
+     "attr.form.density",
+     "low"
+    ],
+    [
+     "attr.texture.grain",
+     "high"
+    ],
+    [
+     "attr.form.coarseness",
+     "high"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    true,
+    true,
+    true
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": -0.42239231107581987,
+   "oracle.changed": true,
+   "guide.du": -0.5607622060834161,
+   "guide.changed": true
+  },
+  {
+   "seed": 125,
+   "truth": [
+    [
+     "attr.color.chroma",
+     "low"
+    ],
+    [
+     "attr.form.coarseness",
+     "low"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    true,
+    true
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": 0.7889511557450659,
+   "oracle.changed": true,
+   "guide.du": 0.5146389077475506,
+   "guide.changed": true
+  },
+  {
+   "seed": 126,
+   "truth": [
+    [
+     "attr.color.lightness",
+     "low"
+    ]
+   ],
+   "claims": [
+    [
+     "attr.color.lightness",
+     "low"
+    ]
+   ],
+   "tp": 1,
+   "fp": 0,
+   "truth_has_rule": [
+    false
+   ],
+   "model.du": 0.0,
+   "model.changed": true,
+   "oracle.du": 0.0,
+   "oracle.changed": true,
+   "guide.du": -0.10438430676011645,
+   "guide.changed": true
+  },
+  {
+   "seed": 127,
+   "truth": [
+    [
+     "attr.form.density",
+     "low"
+    ],
+    [
+     "attr.color.lightness",
+     "low"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    true,
+    false
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": -0.1675003992197217,
+   "oracle.changed": true,
+   "guide.du": -0.07768134456566811,
+   "guide.changed": true
+  },
+  {
+   "seed": 128,
+   "truth": [
+    [
+     "attr.form.straightness",
+     "low"
+    ],
+    [
+     "attr.space.emptiness",
+     "low"
+    ],
+    [
+     "attr.color.palette_size",
+     "low"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    true,
+    true,
+    false
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": 0.1335148109722415,
+   "oracle.changed": true,
+   "guide.du": 0.014565252106062854,
+   "guide.changed": true
+  },
+  {
+   "seed": 129,
+   "truth": [
+    [
+     "attr.color.warmth",
+     "high"
+    ],
+    [
+     "attr.color.contrast",
+     "high"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    false,
+    true
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": 0.0,
+   "oracle.changed": true,
+   "guide.du": 2.4469623525394084,
+   "guide.changed": true
+  },
+  {
+   "seed": 130,
+   "truth": [
+    [
+     "attr.composition.symmetry",
+     "high"
+    ],
+    [
+     "attr.color.contrast",
+     "low"
+    ],
+    [
+     "attr.color.lightness",
+     "high"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    true,
+    true,
+    false
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": 0.310725378262672,
+   "oracle.changed": true,
+   "guide.du": 0.38840672410747423,
+   "guide.changed": true
+  },
+  {
+   "seed": 131,
+   "truth": [
+    [
+     "attr.form.density",
+     "high"
+    ],
+    [
+     "attr.color.hue_spread",
+     "high"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    true,
+    true
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": 0.3204355859905641,
+   "oracle.changed": true,
+   "guide.du": 0.3180080500076754,
+   "guide.changed": true
+  },
+  {
+   "seed": 132,
+   "truth": [
+    [
+     "attr.form.coarseness",
+     "high"
+    ],
+    [
+     "attr.composition.symmetry",
+     "high"
+    ],
+    [
+     "attr.color.chroma",
+     "low"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    true,
+    true,
+    true
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": 0.7331176893384921,
+   "oracle.changed": true,
+   "guide.du": 0.815654117939514,
+   "guide.changed": true
+  },
+  {
+   "seed": 133,
+   "truth": [
+    [
+     "attr.composition.symmetry",
+     "low"
+    ],
+    [
+     "attr.color.lightness",
+     "low"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    true,
+    false
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": 0.08010888658334503,
+   "oracle.changed": true,
+   "guide.du": 0.32771817238641177,
+   "guide.changed": true
+  },
+  {
+   "seed": 134,
+   "truth": [
+    [
+     "attr.form.coarseness",
+     "low"
+    ],
+    [
+     "attr.space.emptiness",
+     "high"
+    ],
+    [
+     "attr.color.contrast",
+     "high"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    true,
+    true,
+    true
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": 0.3398558824747975,
+   "oracle.changed": true,
+   "guide.du": 0.14322497904295028,
+   "guide.changed": true
+  },
+  {
+   "seed": 135,
+   "truth": [
+    [
+     "attr.composition.symmetry",
+     "low"
+    ],
+    [
+     "attr.space.emptiness",
+     "high"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    true,
+    true
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": 0.07525380254799097,
+   "oracle.changed": true,
+   "guide.du": -0.7379727733738464,
+   "guide.changed": true
+  },
+  {
+   "seed": 136,
+   "truth": [
+    [
+     "attr.space.emptiness",
+     "low"
+    ],
+    [
+     "attr.color.lightness",
+     "low"
+    ],
+    [
+     "attr.color.chroma",
+     "low"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    true,
+    false,
+    true
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": 0.6093130464369589,
+   "oracle.changed": true,
+   "guide.du": 0.7525380254799088,
+   "guide.changed": true
+  },
+  {
+   "seed": 137,
+   "truth": [
+    [
+     "attr.color.warmth",
+     "high"
+    ],
+    [
+     "attr.form.coarseness",
+     "low"
+    ]
+   ],
+   "claims": [
+    [
+     "attr.color.warmth",
+     "high"
+    ]
+   ],
+   "tp": 1,
+   "fp": 0,
+   "truth_has_rule": [
+    false,
+    true
+   ],
+   "model.du": 0.0,
+   "model.changed": true,
+   "oracle.du": -0.2573194538737752,
+   "oracle.changed": true,
+   "guide.du": -0.43453002116420525,
+   "guide.changed": true
+  },
+  {
+   "seed": 138,
+   "truth": [
+    [
+     "attr.space.emptiness",
+     "low"
+    ],
+    [
+     "attr.form.straightness",
+     "high"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    true,
+    true
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": -0.0242754201767712,
+   "oracle.changed": true,
+   "guide.du": 0.5704723741541249,
+   "guide.changed": true
+  },
+  {
+   "seed": 139,
+   "truth": [
+    [
+     "attr.color.contrast",
+     "high"
+    ],
+    [
+     "attr.form.coarseness",
+     "low"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    true,
+    true
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": 0.3228630883510578,
+   "oracle.changed": true,
+   "guide.du": 0.6117405884546357,
+   "guide.changed": true
+  },
+  {
+   "seed": 140,
+   "truth": [
+    [
+     "attr.form.density",
+     "high"
+    ],
+    [
+     "attr.form.straightness",
+     "high"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    true,
+    true
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": 0.14565252106062776,
+   "oracle.changed": true,
+   "guide.du": 0.009710168070708791,
+   "guide.changed": true
+  },
+  {
+   "seed": 141,
+   "truth": [
+    [
+     "attr.form.straightness",
+     "high"
+    ],
+    [
+     "attr.form.coarseness",
+     "low"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    true,
+    true
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": -0.2743122479975144,
+   "oracle.changed": true,
+   "guide.du": 0.12380464290153381,
+   "guide.changed": true
+  },
+  {
+   "seed": 142,
+   "truth": [
+    [
+     "attr.color.lightness",
+     "high"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    false
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": 0.0,
+   "oracle.changed": true,
+   "guide.du": -0.27188470597983816,
+   "guide.changed": true
+  },
+  {
+   "seed": 143,
+   "truth": [
+    [
+     "attr.texture.grain",
+     "high"
+    ],
+    [
+     "attr.form.density",
+     "high"
+    ],
+    [
+     "attr.color.contrast",
+     "high"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    true,
+    true,
+    true
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": 1.1118142440961238,
+   "oracle.changed": true,
+   "guide.du": 0.16992794123739885,
+   "guide.changed": true
+  },
+  {
+   "seed": 144,
+   "truth": [
+    [
+     "attr.form.coarseness",
+     "low"
+    ]
+   ],
+   "claims": [
+    [
+     "attr.form.coarseness",
+     "low"
+    ]
+   ],
+   "tp": 1,
+   "fp": 0,
+   "truth_has_rule": [
+    true
+   ],
+   "model.du": -0.254891911856098,
+   "model.changed": true,
+   "oracle.du": -0.254891911856098,
+   "oracle.changed": true,
+   "guide.du": -0.06797117649495948,
+   "guide.changed": true
+  },
+  {
+   "seed": 145,
+   "truth": [
+    [
+     "attr.color.lightness",
+     "low"
+    ],
+    [
+     "attr.space.emptiness",
+     "high"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    false,
+    true
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": 0.0,
+   "oracle.changed": true,
+   "guide.du": -0.012137710088385711,
+   "guide.changed": true
+  },
+  {
+   "seed": 146,
+   "truth": [
+    [
+     "attr.color.palette_size",
+     "low"
+    ],
+    [
+     "attr.form.straightness",
+     "low"
+    ],
+    [
+     "attr.color.contrast",
+     "low"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    false,
+    true,
+    true
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": 0.6777489322838209,
+   "oracle.changed": true,
+   "guide.du": 1.0999390614739881,
+   "guide.changed": true
+  },
+  {
+   "seed": 147,
+   "truth": [
+    [
+     "attr.texture.grain",
+     "low"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    true
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": 0.0,
+   "oracle.changed": true,
+   "guide.du": 0.1480800630783046,
+   "guide.changed": true
+  },
+  {
+   "seed": 148,
+   "truth": [
+    [
+     "attr.form.density",
+     "low"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    true
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": -0.16992794123739885,
+   "oracle.changed": true,
+   "guide.du": 0.2451817437853896,
+   "guide.changed": true
+  },
+  {
+   "seed": 149,
+   "truth": [
+    [
+     "attr.color.lightness",
+     "high"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    false
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": 0.0,
+   "oracle.changed": true,
+   "guide.du": 0.014565252106062854,
+   "guide.changed": true
+  },
+  {
+   "seed": 150,
+   "truth": [
+    [
+     "attr.color.lightness",
+     "low"
+    ],
+    [
+     "attr.space.emptiness",
+     "high"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    false,
+    true
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": 0.0,
+   "oracle.changed": true,
+   "guide.du": -0.0048550840353540625,
+   "guide.changed": true
+  },
+  {
+   "seed": 151,
+   "truth": [
+    [
+     "attr.color.contrast",
+     "low"
+    ],
+    [
+     "attr.composition.symmetry",
+     "high"
+    ],
+    [
+     "attr.texture.grain",
+     "high"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    true,
+    true,
+    true
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": -0.048550840353542624,
+   "oracle.changed": true,
+   "guide.du": -0.11409447355169022,
+   "guide.changed": true
+  },
+  {
+   "seed": 152,
+   "truth": [
+    [
+     "attr.color.hue_spread",
+     "low"
+    ],
+    [
+     "attr.color.warmth",
+     "high"
+    ],
+    [
+     "attr.texture.grain",
+     "high"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    true,
+    false,
+    true
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": 4.243344073655529,
+   "oracle.changed": true,
+   "guide.du": 4.223923805621013,
+   "guide.changed": true
+  },
+  {
+   "seed": 153,
+   "truth": [
+    [
+     "attr.space.emptiness",
+     "low"
+    ],
+    [
+     "attr.form.coarseness",
+     "high"
+    ],
+    [
+     "attr.texture.grain",
+     "high"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    true,
+    true,
+    true
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": 0.4709431514293625,
+   "oracle.changed": true,
+   "guide.du": -0.05340592438889691,
+   "guide.changed": true
+  },
+  {
+   "seed": 154,
+   "truth": [
+    [
+     "attr.form.density",
+     "high"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    true
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": 0.21362369755558713,
+   "oracle.changed": true,
+   "guide.du": -0.014565252106062632,
+   "guide.changed": true
+  },
+  {
+   "seed": 155,
+   "truth": [
+    [
+     "attr.color.hue_spread",
+     "high"
+    ]
+   ],
+   "claims": [
+    [
+     "attr.color.hue_spread",
+     "high"
+    ]
+   ],
+   "tp": 1,
+   "fp": 0,
+   "truth_has_rule": [
+    true
+   ],
+   "model.du": 0.11166697247033097,
+   "model.changed": true,
+   "oracle.du": 0.11166697247033097,
+   "oracle.changed": true,
+   "guide.du": 0.11166697247033097,
+   "guide.changed": true
+  },
+  {
+   "seed": 156,
+   "truth": [
+    [
+     "attr.color.lightness",
+     "low"
+    ],
+    [
+     "attr.color.chroma",
+     "low"
+    ],
+    [
+     "attr.texture.grain",
+     "low"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    false,
+    true,
+    true
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": 0.6505812607374699,
+   "oracle.changed": true,
+   "guide.du": 0.808371491886483,
+   "guide.changed": true
+  },
+  {
+   "seed": 157,
+   "truth": [
+    [
+     "attr.color.hue_spread",
+     "high"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    true
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": 0.11166697247033097,
+   "oracle.changed": true,
+   "guide.du": 0.11166697247033097,
+   "guide.changed": true
+  },
+  {
+   "seed": 158,
+   "truth": [
+    [
+     "attr.composition.symmetry",
+     "low"
+    ],
+    [
+     "attr.color.lightness",
+     "high"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    true,
+    false
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": 0.08010888658334525,
+   "oracle.changed": true,
+   "guide.du": 0.27916733203286936,
+   "guide.changed": true
+  },
+  {
+   "seed": 159,
+   "truth": [
+    [
+     "attr.color.contrast",
+     "high"
+    ],
+    [
+     "attr.space.emptiness",
+     "low"
+    ],
+    [
+     "attr.form.straightness",
+     "high"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    true,
+    true,
+    true
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": 0.37141392870460055,
+   "oracle.changed": true,
+   "guide.du": 0.09710168070708525,
+   "guide.changed": true
+  },
+  {
+   "seed": 160,
+   "truth": [
+    [
+     "attr.space.emptiness",
+     "low"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    true
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": 0.04369575631818812,
+   "oracle.changed": true,
+   "guide.du": 0.8957630045228594,
+   "guide.changed": true
+  },
+  {
+   "seed": 161,
+   "truth": [
+    [
+     "attr.form.straightness",
+     "low"
+    ],
+    [
+     "attr.color.contrast",
+     "low"
+    ],
+    [
+     "attr.space.emptiness",
+     "low"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    true,
+    true,
+    true
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": 0.25003682782074366,
+   "oracle.changed": true,
+   "guide.du": -0.08253642732188782,
+   "guide.changed": true
+  },
+  {
+   "seed": 162,
+   "truth": [
+    [
+     "attr.composition.symmetry",
+     "low"
+    ],
+    [
+     "attr.color.lightness",
+     "high"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    true,
+    false
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": 0.08010888658334525,
+   "oracle.changed": true,
+   "guide.du": 0.08010888658334503,
+   "guide.changed": true
+  },
+  {
+   "seed": 163,
+   "truth": [
+    [
+     "attr.color.lightness",
+     "low"
+    ],
+    [
+     "attr.form.straightness",
+     "high"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    false,
+    true
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": 0.012137710088385933,
+   "oracle.changed": true,
+   "guide.du": 0.19905844544952456,
+   "guide.changed": true
+  },
+  {
+   "seed": 164,
+   "truth": [
+    [
+     "attr.color.chroma",
+     "low"
+    ],
+    [
+     "attr.color.lightness",
+     "low"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    true,
+    false
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": 0.7185524372324292,
+   "oracle.changed": true,
+   "guide.du": 1.026850273477424,
+   "guide.changed": true
+  },
+  {
+   "seed": 165,
+   "truth": [
+    [
+     "attr.color.palette_size",
+     "high"
+    ],
+    [
+     "attr.composition.symmetry",
+     "high"
+    ]
+   ],
+   "claims": [
+    [
+     "attr.composition.symmetry",
+     "high"
+    ]
+   ],
+   "tp": 1,
+   "fp": 0,
+   "truth_has_rule": [
+    false,
+    true
+   ],
+   "model.du": 0.310725378262672,
+   "model.changed": true,
+   "oracle.du": 0.310725378262672,
+   "oracle.changed": true,
+   "guide.du": 0.310725378262672,
+   "guide.changed": true
+  },
+  {
+   "seed": 166,
+   "truth": [
+    [
+     "attr.color.warmth",
+     "low"
+    ],
+    [
+     "attr.color.lightness",
+     "low"
+    ],
+    [
+     "attr.form.density",
+     "low"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    false,
+    false,
+    true
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": -0.16992794123739885,
+   "oracle.changed": true,
+   "guide.du": -0.250036827820744,
+   "guide.changed": true
+  },
+  {
+   "seed": 167,
+   "truth": [
+    [
+     "attr.color.chroma",
+     "high"
+    ],
+    [
+     "attr.composition.symmetry",
+     "low"
+    ],
+    [
+     "attr.form.density",
+     "low"
+    ]
+   ],
+   "claims": [
+    [
+     "attr.color.chroma",
+     "high"
+    ]
+   ],
+   "tp": 1,
+   "fp": 0,
+   "truth_has_rule": [
+    true,
+    true,
+    true
+   ],
+   "model.du": 0.8423570801339627,
+   "model.changed": true,
+   "oracle.du": 0.8326469120632543,
+   "oracle.changed": true,
+   "guide.du": 1.0656909457602584,
+   "guide.changed": true
+  },
+  {
+   "seed": 168,
+   "truth": [
+    [
+     "attr.color.chroma",
+     "high"
+    ],
+    [
+     "attr.color.warmth",
+     "high"
+    ]
+   ],
+   "claims": [
+    [
+     "attr.color.chroma",
+     "high"
+    ],
+    [
+     "attr.color.warmth",
+     "high"
+    ]
+   ],
+   "tp": 2,
+   "fp": 0,
+   "truth_has_rule": [
+    true,
+    false
+   ],
+   "model.du": 0.6675740548612095,
+   "model.changed": true,
+   "oracle.du": 0.6675740548612095,
+   "oracle.changed": true,
+   "guide.du": 3.629175316427303,
+   "guide.changed": true
+  },
+  {
+   "seed": 169,
+   "truth": [
+    [
+     "attr.space.emptiness",
+     "low"
+    ],
+    [
+     "attr.form.coarseness",
+     "high"
+    ],
+    [
+     "attr.color.contrast",
+     "low"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    true,
+    true,
+    true
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": -0.286449958085901,
+   "oracle.changed": true,
+   "guide.du": -0.677284222931918,
+   "guide.changed": true
+  },
+  {
+   "seed": 170,
+   "truth": [
+    [
+     "attr.texture.grain",
+     "low"
+    ],
+    [
+     "attr.space.emptiness",
+     "high"
+    ],
+    [
+     "attr.form.density",
+     "low"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    true,
+    true,
+    true
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": 0.07039871851263646,
+   "oracle.changed": true,
+   "guide.du": 0.7573931095152635,
+   "guide.changed": true
+  },
+  {
+   "seed": 171,
+   "truth": [
+    [
+     "attr.color.chroma",
+     "low"
+    ],
+    [
+     "attr.form.coarseness",
+     "low"
+    ],
+    [
+     "attr.form.density",
+     "high"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    true,
+    true,
+    true
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": 0.9928646852299448,
+   "oracle.changed": true,
+   "guide.du": 1.0341328995304557,
+   "guide.changed": true
+  },
+  {
+   "seed": 172,
+   "truth": [
+    [
+     "attr.color.chroma",
+     "low"
+    ],
+    [
+     "attr.form.straightness",
+     "high"
+    ]
+   ],
+   "claims": [
+    [
+     "attr.form.straightness",
+     "high"
+    ]
+   ],
+   "tp": 1,
+   "fp": 0,
+   "truth_has_rule": [
+    true,
+    true
+   ],
+   "model.du": 0.012137710088385933,
+   "model.changed": true,
+   "oracle.du": 0.7598206515329406,
+   "oracle.changed": true,
+   "guide.du": 1.5876124795608406,
+   "guide.changed": true
+  },
+  {
+   "seed": 173,
+   "truth": [
+    [
+     "attr.space.emptiness",
+     "high"
+    ],
+    [
+     "attr.color.lightness",
+     "low"
+    ],
+    [
+     "attr.form.straightness",
+     "high"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    true,
+    false,
+    true
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": 0.012137710088385933,
+   "oracle.changed": true,
+   "guide.du": 0.12623218491921073,
+   "guide.changed": true
+  },
+  {
+   "seed": 174,
+   "truth": [
+    [
+     "attr.composition.symmetry",
+     "low"
+    ],
+    [
+     "attr.color.lightness",
+     "high"
+    ]
+   ],
+   "claims": [
+    [
+     "attr.composition.symmetry",
+     "low"
+    ],
+    [
+     "attr.color.lightness",
+     "high"
+    ]
+   ],
+   "tp": 2,
+   "fp": 0,
+   "truth_has_rule": [
+    true,
+    false
+   ],
+   "model.du": 0.08010888658334525,
+   "model.changed": true,
+   "oracle.du": 0.08010888658334525,
+   "oracle.changed": true,
+   "guide.du": -0.16021777316669028,
+   "guide.changed": true
+  },
+  {
+   "seed": 175,
+   "truth": [
+    [
+     "attr.color.lightness",
+     "low"
+    ],
+    [
+     "attr.color.palette_size",
+     "low"
+    ],
+    [
+     "attr.space.emptiness",
+     "high"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    false,
+    false,
+    true
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": 0.5757921675413817,
+   "oracle.changed": true,
+   "guide.du": 0.1631100245362705,
+   "guide.changed": true
+  },
+  {
+   "seed": 176,
+   "truth": [
+    [
+     "attr.composition.symmetry",
+     "high"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    true
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": 0.310725378262672,
+   "oracle.changed": true,
+   "guide.du": 0.31315292028034913,
+   "guide.changed": true
+  },
+  {
+   "seed": 177,
+   "truth": [
+    [
+     "attr.color.hue_spread",
+     "low"
+    ],
+    [
+     "attr.composition.symmetry",
+     "high"
+    ],
+    [
+     "attr.color.contrast",
+     "high"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    true,
+    true,
+    true
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": 2.0002952730439976,
+   "oracle.changed": true,
+   "guide.du": 2.1459478458313854,
+   "guide.changed": true
+  },
+  {
+   "seed": 178,
+   "truth": [
+    [
+     "attr.color.chroma",
+     "low"
+    ],
+    [
+     "attr.form.straightness",
+     "low"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    true,
+    true
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": 0.8642049582930565,
+   "oracle.changed": true,
+   "guide.du": 1.2914523534042308,
+   "guide.changed": true
+  },
+  {
+   "seed": 179,
+   "truth": [
+    [
+     "attr.form.coarseness",
+     "low"
+    ],
+    [
+     "attr.color.chroma",
+     "low"
+    ],
+    [
+     "attr.texture.grain",
+     "high"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    true,
+    true,
+    true
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": 0.7768134456566803,
+   "oracle.changed": true,
+   "guide.du": 0.075253802547991,
+   "guide.changed": true
+  },
+  {
+   "seed": 180,
+   "truth": [
+    [
+     "attr.space.emptiness",
+     "high"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    true
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": 0.0,
+   "oracle.changed": true,
+   "guide.du": 0.0,
+   "guide.changed": true
+  },
+  {
+   "seed": 181,
+   "truth": [
+    [
+     "attr.form.coarseness",
+     "high"
+    ],
+    [
+     "attr.form.density",
+     "high"
+    ],
+    [
+     "attr.texture.grain",
+     "high"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    true,
+    true,
+    true
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": -0.2913050421212551,
+   "oracle.changed": true,
+   "guide.du": -0.4709431514293623,
+   "guide.changed": true
+  },
+  {
+   "seed": 182,
+   "truth": [
+    [
+     "attr.color.lightness",
+     "high"
+    ],
+    [
+     "attr.color.hue_spread",
+     "low"
+    ],
+    [
+     "attr.color.chroma",
+     "high"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    false,
+    true,
+    true
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": 2.752833367909942,
+   "oracle.changed": true,
+   "guide.du": 1.840077474430949,
+   "guide.changed": true
+  },
+  {
+   "seed": 183,
+   "truth": [
+    [
+     "attr.texture.grain",
+     "high"
+    ],
+    [
+     "attr.composition.symmetry",
+     "low"
+    ],
+    [
+     "attr.form.coarseness",
+     "low"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    true,
+    true,
+    true
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": -0.46366052537633085,
+   "oracle.changed": true,
+   "guide.du": 1.3230103996340334,
+   "guide.changed": true
+  },
+  {
+   "seed": 184,
+   "truth": [
+    [
+     "attr.color.lightness",
+     "low"
+    ],
+    [
+     "attr.color.hue_spread",
+     "high"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    false,
+    true
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": 0.10681188843497691,
+   "oracle.changed": true,
+   "guide.du": 0.3301457600960609,
+   "guide.changed": true
+  },
+  {
+   "seed": 185,
+   "truth": [
+    [
+     "attr.color.warmth",
+     "high"
+    ]
+   ],
+   "claims": [
+    [
+     "attr.color.warmth",
+     "high"
+    ]
+   ],
+   "tp": 1,
+   "fp": 0,
+   "truth_has_rule": [
+    false
+   ],
+   "model.du": 0.0,
+   "model.changed": true,
+   "oracle.du": 0.0,
+   "oracle.changed": true,
+   "guide.du": 0.007282626053031427,
+   "guide.changed": true
+  },
+  {
+   "seed": 186,
+   "truth": [
+    [
+     "attr.space.emptiness",
+     "low"
+    ]
+   ],
+   "claims": [
+    [
+     "attr.space.emptiness",
+     "low"
+    ]
+   ],
+   "tp": 1,
+   "fp": 0,
+   "truth_has_rule": [
+    true
+   ],
+   "model.du": 0.04369575631818812,
+   "model.changed": true,
+   "oracle.du": 0.04369575631818812,
+   "oracle.changed": true,
+   "guide.du": 0.8981905465405365,
+   "guide.changed": true
+  },
+  {
+   "seed": 187,
+   "truth": [
+    [
+     "attr.form.density",
+     "low"
+    ],
+    [
+     "attr.color.warmth",
+     "high"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    true,
+    false
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": -0.1675003992197217,
+   "oracle.changed": true,
+   "guide.du": 0.06797117649495943,
+   "guide.changed": true
+  },
+  {
+   "seed": 188,
+   "truth": [
+    [
+     "attr.color.chroma",
+     "high"
+    ],
+    [
+     "attr.composition.symmetry",
+     "high"
+    ]
+   ],
+   "claims": [
+    [
+     "attr.color.chroma",
+     "high"
+    ]
+   ],
+   "tp": 1,
+   "fp": 0,
+   "truth_has_rule": [
+    true,
+    true
+   ],
+   "model.du": 0.6335884666137293,
+   "model.changed": true,
+   "oracle.du": 0.9831545171592355,
+   "oracle.changed": true,
+   "guide.du": 1.1530824583966346,
+   "guide.changed": true
+  },
+  {
+   "seed": 189,
+   "truth": [
+    [
+     "attr.composition.symmetry",
+     "high"
+    ],
+    [
+     "attr.color.palette_size",
+     "low"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    true,
+    false
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": 0.310725378262672,
+   "oracle.changed": true,
+   "guide.du": 1.3014250476620552,
+   "guide.changed": true
+  },
+  {
+   "seed": 190,
+   "truth": [
+    [
+     "attr.space.emptiness",
+     "low"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    true
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": 0.04369575631818812,
+   "oracle.changed": true,
+   "guide.du": 0.04369575631818812,
+   "guide.changed": true
+  },
+  {
+   "seed": 191,
+   "truth": [
+    [
+     "attr.texture.grain",
+     "low"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    true
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": 0.0,
+   "oracle.changed": true,
+   "guide.du": 0.00242754201767717,
+   "guide.changed": true
+  },
+  {
+   "seed": 192,
+   "truth": [
+    [
+     "attr.form.density",
+     "high"
+    ],
+    [
+     "attr.space.emptiness",
+     "low"
+    ],
+    [
+     "attr.color.lightness",
+     "high"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    true,
+    true,
+    false
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": 0.24032665975003548,
+   "oracle.changed": true,
+   "guide.du": 0.39568934888137164,
+   "guide.changed": true
+  },
+  {
+   "seed": 193,
+   "truth": [
+    [
+     "attr.composition.symmetry",
+     "high"
+    ],
+    [
+     "attr.color.palette_size",
+     "high"
+    ]
+   ],
+   "claims": [
+    [
+     "attr.composition.symmetry",
+     "high"
+    ]
+   ],
+   "tp": 1,
+   "fp": 0,
+   "truth_has_rule": [
+    true,
+    false
+   ],
+   "model.du": 0.310725378262672,
+   "model.changed": true,
+   "oracle.du": 0.310725378262672,
+   "oracle.changed": true,
+   "guide.du": 0.2767397900151922,
+   "guide.changed": true
+  },
+  {
+   "seed": 194,
+   "truth": [
+    [
+     "attr.color.warmth",
+     "low"
+    ],
+    [
+     "attr.form.straightness",
+     "low"
+    ],
+    [
+     "attr.composition.symmetry",
+     "low"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    false,
+    true,
+    true
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": 0.08253642860102195,
+   "oracle.changed": true,
+   "guide.du": 0.08010888658334481,
+   "guide.changed": true
+  },
+  {
+   "seed": 195,
+   "truth": [
+    [
+     "attr.color.lightness",
+     "low"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    false
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": 0.0,
+   "oracle.changed": true,
+   "guide.du": -0.08496397061869931,
+   "guide.changed": true
+  },
+  {
+   "seed": 196,
+   "truth": [
+    [
+     "attr.composition.symmetry",
+     "low"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    true
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": 0.08010888658334525,
+   "oracle.changed": true,
+   "guide.du": 0.10438430676011623,
+   "guide.changed": true
+  },
+  {
+   "seed": 197,
+   "truth": [
+    [
+     "attr.form.coarseness",
+     "low"
+    ],
+    [
+     "attr.composition.symmetry",
+     "high"
+    ],
+    [
+     "attr.texture.grain",
+     "high"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    true,
+    true,
+    true
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": -0.12137710088385623,
+   "oracle.changed": true,
+   "guide.du": -0.5073562816945192,
+   "guide.changed": true
+  },
+  {
+   "seed": 198,
+   "truth": [
+    [
+     "attr.form.straightness",
+     "high"
+    ],
+    [
+     "attr.composition.symmetry",
+     "low"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    true,
+    true
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": 0.09952922272476239,
+   "oracle.changed": true,
+   "guide.du": 0.4830808615177482,
+   "guide.changed": true
+  },
+  {
+   "seed": 199,
+   "truth": [
+    [
+     "attr.form.density",
+     "low"
+    ],
+    [
+     "attr.composition.symmetry",
+     "low"
+    ]
+   ],
+   "claims": [],
+   "tp": 0,
+   "fp": 0,
+   "truth_has_rule": [
+    true,
+    true
+   ],
+   "model.du": 0.0,
+   "model.changed": false,
+   "oracle.du": -0.06554363447728251,
+   "oracle.changed": true,
+   "guide.du": 0.09710168070708491,
+   "guide.changed": true
+  }
+ ],
+ "renders": "/tmp/egt_s_lfubsy8l",
+ "seconds": 115.1
+}
