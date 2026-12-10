@@ -666,6 +666,8 @@
   font-size: var(--t-meta);
   font-weight: 500;
   line-height: 1.4;
+  /* Mono의 빈칸은 한글 사이에서 너무 넓다 ('기관  기록'). 빈칸만 좁힌다 */
+  word-spacing: -0.25em;
   white-space: nowrap;
   color: var(--ink);
 }
@@ -874,14 +876,14 @@
   right: 0;
   bottom: 0;
   max-width: 100%;
-  padding: 2px 6px;
+  padding: 3px 8px;
   overflow: hidden;
-  background: rgb(255 255 255 / 0.9);
+  background: rgb(255 255 255 / 0.92);
   color: #4a4a4a;
-  font-size: 0.6875rem;
-  line-height: 1.4;
-  white-space: nowrap;
-  text-overflow: ellipsis;
+  /* 저작자 표시는 자르지 않는다 (DESIGN.md): 좁은 썸네일에서는 줄을 바꾼다 */
+  font-size: 0.75rem;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
 }
 
 .ref-img__msg {
@@ -1007,6 +1009,16 @@
 .seg button[aria-checked="true"] {
   background: var(--ink);
   color: var(--offwhite);
+}
+
+/* 이미 결정해서 바꿀 수 없는 상태: 고른 쪽은 남기되 누를 수 없어 보이게 흐리게 한다 */
+.seg:has(button:disabled) {
+  border-color: var(--muted);
+}
+
+.seg button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
 }
 
 /* ---- 쪽 머리 -------------------------------------------------------- */

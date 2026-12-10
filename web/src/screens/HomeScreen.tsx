@@ -201,6 +201,8 @@ function Taster({ items }: { items: Show[] }) {
                   </span>
                 ) : null}
               </button>
+              {/* 저작자 표시는 버튼 밖에 둔다: 버튼 이름('이미지 n 고르기')과 보이는 글이 어긋나지 않게 */}
+              {s.image.attribution ? <span className="ref-img__by">{s.image.attribution}</span> : null}
             </li>
           );
         })}
@@ -262,6 +264,9 @@ export function HomeScreen() {
     );
     return { floats, slots: slotsFor(floats), wall };
   }, [show]);
+  // 떠 있는 이미지는 작아서 저작자 표시를 한 줄로 모아 첫 화면 아래에 붙인다
+  // 좁은 화면에서는 위쪽 두 장만 보이므로, 이미지 순서(data-i)를 남겨 보이는 이미지의 표시만 남긴다
+  const credits = floats.flatMap((s, i) => (s.image.attribution ? [{ i, text: s.image.attribution }] : []));
 
   return (
     <>
@@ -280,6 +285,16 @@ export function HomeScreen() {
             <StartCta />
           </div>
         </div>
+        {credits.length ? (
+          <p className="eh__credits">
+            <span>{t("home.floatCredits")}</span>
+            {credits.map((c) => (
+              <span key={c.i} className="eh__credit" data-i={c.i}>
+                {c.text}
+              </span>
+            ))}
+          </p>
+        ) : null}
         <a className="eh__next" href="#taste-title">
           {t("home.tryJump")}
           <Icon name="arrowDown" />

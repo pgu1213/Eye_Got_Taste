@@ -25,6 +25,12 @@ export function AuthScreen({ mode }: { mode: "login" | "signup" }) {
     e.preventDefault();
     setError(null);
     setField(null);
+    // 서버에 보내기 전에 이메일 모양부터 확인한다 (noValidate라 브라우저 말풍선 대신 같은 자리에 알린다)
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      setError(t("auth.invalid_email"));
+      setField("email");
+      return;
+    }
     if (password.length < 8) {
       setError(t("auth.short_password"));
       setField("password");
@@ -83,8 +89,7 @@ export function AuthScreen({ mode }: { mode: "login" | "signup" }) {
             onChange={(e) => setPassword(e.target.value)}
           />
           <span className="hint" id="pw-hint">
-            {t("auth.passwordHint")}
-            {mode === "login" ? ` · ${t("auth.noReset")}` : ""}
+            {mode === "login" ? t("auth.noReset") : t("auth.passwordHint")}
           </span>
         </div>
         {error ? (

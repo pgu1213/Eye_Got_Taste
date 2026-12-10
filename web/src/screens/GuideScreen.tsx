@@ -142,13 +142,13 @@ export function EvidenceTable({ guide }: { guide: Guide }) {
               <th scope="row">
                 <code>{r.token}</code>
               </th>
-              <td className="evidence-table__value">
+              <td className="evidence-table__value" data-label={t("guide.colValue")}>
                 {r.type === "color" ? (
                   <span className="swatch" style={{ background: r.value }} aria-hidden="true" />
                 ) : null}
                 <span className="mono">{r.value}</span>
               </td>
-              <td>
+              <td data-label={t("guide.colBasis")}>
                 <span className={r.from_taste ? "evidence-table__taste" : "muted"}>
                   {r.from_taste ? t("guide.fromTaste") : t("guide.default")}
                 </span>
@@ -162,8 +162,8 @@ export function EvidenceTable({ guide }: { guide: Guide }) {
                   </span>
                 ) : null}
               </td>
-              <td>{r.tier ? <TierTag tier={r.tier} /> : <span className="muted">-</span>}</td>
-              <td>
+              <td data-label={t("guide.colTier")}>{r.tier ? <TierTag tier={r.tier} /> : <span className="muted">-</span>}</td>
+              <td data-label={t("guide.colRefs")}>
                 {r.references.length ? (
                   <span className="ref-strip">
                     {r.references.slice(0, 4).map((id) => (
@@ -311,6 +311,11 @@ function GuideView({ guide, titleOf }: { guide: Guide; titleOf: (id: string | nu
           {t("guide.kb", { v: guide.kb_version })} · {t("guide.hash", { hash: guide.content_hash.slice(0, 12) })} ·{" "}
           {fmtDate(guide.created_at)}
         </p>
+        {/* AI에 붙여 넣을 요청서는 페이지 아래쪽에 있어서 바로 가는 길을 위에 둔다 */}
+        <a className="guide-view__jump" href="#brief-title">
+          {t("guide.toBriefs")}
+          <Icon name="arrowDown" />
+        </a>
       </header>
 
       <section className="section guide-preview" aria-labelledby="pv-title">

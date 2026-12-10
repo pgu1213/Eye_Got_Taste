@@ -1,9 +1,10 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { type ApiFailure, api, type Schemas, toFailure, unwrap } from "@/api/client";
-import { useEvalHeader } from "@/components/EvalShell";
+import { Progress, useEvalHeader } from "@/components/EvalShell";
 import { Icon } from "@/components/Icon";
 import { RefImage } from "@/components/RefImage";
 import { ErrorState, InlineError, Loading } from "@/components/States";
@@ -79,11 +80,17 @@ export function CompareScreen({ sessionId }: { sessionId: string }) {
     [item, load, sessionId],
   );
 
+  // 머리줄과 진행 줄은 평가 화면과 같게 둔다: 목적, 지금까지 결과 보기, '언제든 그만둘 수 있어요'
   useEvalHeader(
     session ? (
-      <p className="eval-count">{t("compare.count", { n: session.counts.ratings, min: session.finish_min_ratings })}</p>
+      <>
+        <span className="eval-pill eval-pill--static">{t("rate.purpose", { domain: t("rate.domainWeb") })}</span>
+        <Link className="eval-pill" href={`/s/${sessionId}/interim`}>
+          {t("rate.resultsSoFar")}
+        </Link>
+      </>
     ) : null,
-    session ? `n${session.counts.ratings}` : "loading",
+    session ? "ready" : "loading",
   );
 
   useEffect(() => {
@@ -124,6 +131,9 @@ export function CompareScreen({ sessionId }: { sessionId: string }) {
   ] as const;
   return (
     <div className="wrap">
+      <div className="rate__progress-row">
+        <Progress ratings={session.counts.ratings} min={session.finish_min_ratings} />
+      </div>
       <section className="compare" aria-busy={busy}>
         <h1 className="compare__question" ref={headingRef} tabIndex={-1}>
           {t("compare.question")}

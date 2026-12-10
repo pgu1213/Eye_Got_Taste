@@ -69,7 +69,7 @@ export function Progress({ ratings, min }: { ratings: number; min: number }) {
         aria-valuenow={Math.min(ratings, min)}
         aria-label={label}
       >
-        <span className="progress__fill" style={{ width: `${pct}%` }} />
+        <span className="progress__fill" style={{ ["--p" as string]: (pct / 100).toFixed(4) }} />
       </div>
       <p className="progress__quit">{t("rate.anytime")}</p>
     </div>

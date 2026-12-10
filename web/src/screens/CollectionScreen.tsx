@@ -6,7 +6,7 @@ import { Icon } from "@/components/Icon";
 import { RefImage } from "@/components/RefImage";
 import { EmptyState, ErrorState, Loading } from "@/components/States";
 import { StatusTag, StrengthTag, TierTag } from "@/components/Tags";
-import { fmtNum, t } from "@/lib/i18n";
+import { t } from "@/lib/i18n";
 import { useResource } from "@/lib/useResource";
 
 type Cluster = Schemas["ClusterSummary"];
@@ -34,17 +34,18 @@ function Plate({ c, versionId, index, avoid }: { c: Cluster; versionId: string; 
             {c.ai_only ? <span className="tag tag--tier-A">{t("collection.aiOnly")}</span> : null}
           </div>
           <p className="plate__meta mono">
-            {t("collection.size", { n: c.size })} · {t("collection.stability", { v: fmtNum(c.stability) })}
+            {t("collection.size", { n: c.size })}
           </p>
           <dl className="attr-list">
             {c.attributes.slice(0, 4).map((a, i) => (
               <div key={`${a.id}-${a.pole}`}>
                 <dt>{a.label.ko}</dt>
                 <dd className="attr-list__pole">
-                  {avoid ? (
+                  {/* 형광 표시는 묶음마다 가장 뚜렷한 특징 한 줄에만 (DESIGN.md: 목록의 모든 줄에 긋지 않는다) */}
+                  {avoid || i > 0 ? (
                     <span>{a.pole_label.ko}</span>
                   ) : (
-                    <span className="mark mark--draw" style={{ ["--i" as string]: index * 2 + i }}>
+                    <span className="mark mark--draw" style={{ ["--i" as string]: index }}>
                       {a.pole_label.ko}
                     </span>
                   )}
