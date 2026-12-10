@@ -156,5 +156,7 @@ test("주 경로: 랜딩에서 요청서 복사까지 키보드로", async ({ pa
   await expect(page.locator(".toast")).toContainText("복사했어요");
   const clip = await page.evaluate(() => navigator.clipboard.readText());
   expect(clip.length).toBeGreaterThan(200);
+  // 알림이 나타나는 중(반투명)이면 axe가 대비를 낮게 재므로, 등장 애니메이션이 끝난 뒤 검사한다
+  await page.locator(".toast").evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)));
   await axeCheck(page, "S07 가이드");
 });
