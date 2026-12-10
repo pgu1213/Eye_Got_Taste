@@ -3431,6 +3431,190 @@ def summarize_r(rows: list[dict[str, Any]]) -> dict[str, Any]:
     return out
 
 
+# ---- 실험 K: 같은 사용자 부담에서 평가와 비교의 비율 ------------------------------------
+KINDS_K: tuple[str, ...] = ("feat", "combo", "confound", "hidden", "region")
+# (이름, 평가 수, 비교 수). 같은 개수(30) 줄과 같은 시간(비교 1개 = 평가 1.5개, 30단위) 줄을 함께 돌린다
+K_MIXES: tuple[tuple[str, int, int], ...] = (
+    ("r30", 30, 0),
+    ("r24p6", 24, 6),
+    ("r18p12", 18, 12),
+    ("r12p18", 12, 18),
+    ("r24p4", 24, 4),
+    ("r18p8", 18, 8),
+    ("r12p12", 12, 12),
+    ("adapt", -1, -1),  # 평가 12장 뒤 남은 18개를 매번 평가/비교 중 모델 기준 정보가 큰 쪽으로
+)
+K_FIRST = 12  # 비교를 섞기 전 평가 수 (모든 조합 공통)
+K_PAIR_POLICY = "confirm"
+
+
+def _point_gain(
+    release: Release,
+    space: Any,
+    responses: list[Response],
+    config: EngineConfig,
+    h: Any,
+    row: int,
+    top: NDArray[np.int64],
+) -> float:
+    """이미지 하나를 평가받을 때 상위 가설 가중치의 사후분산이 줄어드는 비율 합 (비교 쌍 점수와 같은 꼴)."""
+    from engine.hypothesis import observation_rows
+
+    sc = space.cov()
+    k0 = release.base_kernel(config.length_scale)
+    phi_r = space.phi[row]
+    cov_wf = sc @ phi_r
+    var_f = float(phi_r @ sc @ phi_r + 0.5 * k0[row, row])
+    u, hm, y, noise = observation_rows(release, responses, config)
+    cov_w = sc.copy()
+    if len(y):
+        phi_u = space.phi[u]
+        c = hm @ (phi_u @ sc @ phi_u.T + 0.5 * k0[np.ix_(u, u)]) @ hm.T + np.diag(noise)
+        chol = np.linalg.cholesky(c + 1e-9 * np.eye(len(y)))
+        q = np.linalg.solve(chol, hm @ (phi_u @ sc @ phi_r + 0.5 * k0[u, row]))
+        g = np.linalg.solve(chol, hm @ phi_u @ sc)
+        cov_wf = cov_wf - g.T @ q
+        var_f = var_f - float(q @ q)
+        cov_w = cov_w - g.T @ g
+    var_w = np.maximum(np.diag(cov_w)[top], 1e-12)
+    return float(np.sum(cov_wf[top] ** 2 / var_w) / (max(var_f, 1e-9) + config.noise_var))
+
+
+def run_k(path: str, kind: str, seed: int) -> dict[str, Any] | None:
+    import dataclasses
+
+    from engine.session import compute_next
+    from engine.types import NextItem, Pair, SessionContext
+
+    release = _release(path)
+    config = DEFAULT_CONFIG
+    pu = confound_user(release, seed) if kind == "confound" else make_prd_user(release, config, kind, seed)
+    if not pu.user.regions or not any(pu.user.regions):
+        return None
+    hold = holdout_rows(release)
+    lab = np.zeros(len(release.references), dtype=bool)
+    for r in pu.user.regions:
+        lab[list(r)] = True
+    if lab[hold].sum() == 0:
+        return None
+    space = feature_space(release, exclude=pu.exclude)
+    cfg = dataclasses.replace(config, pair_max=0)
+    excl = frozenset(release.references[i].id for i in hold.tolist())
+    ctx = SessionContext(
+        session_id=f"k{seed}", seed_set=seed % max(1, len(release.seeds)), excluded_reference_ids=excl
+    )
+    base = _rate_more(release, pu, cfg, ctx, [], K_FIRST, "r")
+    pool = _l_pool(release, hold, seed)
+    state = pu.user.rng.bit_generator.state
+    t = {tuple(x) for x in pu.truth}
+    out: dict[str, Any] = {"kind": kind, "seed": seed, "truth": pu.truth}
+
+    def ask_pair(responses: list[Response], h: Any, avail: NDArray[np.bool_], q: int) -> None:
+        i, _ = _l_choose(K_PAIR_POLICY, q, release, space, responses, config, h, pool, avail, rng)
+        avail[i] = False
+        pid = pool[2][i]
+        if pid is None:
+            ra, rb = int(pool[0][i]), int(pool[1][i])
+            pid = f"L:{ra}:{rb}"
+            release.pair_index.setdefault(
+                pid,
+                Pair(pid, release.references[ra].id, release.references[rb].id, "gen", 1.0, 0.0, "gen"),
+            )
+        ch = pu.user.choose_pair(release, NextItem(kind="pair", slot="pair", pair=release.pair_index[pid]))
+        responses.append(Response(id=f"q{q}", kind="pair", pair_id=pid, choice=ch, slot="pair"))  # type: ignore[arg-type]
+
+    for name, n_r, n_p in K_MIXES:
+        pu.user.rng.bit_generator.state = state
+        rng = np.random.default_rng(seed + 99)
+        responses = list(base)
+        avail = np.ones(len(pool[2]), dtype=bool)
+        types: list[str] = []
+        if name == "adapt":
+            for q in range(30 - K_FIRST):
+                h = fit_hypotheses(release, responses, config, space)
+                top = np.argsort(-np.abs(h.z), kind="stable")[:L_TOP]
+                item = compute_next(release, responses, cfg, ctx, analyze(release, responses, cfg))
+                g_r = (
+                    _point_gain(
+                        release, space, responses, config, h, release.ref_index[item.reference_id], top
+                    )
+                    if item.kind == "reference" and item.reference_id is not None
+                    else -1.0
+                )
+                idx = np.nonzero(avail)[0]
+                pp = _pair_predict(release, space, responses, config, h, pool[0][idx], pool[1][idx])
+                g_p = float(np.max(_gain(pp, np.eye(len(space.names))[top], config.pair_noise)))
+                if g_p > g_r:
+                    ask_pair(responses, h, avail, q)
+                    types.append("p")
+                else:
+                    responses = _rate_more(release, pu, cfg, ctx, responses, 1, f"a{q}_")
+                    types.append("r")
+        else:
+            n_rr = n_r - K_FIRST
+            keyed = [((k + 0.5) / n_rr, "r") for k in range(n_rr)] + [
+                ((k + 0.5) / n_p, "p") for k in range(n_p)
+            ]
+            sched = [typ for _, typ in sorted(keyed)]  # 비교를 남은 자리에 고르게 흩는다
+            q = 0
+            for typ in sched:
+                if typ == "p":
+                    ask_pair(responses, fit_hypotheses(release, responses, config, space), avail, q)
+                    q += 1
+                else:
+                    responses = _rate_more(release, pu, cfg, ctx, responses, 1, f"x{len(types)}_")
+                types.append(typ)
+        h = fit_hypotheses(release, responses, config, space)
+        g = fit(release, responses, config)
+        ranked = h.ranked()
+        rec: dict[str, Any] = {
+            "n_r": types.count("r") + K_FIRST,
+            "n_p": types.count("p"),
+            "auc": auc(h.mu[hold], lab[hold]),
+            "gp_auc": auc(g.mu[hold], lab[hold]),
+            "rank_auc": _rank_auc(h.z, space.names, pu.truth) if pu.truth else float("nan"),
+        }
+        for thr in (1.0, 1.2, 1.5):
+            c = {(n, p) for n, p, z in ranked if abs(z) >= thr}
+            rec[f"tp@{thr}"] = float(len(c & t))
+            rec[f"fp@{thr}"] = float(len(c - t))
+        answers = [r.choice for r in responses if r.kind == "pair"]
+        rec["answers"] = {c: answers.count(c) for c in ("a", "b", "both", "neither", "unsure")}
+        rec["ratings"] = {
+            v: sum(1 for r in responses if r.kind == "rating" and r.rating == v) for v in (-2, -1, 0, 1, 2)
+        }
+        out[name] = rec
+    return out
+
+
+def summarize_k(rows: list[dict[str, Any]]) -> dict[str, Any]:
+    rng = np.random.default_rng(0)
+    out: dict[str, Any] = {}
+    names = [m[0] for m in K_MIXES]
+    keys = ("auc", "gp_auc", "rank_auc", "tp@1.0", "fp@1.0", "tp@1.2", "fp@1.2", "tp@1.5", "fp@1.5")
+    groups = {k: [r for r in rows if r["kind"] == k] for k in sorted({r["kind"] for r in rows})}
+    groups["all"] = rows
+    for kind, rs in groups.items():
+        ek: dict[str, Any] = {"n": len(rs)}
+        for m in names:
+            e = {}
+            for k in keys:
+                v = [r[m][k] for r in rs]
+                if np.isfinite(v).any():
+                    e[k] = round(float(np.nanmean(v)), 4)
+            e["n_p"] = round(float(np.mean([r[m]["n_p"] for r in rs])), 2)
+            ek[m] = e
+        pc: dict[str, Any] = {}
+        for m in names[1:]:
+            pc[f"{m} - r30"] = {
+                k: paired_ci([r[m][k] for r in rs], [r["r30"][k] for r in rs], rng)
+                for k in ("auc", "gp_auc", "tp@1.2", "fp@1.2", "rank_auc")
+            }
+        ek["paired"] = pc
+        out[kind] = ek
+    return out
+
+
 EXPERIMENTS = {
     "A": (run_a, summarize_a, KINDS_A),
     "B": (run_b, summarize_b, KINDS_A),
@@ -3448,6 +3632,7 @@ EXPERIMENTS = {
     "L2": (run_l2, summarize_l, KINDS_L),
     "L3": (run_l3, summarize_l, KINDS_L),
     "R": (run_r, summarize_r, KINDS_R),
+    "K": (run_k, summarize_k, KINDS_K),
 }
 
 
