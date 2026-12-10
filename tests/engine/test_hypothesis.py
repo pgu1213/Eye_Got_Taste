@@ -47,3 +47,22 @@ def test_unsure_pair_becomes_zero_difference(fixture_release: Release) -> None:
     assert h.shape == (1, 2) and sorted(h[0].tolist()) == [-1.0, 1.0] and y[0] == 0.0
     u2, h2, y2, _ = observation_rows(fixture_release, resp, CFG, use_unsure=False)
     assert len(y2) == 0
+
+
+def test_hypothesis_pair_targets_open_question(fixture_release: Release) -> None:
+    from engine.hypothesis import choose_hypothesis_pair
+
+    if not fixture_release.pairs:
+        return
+    space = feature_space(fixture_release, ("attribute",))
+    z = space.phi[:, 0]
+    vals = {r: int(np.clip(np.round(1.5 * z[r]), -2, 2)) for r in range(min(20, len(z)))}
+    resp = _ratings(fixture_release, vals)
+    pid = choose_hypothesis_pair(fixture_release, resp, CFG, space)
+    assert pid is not None and pid in fixture_release.pair_index
+    shown = resp + [Response(id="p", kind="pair", pair_id=pid, choice="a", slot="pair")]
+    pid2 = choose_hypothesis_pair(fixture_release, shown, CFG, space)
+    assert pid2 != pid
+    excluded = frozenset({fixture_release.pair_index[pid].a})
+    pid3 = choose_hypothesis_pair(fixture_release, resp, CFG, space, excluded=excluded)
+    assert pid3 is None or fixture_release.pair_index[pid3].a not in excluded

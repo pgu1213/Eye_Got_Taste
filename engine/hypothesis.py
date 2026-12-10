@@ -207,3 +207,62 @@ def fit_hypotheses(
     log_ev = float(-0.5 * resid @ alpha - np.sum(np.log(np.diag(chol))) - 0.5 * len(y) * np.log(2 * np.pi))
     del n
     return HypothesisResult(mu, space.names, w_mean, np.sqrt(w_var), log_ev)
+
+
+def choose_hypothesis_pair(
+    release: Release,
+    responses: list[Response],
+    config: EngineConfig,
+    space: FeatureSpace,
+    *,
+    excluded: frozenset[str] = frozenset(),
+    image_var: float = 0.5,
+    top: int = 5,
+) -> str | None:
+    """가설 검증용 비교 쌍 (PRD 7쪽: 특징 하나만 다른 사례로 가설을 강화하거나 약화).
+
+    근거가 가장 큰 가설 top개에 대해, 이 쌍의 답이 각 특징 가중치의 사후분산을 얼마나 줄이는지(비율)의 합이
+    가장 큰 쌍을 고른다. 이미 보인 쌍, 제외 이미지가 든 쌍은 뺀다.
+    """
+    shown = {r.pair_id for r in responses if r.kind == "pair"}
+    cands = [
+        p
+        for p in release.pairs
+        if p.id not in shown
+        and p.a not in excluded
+        and p.b not in excluded
+        and p.a in release.ref_index
+        and p.b in release.ref_index
+    ]
+    if not cands:
+        return None
+    a_rows = np.array([release.ref_index[p.a] for p in cands])
+    b_rows = np.array([release.ref_index[p.b] for p in cands])
+    sw = space.prior_var
+    d_phi = space.phi[a_rows] - space.phi[b_rows]  # (쌍, 특징)
+    k0 = release.base_kernel(config.length_scale)
+    cov_wd = sw[:, None] * d_phi.T  # 사전 Cov(w, d)
+    var_d = np.einsum("jp,p,jp->j", d_phi, sw, d_phi)
+    if image_var > 0:
+        var_d = var_d + image_var * (k0[a_rows, a_rows] + k0[b_rows, b_rows] - 2 * k0[a_rows, b_rows])
+    h_res = fit_hypotheses(release, responses, config, space, image_var=image_var)
+    u, h, y, noise = observation_rows(release, responses, config)
+    if len(y):
+        phi_u = space.phi[u]
+        k_uu = phi_u @ (sw[:, None] * phi_u.T)
+        k_ud = phi_u @ (sw[:, None] * d_phi.T)
+        if image_var > 0:
+            k_uu = k_uu + image_var * k0[np.ix_(u, u)]
+            k_ud = k_ud + image_var * (k0[np.ix_(u, a_rows)] - k0[np.ix_(u, b_rows)])
+        c = h @ k_uu @ h.T + np.diag(noise)
+        chol = np.linalg.cholesky(c + 1e-9 * np.eye(len(y)))
+        q = np.linalg.solve(chol, h @ k_ud)  # L⁻¹ Cov(y, d)
+        g = np.linalg.solve(chol, h @ phi_u * sw[None, :])  # L⁻¹ Cov(y, w)
+        cov_wd = cov_wd - g.T @ q
+        var_d = var_d - np.sum(q * q, axis=0)
+    order = np.argsort(-np.abs(h_res.z), kind="stable")[:top]
+    var_w = h_res.w_sd[order] ** 2
+    gain = (cov_wd[order] ** 2) / ((np.maximum(var_d, 1e-9) + config.pair_noise)[None, :] * var_w[:, None])
+    score = gain.sum(axis=0)
+    j = int(np.argmax(score))
+    return cands[j].id

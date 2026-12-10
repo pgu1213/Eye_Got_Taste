@@ -268,7 +268,178 @@ def summarize_a(rows: list[dict[str, Any]]) -> dict[str, Any]:
     return out
 
 
-EXPERIMENTS = {"A": (run_a, summarize_a, KINDS_A)}
+# ---- 실험 B: 비교 이미지를 가설 검증으로 -------------------------------------------------
+PAIR_AT: tuple[int, ...] = (12, 15, 18, 21, 24, 27)
+PAIR_AT_12: tuple[int, ...] = (12, 14, 16, 18, 20, 22, 24, 25, 26, 27, 28, 29)
+PAIR_POLICIES: tuple[str, ...] = ("none", "current", "random", "hyp", "random12", "hyp12")
+ANSWER_MODES: tuple[str, ...] = ("full", "no_unsure", "ab_only")
+
+
+def session_with_pairs(
+    release: Release,
+    pu: PrdUser,
+    config: EngineConfig,
+    hold: NDArray[np.int64],
+    seed: int,
+    pair_policy: str,
+) -> list[Response]:
+    """평가는 지금 엔진이 고르고, 평가 12·15·18·21·24·27장째 뒤에 비교 한 쌍을 정책대로 묻는다."""
+    import dataclasses
+
+    from engine.hypothesis import choose_hypothesis_pair
+    from engine.select import choose_pair as engine_choose_pair
+    from engine.session import compute_next
+    from engine.types import NextItem, SessionContext
+
+    cfg = dataclasses.replace(config, pair_max=0)
+    excl = frozenset(release.references[i].id for i in hold.tolist())
+    ctx = SessionContext(
+        session_id=f"b{seed}", seed_set=seed % max(1, len(release.seeds)), excluded_reference_ids=excl
+    )
+    rng = np.random.default_rng(seed + 31337)
+    space = feature_space(release, exclude=pu.exclude)
+    user = pu.user
+    responses: list[Response] = []
+    ratings, step = 0, 0
+    asked: set[int] = set()
+    while ratings < max(CHECKPOINTS) and step < 200:
+        step += 1
+        schedule = PAIR_AT_12 if pair_policy.endswith("12") else PAIR_AT
+        if pair_policy != "none" and ratings in schedule and ratings not in asked:
+            asked.add(ratings)
+            pid: str | None = None
+            if pair_policy.startswith("hyp"):
+                pid = choose_hypothesis_pair(release, responses, config, space, excluded=excl)
+            elif pair_policy.startswith("random"):
+                shown = {r.pair_id for r in responses if r.kind == "pair"}
+                cands = sorted(
+                    p.id for p in release.pairs if p.id not in shown and p.a not in excl and p.b not in excl
+                )
+                pid = str(rng.choice(cands)) if cands else None
+            elif pair_policy == "current":
+                a = analyze(release, responses, cfg)
+                p = engine_choose_pair(release, responses, a.liked, ctx)
+                pid = p.id if p is not None else None
+            if pid is not None:
+                pair = release.pair_index[pid]
+                choice = user.choose_pair(release, NextItem(kind="pair", slot="pair", pair=pair))
+                responses.append(
+                    Response(id=f"p{step}", kind="pair", pair_id=pid, choice=choice, slot="pair")  # type: ignore[arg-type]
+                )
+            continue
+        item = compute_next(release, responses, cfg, ctx, analyze(release, responses, cfg))
+        if item.kind != "reference" or item.reference_id is None:
+            break
+        row = release.ref_index[item.reference_id]
+        rating = user.rate(release, row)
+        if rating is None:
+            responses.append(
+                Response(id=f"r{step}", kind="skip", reference_id=item.reference_id, slot=item.slot)  # type: ignore[arg-type]
+            )
+            continue
+        reasons: tuple[tuple[str, str], ...] = ()
+        if rating >= 2:
+            chips = release.chips.get(item.reference_id, ())
+            if chips:
+                reasons = ((chips[0].attribute, chips[0].pole),)
+        responses.append(
+            Response(
+                id=f"r{step}",
+                kind="rating",
+                reference_id=item.reference_id,
+                rating=rating,
+                reasons=reasons,
+                slot=item.slot,
+            )  # type: ignore[arg-type]
+        )
+        ratings += 1
+    return responses
+
+
+def _answer_filter(responses: list[Response], mode: str) -> list[Response]:
+    if mode == "ab_only":
+        return [r for r in responses if r.kind != "pair" or r.choice in ("a", "b")]
+    return responses
+
+
+def run_b(path: str, kind: str, seed: int) -> list[dict[str, Any]] | None:
+    release = _release(path)
+    config = DEFAULT_CONFIG
+    pu = make_prd_user(release, config, kind, seed)
+    if not pu.user.regions or not any(pu.user.regions):
+        return None
+    hold = holdout_rows(release)
+    truth = np.zeros(len(release.references), dtype=bool)
+    for r in pu.user.regions:
+        truth[list(r)] = True
+    if truth[hold].sum() == 0:
+        return None
+    space = feature_space(release, exclude=pu.exclude)
+    rows = []
+    for policy in PAIR_POLICIES:
+        pu.user.rng = np.random.default_rng(seed + 7919)  # 정책마다 같은 잡음 순서
+        responses = session_with_pairs(release, pu, config, hold, seed, policy)
+        out: dict[str, Any] = {"kind": kind, "seed": seed, "policy": policy, "truth": pu.truth}
+        answers = [r.choice for r in responses if r.kind == "pair"]
+        out["answers"] = {c: answers.count(c) for c in ("a", "b", "both", "neither", "unsure")}
+        for t in CHECKPOINTS[1:]:
+            pre = prefix(responses, t)
+            out[f"gp.auc@{t}"] = auc(fit(release, pre, config).mu[hold], truth[hold])
+            for mode in ANSWER_MODES if policy != "none" else ("full",):
+                h = fit_hypotheses(
+                    release,
+                    _answer_filter(pre, mode),
+                    config,
+                    space,
+                    image_var=0.5,
+                    use_unsure=mode == "full",
+                )
+                if mode == "full":
+                    out[f"featgp.auc@{t}"] = auc(h.mu[hold], truth[hold])
+                for k, v in hypothesis_stats(h.ranked(), pu.truth).items():
+                    out[f"{mode}.{k}@{t}"] = v
+        rows.append(out)
+    return rows
+
+
+def summarize_b(rows: list[dict[str, Any]]) -> dict[str, Any]:
+    flat = [r for rr in rows for r in (rr if isinstance(rr, list) else [rr])]
+    out: dict[str, Any] = {}
+    for kind in sorted({r["kind"] for r in flat}):
+        for policy in PAIR_POLICIES:
+            rs = [r for r in flat if r["kind"] == kind and r["policy"] == policy]
+            if not rs:
+                continue
+            e: dict[str, Any] = {"n": len(rs)}
+            ans = {c: sum(r["answers"][c] for r in rs) for c in rs[0]["answers"]}
+            e["answers"] = ans
+            for t in CHECKPOINTS[1:]:
+                e[f"auc@{t}"] = {
+                    m: round(float(np.nanmean([r[f"{m}.auc@{t}"] for r in rs])), 4) for m in ("gp", "featgp")
+                }
+                for mode in ANSWER_MODES:
+                    if f"{mode}.truth@{t}" not in rs[0]:
+                        continue
+                    me: dict[str, Any] = {}
+                    if rs[0].get(f"{mode}.recall_at_k@{t}") is not None:
+                        me["recall_at_k"] = round(
+                            float(np.mean([r[f"{mode}.recall_at_k@{t}"] for r in rs])), 3
+                        )
+                    for thr in THRESHOLDS:
+                        n = sum(r[f"{mode}.n@{thr}@{t}"] for r in rs)
+                        tp = sum(r[f"{mode}.tp@{thr}@{t}"] for r in rs)
+                        tr = sum(r[f"{mode}.truth@{t}"] for r in rs)
+                        me[f"conf@{thr}"] = {
+                            "per_user": round(n / len(rs), 2),
+                            "precision": round(tp / n, 3) if n else None,
+                            "recall": round(tp / tr, 3) if tr else None,
+                        }
+                    e[f"{mode}@{t}"] = me
+            out[f"{kind}|{policy}"] = e
+    return out
+
+
+EXPERIMENTS = {"A": (run_a, summarize_a, KINDS_A), "B": (run_b, summarize_b, KINDS_A)}
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -287,6 +458,7 @@ def main(argv: list[str] | None = None) -> int:
     jobs = [(args.release, k, args.seed * 100000 + u) for k in ks for u in range(args.users)]
     with ProcessPoolExecutor(max_workers=max(1, args.workers)) as ex:
         rows = [r for r in ex.map(run, *zip(*jobs, strict=True), chunksize=2) if r is not None]
+    rows = [x for r in rows for x in (r if isinstance(r, list) else [r])]
     report = {
         "date": dt.date.today().isoformat(),
         "experiment": args.exp,
@@ -300,7 +472,6 @@ def main(argv: list[str] | None = None) -> int:
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(report, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"{report['seconds']}초 → {out}")
-    print(json.dumps(report["summary"], ensure_ascii=False, indent=1))
     return 0
 
 
