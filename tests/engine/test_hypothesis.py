@@ -1,0 +1,49 @@
+"""특징 단위 선호 가설 (engine/hypothesis.py)."""
+
+from __future__ import annotations
+
+import numpy as np
+
+from engine.config import EngineConfig
+from engine.hypothesis import feature_space, fit_hypotheses, observation_rows
+from engine.release import Release
+from engine.types import Response
+
+CFG = EngineConfig()
+
+
+def _ratings(release: Release, values: dict[int, int]) -> list[Response]:
+    return [
+        Response(id=f"r{i}", kind="rating", reference_id=release.references[row].id, rating=v, slot="fit")
+        for i, (row, v) in enumerate(values.items())
+    ]
+
+
+def test_planted_feature_ranks_first(fixture_release: Release) -> None:
+    space = feature_space(fixture_release, ("attribute",))
+    assert space.phi.shape[0] == len(fixture_release.references)
+    k = 0
+    z = space.phi[:, k]
+    rows = list(range(min(30, len(z))))
+    vals = {r: int(np.clip(np.round(1.5 * z[r]), -2, 2)) for r in rows}
+    h = fit_hypotheses(fixture_release, _ratings(fixture_release, vals), CFG, space, image_var=0.0)
+    name, pole, score = h.ranked()[0]
+    assert name == space.names[k] and pole == "high" and score > 0
+    assert h.mu.shape == (len(fixture_release.references),)
+
+
+def test_no_data_gives_prior(fixture_release: Release) -> None:
+    space = feature_space(fixture_release)
+    h = fit_hypotheses(fixture_release, [], CFG, space)
+    assert np.allclose(h.w_mean, 0) and np.allclose(h.w_sd, np.sqrt(space.prior_var))
+
+
+def test_unsure_pair_becomes_zero_difference(fixture_release: Release) -> None:
+    if not fixture_release.pairs:
+        return
+    p = fixture_release.pairs[0]
+    resp = [Response(id="p1", kind="pair", pair_id=p.id, choice="unsure", slot="pair")]
+    u, h, y, noise = observation_rows(fixture_release, resp, CFG)
+    assert h.shape == (1, 2) and sorted(h[0].tolist()) == [-1.0, 1.0] and y[0] == 0.0
+    u2, h2, y2, _ = observation_rows(fixture_release, resp, CFG, use_unsure=False)
+    assert len(y2) == 0
