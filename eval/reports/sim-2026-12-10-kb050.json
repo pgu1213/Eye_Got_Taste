@@ -1,0 +1,101 @@
+{
+ "date": "2026-12-10",
+ "release": "data/release/0.5.0",
+ "users": 120,
+ "seeds": [
+  1,
+  2,
+  3
+ ],
+ "grid": "targeted",
+ "note": "릴리스 0.5.0(Codex 추상 이미지 171장 추가, 갈래 방향 제거 2회)에서 다시 잼. 씨앗 1, 2, 3에 40명씩, 구간은 부트스트랩 2,000번. 무작위 대비 이득과 섞임은 기준을 넘지만, 두 영역 찾기는 0.35에서 79.4%(63명 중 50명)로 기준 80%에 한 명 모자란다. 0.25는 76.2%로 더 낮아 엔진 설정 0.3.0(fit, 0.35)을 그대로 둔다.",
+ "criteria": {
+  "gain_vs_random": ">= 0.20",
+  "mixing_rate": "<= 0.05",
+  "two_regions_found_within_40": ">= 0.80"
+ },
+ "baselines": [
+  {
+   "policy": "random",
+   "cluster_percentile": 85.0,
+   "users": 120,
+   "ratings_to_find_all_median": 46.0
+  }
+ ],
+ "engine": [
+  {
+   "policy": "engine",
+   "cluster_percentile": 85.0,
+   "slot_cycle": "fit",
+   "length_scale": 0.35,
+   "users": 120,
+   "ratings_to_find_all_median": 22.5,
+   "gain_vs_random": 0.5109,
+   "gain_vs_random_ci95": [
+    0.3976,
+    0.5687
+   ],
+   "mixing_rate": 0.0292,
+   "ari_mean": 0.417,
+   "two_regions_found_within_40": 0.7937,
+   "two_regions_users": 63,
+   "two_regions_ci95": [
+    0.6984,
+    0.8889
+   ],
+   "finish_recommended_median": 30.0,
+   "passes": false
+  },
+  {
+   "policy": "engine",
+   "cluster_percentile": 85.0,
+   "slot_cycle": "fit",
+   "length_scale": 0.25,
+   "users": 120,
+   "ratings_to_find_all_median": 22.0,
+   "gain_vs_random": 0.5217,
+   "gain_vs_random_ci95": [
+    0.4022,
+    0.5714
+   ],
+   "mixing_rate": 0.0351,
+   "ari_mean": 0.419,
+   "two_regions_found_within_40": 0.7619,
+   "two_regions_users": 63,
+   "two_regions_ci95": [
+    0.6508,
+    0.8571
+   ],
+   "finish_recommended_median": 30.0,
+   "passes": false
+  }
+ ],
+ "best": {
+  "policy": "engine",
+  "cluster_percentile": 85.0,
+  "slot_cycle": "fit",
+  "length_scale": 0.35,
+  "users": 120,
+  "ratings_to_find_all_median": 22.5,
+  "gain_vs_random": 0.5109,
+  "gain_vs_random_ci95": [
+   0.3976,
+   0.5687
+  ],
+  "mixing_rate": 0.0292,
+  "ari_mean": 0.417,
+  "two_regions_found_within_40": 0.7937,
+  "two_regions_users": 63,
+  "two_regions_ci95": [
+   0.6984,
+   0.8889
+  ],
+  "finish_recommended_median": 30.0,
+  "passes": false
+ },
+ "chosen": {
+  "slot_cycle": "fit",
+  "length_scale": 0.35,
+  "cluster_percentile": 85.0
+ }
+}
