@@ -1,0 +1,100 @@
+{
+ "date": "2026-12-10",
+ "release": "data/release/0.4.0",
+ "users": 80,
+ "seeds": [
+  1,
+  2
+ ],
+ "grid": "targeted",
+ "note": "릴리스 0.4.0(웹·앱 화면 40장 추가, 갈래 방향 제거 1회)에서 다시 잼. 씨앗 1과 2에 40명씩, 구간은 부트스트랩 2,000번. 엔진 설정 0.3.0(fit, 0.35)을 그대로 둔다.",
+ "criteria": {
+  "gain_vs_random": ">= 0.20",
+  "mixing_rate": "<= 0.05",
+  "two_regions_found_within_40": ">= 0.80"
+ },
+ "baselines": [
+  {
+   "policy": "random",
+   "cluster_percentile": 85.0,
+   "users": 80,
+   "ratings_to_find_all_median": 51.5
+  }
+ ],
+ "engine": [
+  {
+   "policy": "engine",
+   "cluster_percentile": 85.0,
+   "slot_cycle": "fit",
+   "length_scale": 0.35,
+   "users": 80,
+   "ratings_to_find_all_median": 23,
+   "gain_vs_random": 0.5534,
+   "gain_vs_random_ci95": [
+    0.4667,
+    0.6228
+   ],
+   "mixing_rate": 0.0319,
+   "ari_mean": 0.567,
+   "two_regions_found_within_40": 0.8621,
+   "two_regions_users": 58,
+   "two_regions_ci95": [
+    0.7759,
+    0.9483
+   ],
+   "finish_recommended_median": 30,
+   "passes": true
+  },
+  {
+   "policy": "engine",
+   "cluster_percentile": 85.0,
+   "slot_cycle": "fit",
+   "length_scale": 0.25,
+   "users": 80,
+   "ratings_to_find_all_median": 23.5,
+   "gain_vs_random": 0.5437,
+   "gain_vs_random_ci95": [
+    0.4457,
+    0.6103
+   ],
+   "mixing_rate": 0.0262,
+   "ari_mean": 0.559,
+   "two_regions_found_within_40": 0.8103,
+   "two_regions_users": 58,
+   "two_regions_ci95": [
+    0.7069,
+    0.9138
+   ],
+   "finish_recommended_median": 30,
+   "passes": true
+  }
+ ],
+ "best": {
+  "policy": "engine",
+  "cluster_percentile": 85.0,
+  "slot_cycle": "fit",
+  "length_scale": 0.35,
+  "users": 80,
+  "ratings_to_find_all_median": 23,
+  "gain_vs_random": 0.5534,
+  "gain_vs_random_ci95": [
+   0.4667,
+   0.6228
+  ],
+  "mixing_rate": 0.0319,
+  "ari_mean": 0.567,
+  "two_regions_found_within_40": 0.8621,
+  "two_regions_users": 58,
+  "two_regions_ci95": [
+   0.7759,
+   0.9483
+  ],
+  "finish_recommended_median": 30,
+  "passes": true
+ },
+ "chosen": {
+  "slot_cycle": "fit",
+  "length_scale": 0.35,
+  "cluster_percentile": 85.0
+ }
+}

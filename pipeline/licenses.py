@@ -5,6 +5,8 @@
 - CC BY, CC BY-SA: 저장, 표시, AI 분석 모두 가능. 화면에 보여 줄 때 표기(작가, 라이선스, 출처)가 반드시 붙어야 한다.
 - Unsplash: 저장과 표시는 되지만, Unsplash 약관이 머신러닝과 AI 데이터셋에 쓰는 것을 막으므로
   AI 분석 불가로 적는다(2026-12-09 확인). 그래서 임베딩과 릴리스에 들어가지 않는다.
+- MIT, Apache-2.0 (KB 0.4.0 화면 참조): 오픈 소스 디자인 시스템 코드로 우리가 직접 그린 화면.
+  저장, 표시, AI 분석 모두 가능. 저작권 고지를 남겨야 하므로 표기 필수로 다룬다.
 그 밖의 라이선스(GPL, GFDL만, FAL, 비상업 등)는 받지 않는다.
 """
 
@@ -14,6 +16,7 @@ import re
 from typing import Any
 
 UNSPLASH = "Unsplash"
+CODE_LICENSES = {"MIT": "https://opensource.org/license/mit", "Apache-2.0": "https://www.apache.org/licenses/LICENSE-2.0"}
 _CC = re.compile(r"^CC (BY|BY-SA) (\d\.\d)(?: ([A-Za-z]{2,3}))?$")
 _CC_CODE = re.compile(r"^cc-(by|by-sa)-(\d\.\d)(?:-([a-z]{2,3}))?$")
 _PD_NAMES = {"public domain", "pd"}
@@ -39,11 +42,11 @@ def normalize_commons(short_name: str | None, code: str | None) -> str | None:
 
 
 def is_allowed(license_name: str) -> bool:
-    return license_name in {"CC0", "PD", UNSPLASH} or bool(_CC.match(license_name))
+    return license_name in {"CC0", "PD", UNSPLASH} | set(CODE_LICENSES) or bool(_CC.match(license_name))
 
 
 def attribution_required(license_name: str) -> bool:
-    return bool(_CC.match(license_name))
+    return bool(_CC.match(license_name)) or license_name in CODE_LICENSES
 
 
 def rights_for(license_name: str) -> dict[str, bool]:
@@ -62,6 +65,8 @@ def license_url(license_name: str) -> str:
         return "https://creativecommons.org/publicdomain/mark/1.0/"
     if license_name == UNSPLASH:
         return "https://unsplash.com/license"
+    if license_name in CODE_LICENSES:
+        return CODE_LICENSES[license_name]
     m = _CC.match(license_name)
     if m:
         kind, ver, port = m.groups()
