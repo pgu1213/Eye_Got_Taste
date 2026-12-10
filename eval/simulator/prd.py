@@ -3169,6 +3169,268 @@ def summarize_l(rows: list[dict[str, Any]]) -> dict[str, Any]:
     return out
 
 
+# ---- 실험 R: 어휘 밖 취향 ------------------------------------------------------------
+KINDS_R: tuple[str, ...] = ("feat0", "feat", "hid_attr", "hid_concept", "region", "random")
+R_RATINGS = 30
+R_VERIFY = 10
+R_A = 0.10  # 일관된 취향이 있다고 볼 LOO R² (실행 전에 정함)
+R_B = 0.05  # 이미지 항이 특징보다 이만큼 더 맞히면 '이름 없는 취향' (실행 전에 정함)
+R_ALPHA = 0.05  # 확인 질문 단측 이항검정 기준
+
+
+def random_user(release: Release, seed: int) -> PrdUser:
+    """이미지마다 따로 노는 끌림만 있는 사용자 (찾을 구조가 없음)."""
+    rng = np.random.default_rng(seed)
+    return PrdUser(_from_utility(release, rng.normal(size=len(release.references)), seed), [])
+
+
+def hid_concept_user(release: Release, seed: int) -> PrdUser:
+    """기관 기록 양식 1~2개를 좋아하지만 그 양식을 모델 어휘에서 뺀 사용자."""
+    pu = concept_user(release, seed)
+    names = [n for n, _ in pu.truth]
+    return PrdUser(pu.user, [], exclude=tuple(names), meta={"hidden_concepts": names})
+
+
+def make_r_user(release: Release, config: EngineConfig, kind: str, seed: int) -> PrdUser:
+    if kind == "feat0":
+        return feature_user(release, seed, idio=0.0)
+    if kind == "hid_attr":
+        return hidden_user(release, seed)
+    if kind == "hid_concept":
+        return hid_concept_user(release, seed)
+    if kind == "random":
+        return random_user(release, seed)
+    return make_prd_user(release, config, kind, seed)
+
+
+def _empty_space(release: Release) -> Any:
+    from engine.hypothesis import FeatureSpace
+
+    n = len(release.references)
+    return FeatureSpace(names=(), groups=(), phi=np.zeros((n, 0)), prior_var=np.zeros(0))
+
+
+def _loo(
+    release: Release, responses: list[Response], config: EngineConfig, space: Any, image_var: float
+) -> tuple[NDArray[np.int64], NDArray[np.float64], NDArray[np.float64]]:
+    """평가 관측의 (행, y, 하나 빼고 맞힌 잔차). 특징 + 이미지 항 선형 가우스 모델."""
+    from engine.hypothesis import observation_rows
+
+    u, hm, y, noise = observation_rows(release, responses, config, use_pairs=False)
+    sc = space.cov()
+    phi_u = space.phi[u]
+    k = phi_u @ sc @ phi_u.T
+    if image_var > 0:
+        k = k + image_var * release.base_kernel(config.length_scale)[np.ix_(u, u)]
+    c = hm @ k @ hm.T + np.diag(noise)
+    ci = np.linalg.inv(c + 1e-9 * np.eye(len(y)))
+    alpha = ci @ y
+    rows = np.array([int(u[np.argmax(hm[i])]) for i in range(len(y))], dtype=np.int64)
+    return rows, y, alpha / np.diag(ci)
+
+
+def _ridge_dir(x: NDArray[np.float64], e: NDArray[np.float64]) -> NDArray[np.float64]:
+    """잔차 e를 스타일 벡터 x로 설명하는 능형 회귀 방향 (λ는 GCV로 고름)."""
+    best: tuple[float, NDArray[np.float64]] | None = None
+    x = x - x.mean(axis=0)
+    e = e - e.mean()
+    n, p = x.shape
+    for lam in (0.03, 0.1, 0.3, 1.0, 3.0, 10.0):
+        a = x.T @ x + lam * np.eye(p)
+        d = np.linalg.solve(a, x.T @ e)
+        hat = np.trace(x @ np.linalg.solve(a, x.T))
+        gcv = float(np.mean((e - x @ d) ** 2) / max(1e-9, (1 - hat / n) ** 2))
+        if best is None or gcv < best[0]:
+            best = (gcv, d)
+    assert best is not None
+    return best[1]
+
+
+def run_r(path: str, kind: str, seed: int) -> dict[str, Any] | None:
+    """평가 30장 뒤: (1) 일관된 취향이 있는지, 어휘로 설명되는지 판정 (2) 설명 안 된 부분을 스타일 공간
+    방향으로 찾기 (3) 그 방향으로 확인 비교 10쌍을 물어 사용자 응답으로 검증."""
+    import dataclasses
+
+    from engine.types import NextItem, Pair, SessionContext
+
+    release = _release(path)
+    config = DEFAULT_CONFIG
+    pu = make_r_user(release, config, kind, seed)
+    if not pu.user.regions or not any(pu.user.regions):
+        return None
+    hold = holdout_rows(release)
+    space = feature_space(release, exclude=pu.exclude)
+    cfg = dataclasses.replace(config, pair_max=0)
+    excl = frozenset(release.references[i].id for i in hold.tolist())
+    ctx = SessionContext(
+        session_id=f"r{seed}", seed_set=seed % max(1, len(release.seeds)), excluded_reference_ids=excl
+    )
+    responses = _rate_more(release, pu, cfg, ctx, [], R_RATINGS, "r")
+    out: dict[str, Any] = {"kind": kind, "seed": seed, "truth": pu.truth}
+
+    # (1) 판정: 하나 빼고 맞히기 R² (특징만 / 이미지 항만 / 둘 다)
+    rows, y, e_feat = _loo(release, responses, config, space, 0.0)
+    _, _, e_img = _loo(release, responses, config, _empty_space(release), 0.5)
+    _, _, e_both = _loo(release, responses, config, space, 0.5)
+    null = float(np.mean(y**2))
+    r2 = {
+        "feat": 1 - float(np.mean(e_feat**2)) / null,
+        "img": 1 - float(np.mean(e_img**2)) / null,
+        "both": 1 - float(np.mean(e_both**2)) / null,
+    }
+    out["r2"] = {k: round(v, 4) for k, v in r2.items()}
+    if max(r2["feat"], r2["img"]) < R_A:
+        verdict = "none"
+    elif r2["img"] - r2["feat"] > R_B:
+        verdict = "unnamed"
+    else:
+        verdict = "named"
+    out["verdict"] = verdict
+    h = fit_hypotheses(release, responses, config, space)
+    t = {tuple(x) for x in pu.truth}
+    claims = {(n, p) for n, p, z in h.ranked() if abs(z) >= 1.2}
+    out["tp"] = float(len(claims & t))
+    out["fp"] = float(len(claims - t))
+
+    # (2) 찾기: 특징 모델의 LOO 잔차를 스타일 벡터로 설명하는 방향
+    sty = release.style.astype(np.float64)
+    sty = sty - sty.mean(axis=0)
+    d = _ridge_dir(sty[rows], e_feat)
+    s = sty @ d
+    d1 = _ridge_dir(sty[rows[::2]], e_feat[::2])  # 짝수·홀수 번째 평가로 나눠 같은 방향이 다시 나오는지
+    d2 = _ridge_dir(sty[rows[1::2]], e_feat[1::2])
+    out["stability"] = round(float(np.corrcoef(sty @ d1, sty @ d2)[0, 1]), 4)
+    disp = np.nonzero(release.displayable)[0]
+    val = np.array([pu.user._value(release, i) for i in range(len(release.references))])  # noqa: SLF001
+    xd = np.column_stack([np.ones(len(disp)), space.phi[disp]])
+    beta, *_ = np.linalg.lstsq(xd, val[disp], rcond=None)
+    v_res = val[disp] - xd @ beta  # 어휘로 선형 설명이 안 되는 진짜 취향 부분
+    out["unexplained_share"] = round(float(np.var(v_res) / max(1e-12, np.var(val[disp]))), 4)
+    out["align"] = round(float(np.corrcoef(s[disp], v_res)[0, 1]), 4)
+    if kind == "hid_attr":
+        a, pole = pu.meta["hidden"]
+        zt = _zcol(release, a) * (1.0 if pole == "high" else -1.0)
+        out["align_truth"] = round(float(np.corrcoef(s[disp], zt[disp])[0, 1]), 4)
+        # 어휘 안에서 가장 닮은 속성(대리 변수)과 비교
+        meas = [m for m in _measured_ids(release) if m in space.names]
+        out["proxy_best"] = round(max(abs(float(np.corrcoef(_zcol(release, m), zt)[0, 1])) for m in meas), 4)
+    elif kind == "hid_concept":
+        mem = np.zeros(len(release.references), dtype=bool)
+        fs = feature_space(release)
+        for n in pu.meta["hidden_concepts"]:
+            mem |= fs.phi[:, fs.names.index(n)] > 0
+        out["align_truth"] = round(auc(s[disp], mem[disp]), 4)
+
+    # (3) 확인: 어휘 모델 예측은 비슷하고 새 방향 점수는 크게 다른 쌍 10개
+    hf = fit_hypotheses(release, responses, config, space, image_var=0.0)
+    held = set(hold.tolist())
+    rated = set(rows.tolist())
+    pool = np.array([i for i in disp.tolist() if i not in held and i not in rated], dtype=np.int64)
+    lo_q, hi_q = np.quantile(s[pool], [0.25, 0.75])
+    hi = pool[s[pool] >= hi_q]
+    lo = pool[s[pool] <= lo_q]
+    rng = np.random.default_rng(seed + 777)
+    ca = rng.choice(hi, size=3000)
+    cb = rng.choice(lo, size=3000)
+    gap = np.abs(hf.mu[ca] - hf.mu[cb])
+    used: set[int] = set()
+    picks: list[tuple[int, int]] = []
+    for j in np.argsort(gap, kind="stable"):
+        x, z_ = int(ca[j]), int(cb[j])
+        if x in used or z_ in used:
+            continue
+        used |= {x, z_}
+        picks.append((x, z_))
+        if len(picks) >= R_VERIFY:
+            break
+    agree = 0
+    n_ab = 0
+    answers: list[str] = []
+    for k, (x, z_) in enumerate(picks):
+        a_first = bool(rng.random() < 0.5)
+        ra, rb = (x, z_) if a_first else (z_, x)
+        pid = f"R:{ra}:{rb}"
+        release.pair_index.setdefault(
+            pid,
+            Pair(pid, release.references[ra].id, release.references[rb].id, "gen", 1.0, 0.0, "gen"),
+        )
+        ch = str(
+            pu.user.choose_pair(release, NextItem(kind="pair", slot="pair", pair=release.pair_index[pid]))
+        )
+        answers.append(ch)
+        if ch in ("a", "b"):
+            n_ab += 1
+            agree += int((ch == "a") == a_first)
+        del k
+    from scipy.stats import binomtest  # type: ignore[import-untyped]
+
+    pval = float(binomtest(agree, n_ab, 0.5, alternative="greater").pvalue) if n_ab else 1.0
+    out["verify"] = {
+        "n_ab": n_ab,
+        "agree": agree,
+        "p": round(pval, 4),
+        "ok": bool(n_ab >= 5 and pval < R_ALPHA),
+        "answers": {c: answers.count(c) for c in ("a", "b", "both", "neither", "unsure")},
+    }
+    return out
+
+
+def summarize_r(rows: list[dict[str, Any]]) -> dict[str, Any]:
+    out: dict[str, Any] = {}
+    for kind in KINDS_R:
+        rs = [r for r in rows if r["kind"] == kind]
+        if not rs:
+            continue
+        e: dict[str, Any] = {"n": len(rs)}
+        e["verdict"] = {
+            v: round(sum(1 for r in rs if r["verdict"] == v) / len(rs), 3)
+            for v in ("named", "unnamed", "none")
+        }
+        for k in ("feat", "img", "both"):
+            e[f"r2_{k}"] = round(float(np.mean([r["r2"][k] for r in rs])), 3)
+        for k in ("unexplained_share", "align", "stability", "tp", "fp"):
+            e[k] = round(float(np.mean([r[k] for r in rs])), 3)
+        if "align_truth" in rs[0]:
+            e["align_truth"] = round(float(np.mean([r["align_truth"] for r in rs])), 3)
+        if "proxy_best" in rs[0]:
+            e["proxy_best"] = round(float(np.mean([r["proxy_best"] for r in rs])), 3)
+        e["verify_ok"] = round(float(np.mean([r["verify"]["ok"] for r in rs])), 3)
+        e["verify_agree"] = round(
+            float(np.mean([r["verify"]["agree"] / r["verify"]["n_ab"] for r in rs if r["verify"]["n_ab"]])), 3
+        )
+        e["verify_n_ab"] = round(float(np.mean([r["verify"]["n_ab"] for r in rs])), 2)
+        un = [r for r in rs if r["verdict"] == "unnamed"]
+        e["unnamed_and_verified"] = round(sum(1 for r in un if r["verify"]["ok"]) / len(rs), 3)
+        e["fp_named_only"] = round(
+            float(np.mean([r["fp"] if r["verdict"] == "named" else 0.0 for r in rs])), 3
+        )
+        e["tp_named_only"] = round(
+            float(np.mean([r["tp"] if r["verdict"] == "named" else 0.0 for r in rs])), 3
+        )
+        e["verdict_by_stability"] = {
+            v: round(float(np.mean([r["stability"] for r in rs if r["verdict"] == v])), 3)
+            for v in ("named", "unnamed", "none")
+            if any(r["verdict"] == v for r in rs)
+        }
+        out[kind] = e
+    # 점수로 가르기: 이름 없는 취향(hid_*, region) vs 어휘 안 취향(feat0, feat), 일관성(random vs 나머지)
+    pos = [r for r in rows if r["kind"] in ("hid_attr", "hid_concept", "region")]
+    neg = [r for r in rows if r["kind"] in ("feat0", "feat")]
+    if pos and neg:
+        sc = np.array([r["r2"]["img"] - r["r2"]["feat"] for r in pos + neg])
+        lab = np.array([True] * len(pos) + [False] * len(neg))
+        out["auc_unnamed_vs_named"] = round(auc(sc, lab), 4)
+    rnd = [r for r in rows if r["kind"] == "random"]
+    oth = [r for r in rows if r["kind"] != "random"]
+    if rnd and oth:
+        sc = np.array([max(r["r2"]["feat"], r["r2"]["img"]) for r in oth + rnd])
+        lab = np.array([True] * len(oth) + [False] * len(rnd))
+        out["auc_taste_vs_random"] = round(auc(sc, lab), 4)
+        sc2 = np.array([r["stability"] for r in oth + rnd])
+        out["auc_stability_taste_vs_random"] = round(auc(sc2, lab), 4)
+    return out
+
+
 EXPERIMENTS = {
     "A": (run_a, summarize_a, KINDS_A),
     "B": (run_b, summarize_b, KINDS_A),
@@ -3185,6 +3447,7 @@ EXPERIMENTS = {
     "L": (run_l, summarize_l, KINDS_L),
     "L2": (run_l2, summarize_l, KINDS_L),
     "L3": (run_l3, summarize_l, KINDS_L),
+    "R": (run_r, summarize_r, KINDS_R),
 }
 
 
