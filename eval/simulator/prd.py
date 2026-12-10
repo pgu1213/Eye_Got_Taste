@@ -2695,6 +2695,411 @@ def summarize_j(rows: list[dict[str, Any]]) -> dict[str, Any]:
     return out
 
 
+# ---- 실험 L: 틀린 가설을 드러내는 질문 ------------------------------------------------
+KINDS_L: tuple[str, ...] = ("feat", "combo", "confound", "hidden", "region")
+L_POLICIES: tuple[str, ...] = (
+    "rate",
+    "random",
+    "current",
+    "uncert",
+    "confirm",
+    "refute",
+    "discrim",
+    "unexplored",
+    "disagree",
+)
+L_BASE = 24  # 질문 정책을 바꾸기 전 평가 수 (모든 정책이 같은 24장에서 출발)
+L_PAIRS = 12
+L_CHECKS: tuple[int, ...] = (0, 3, 6, 9, 12)
+L_POOL = 3000  # 사용자마다 같은 무작위 이미지 쌍 후보 (모든 정책 공통)
+L_CAND = 0.8  # 후보 가설로 보는 z (스모크 테스트에서 1.0이면 평가 24장 뒤 후보가 거의 없어 0.8로 정함)
+L_THRESHOLDS: tuple[float, ...] = (1.0, 1.2, 1.5)
+L_TOP = 5
+
+
+def _rate_more(
+    release: Release,
+    pu: PrdUser,
+    cfg: EngineConfig,
+    ctx: Any,
+    responses: list[Response],
+    n_more: int,
+    tag: str,
+) -> list[Response]:
+    """지금 엔진이 고르는 평가를 n_more장 더 받는다 (비교 없음)."""
+    from engine.session import compute_next
+
+    out = list(responses)
+    got, step = 0, 0
+    while got < n_more and step < 10 * n_more + 20:
+        step += 1
+        item = compute_next(release, out, cfg, ctx, analyze(release, out, cfg))
+        if item.kind != "reference" or item.reference_id is None:
+            break
+        rating = pu.user.rate(release, release.ref_index[item.reference_id])
+        if rating is None:
+            out.append(
+                Response(id=f"{tag}{step}", kind="skip", reference_id=item.reference_id, slot=item.slot)  # type: ignore[arg-type]
+            )
+            continue
+        reasons: tuple[tuple[str, str], ...] = ()
+        if rating >= 2:
+            chips = release.chips.get(item.reference_id, ())
+            if chips:
+                reasons = ((chips[0].attribute, chips[0].pole),)
+        out.append(
+            Response(
+                id=f"{tag}{step}",
+                kind="rating",
+                reference_id=item.reference_id,
+                rating=rating,
+                reasons=reasons,
+                slot=item.slot,
+            )  # type: ignore[arg-type]
+        )
+        got += 1
+    return out
+
+
+def _l_pool(
+    release: Release, hold: NDArray[np.int64], seed: int
+) -> tuple[NDArray[np.int64], NDArray[np.int64], list[str | None]]:
+    """후보 쌍: 릴리스 비교 쌍 + 무작위 이미지 쌍 L_POOL개. 검증 이미지는 뺀다."""
+    held = set(hold.tolist())
+    ok = np.array(
+        [i for i in range(len(release.references)) if release.displayable[i] and i not in held],
+        dtype=np.int64,
+    )
+    a_l: list[int] = []
+    b_l: list[int] = []
+    ids: list[str | None] = []
+    seen: set[tuple[int, int]] = set()
+    for p in release.pairs:
+        ra, rb = release.ref_index.get(p.a), release.ref_index.get(p.b)
+        if ra is None or rb is None or ra in held or rb in held:
+            continue
+        a_l.append(ra)
+        b_l.append(rb)
+        ids.append(p.id)
+        seen.add((min(ra, rb), max(ra, rb)))
+    rng = np.random.default_rng(seed + 4242)
+    n_rand = 0
+    while n_rand < L_POOL:
+        x, y = (int(v) for v in rng.choice(ok, size=2, replace=False))
+        key = (min(x, y), max(x, y))
+        if key in seen:
+            continue
+        seen.add(key)
+        a_l.append(x)
+        b_l.append(y)
+        ids.append(None)
+        n_rand += 1
+    return np.array(a_l, dtype=np.int64), np.array(b_l, dtype=np.int64), ids
+
+
+def _pair_predict(
+    release: Release,
+    space: Any,
+    responses: list[Response],
+    config: EngineConfig,
+    h: Any,
+    a: NDArray[np.int64],
+    b: NDArray[np.int64],
+    image_var: float = 0.5,
+) -> dict[str, Any]:
+    """후보 쌍 d = f(a) − f(b)의 예측 평균·분산, 특징 가중치와의 사후 공분산, 가중치 사후 공분산."""
+    from engine.hypothesis import observation_rows
+
+    sc = space.cov()
+    k0 = release.base_kernel(config.length_scale)
+    d_phi = space.phi[a] - space.phi[b]
+    cov_wd = sc @ d_phi.T
+    var_d = np.sum((d_phi @ sc) * d_phi, axis=1) + image_var * (k0[a, a] + k0[b, b] - 2 * k0[a, b])
+    cov_w = sc.copy()
+    u, hm, y, noise = observation_rows(release, responses, config)
+    if len(y):
+        phi_u = space.phi[u]
+        k_uu = phi_u @ sc @ phi_u.T + image_var * k0[np.ix_(u, u)]
+        c = hm @ k_uu @ hm.T + np.diag(noise)
+        chol = np.linalg.cholesky(c + 1e-9 * np.eye(len(y)))
+        k_ud = phi_u @ sc @ d_phi.T + image_var * (k0[np.ix_(u, a)] - k0[np.ix_(u, b)])
+        q = np.linalg.solve(chol, hm @ k_ud)
+        g = np.linalg.solve(chol, hm @ phi_u @ sc)
+        cov_wd = cov_wd - g.T @ q
+        var_d = var_d - np.sum(q * q, axis=0)
+        cov_w = cov_w - g.T @ g
+    return {
+        "m": h.mu[a] - h.mu[b],
+        "var": np.maximum(var_d, 1e-9),
+        "cov_wd": cov_wd,
+        "cov_w": cov_w,
+        "d_phi": d_phi,
+    }
+
+
+def _gain(pp: dict[str, Any], vecs: NDArray[np.float64], pair_noise: float) -> NDArray[np.float64]:
+    """방향 v마다 Var(vᵀw)가 줄어드는 비율, 방향 합. vecs: (방향 수, 특징 수)."""
+    num = (vecs @ pp["cov_wd"]) ** 2
+    den = np.maximum(np.einsum("ij,jk,ik->i", vecs, pp["cov_w"], vecs), 1e-12)
+    return np.asarray((num / den[:, None]).sum(axis=0) / (pp["var"] + pair_noise), dtype=np.float64)
+
+
+def _l_choose(
+    policy: str,
+    t: int,
+    release: Release,
+    space: Any,
+    responses: list[Response],
+    config: EngineConfig,
+    h: Any,
+    pool: tuple[NDArray[np.int64], NDArray[np.int64], list[str | None]],
+    avail: NDArray[np.bool_],
+    rng: np.random.Generator,
+) -> tuple[int, dict[str, Any]]:
+    """정책대로 후보 쌍 하나 (번호, 기록)."""
+    a, b, _ = pool
+    idx = np.nonzero(avail)[0]
+    if policy == "random":
+        return int(rng.choice(idx)), {}
+    pp = _pair_predict(release, space, responses, config, h, a[idx], b[idx])
+    p = len(space.names)
+    z = h.z
+    cand = [int(j) for j in np.argsort(-np.abs(z), kind="stable")[:L_TOP] if abs(z[j]) >= L_CAND]
+    info: dict[str, Any] = {}
+    score: NDArray[np.float64]
+    if policy == "uncert" or (policy in ("refute", "discrim") and not cand):
+        score = pp["var"]
+    elif policy in ("confirm", "unexplored"):
+        if policy == "confirm":
+            sel = np.argsort(-np.abs(z), kind="stable")[:L_TOP]
+        else:
+            sel = np.argsort(-(h.w_sd / np.sqrt(space.prior_var)), kind="stable")[:L_TOP]
+        score = _gain(pp, np.eye(p)[sel], config.pair_noise)
+    elif policy == "refute":
+        j = cand[t % len(cand)]
+        c_j = h.w_mean[j] * pp["d_phi"][:, j]
+        rest = pp["m"] - c_j
+        score = np.where(c_j * rest < 0, np.minimum(np.abs(c_j), np.abs(rest)), 0.0)
+        if not np.any(score > 0):
+            score = np.abs(c_j)
+        info["target"] = space.names[j]
+    elif policy == "discrim":
+        j = cand[t % len(cand)]
+        sd = np.sqrt(np.diag(pp["cov_w"]))
+        corr = pp["cov_w"][j] / (sd[j] * sd)
+        corr[j] = 0.0
+        k = int(np.argmax(np.abs(corr)))
+        ps = np.sqrt(space.prior_var[[j, k]])
+        sub = pp["cov_w"][np.ix_([j, k], [j, k])] / np.outer(ps, ps)
+        _, vec = np.linalg.eigh(sub)
+        v = np.zeros(p)
+        v[[j, k]] = vec[:, -1] / ps
+        score = _gain(pp, v[None, :], config.pair_noise)
+        info["target"] = space.names[j]
+        info["rival"] = space.names[k]
+        info["corr"] = round(float(corr[k]), 3)
+    elif policy == "disagree":
+        hf = fit_hypotheses(release, responses, config, space, image_var=0.0)
+        g = fit(release, responses, config)
+        mf = hf.mu[a[idx]] - hf.mu[b[idx]]
+        mg = g.mu[a[idx]] - g.mu[b[idx]]
+        score = np.abs(np.tanh(mf / max(float(mf.std()), 1e-9)) - np.tanh(mg / max(float(mg.std()), 1e-9)))
+    else:
+        raise ValueError(policy)
+    best = int(np.argmax(score))
+    info["p_a"] = _phi(float(pp["m"][best] / np.sqrt(pp["var"][best] + config.pair_noise)))
+    return int(idx[best]), info
+
+
+def _phi(x: float) -> float:
+    from math import erf, sqrt
+
+    return 0.5 * (1.0 + erf(x / sqrt(2.0)))
+
+
+def _l_measure(
+    h: Any,
+    space: Any,
+    truth: list[tuple[str, str]],
+    w0: set[tuple[str, str]],
+    hold: NDArray[np.int64],
+    lab: Any,
+) -> dict[str, float]:
+    t = {tuple(x) for x in truth}
+    ranked = h.ranked()
+    out: dict[str, float] = {"auc": auc(h.mu[hold], lab[hold])}
+    out["rank_auc"] = _rank_auc(h.z, space.names, truth) if truth else float("nan")
+    for thr in L_THRESHOLDS:
+        c = {(n, p) for n, p, z in ranked if abs(z) >= thr}
+        out[f"tp@{thr}"] = float(len(c & t))
+        out[f"fp@{thr}"] = float(len(c - t))
+    cand = {(n, p) for n, p, z in ranked if abs(z) >= L_CAND}
+    out["w0_alive"] = float(len(cand & w0))
+    out["w_new"] = float(len((cand - t) - w0))
+    return out
+
+
+def run_l(path: str, kind: str, seed: int) -> dict[str, Any] | None:
+    """평가 24장(모든 정책 공통) 뒤 비교 12쌍을 정책마다 따로 묻고, 틀린 후보 가설이 얼마나 빨리 지워지는지 본다."""
+    import dataclasses
+
+    from engine.select import choose_pair as engine_choose_pair
+    from engine.types import NextItem, Pair, SessionContext
+
+    release = _release(path)
+    config = DEFAULT_CONFIG
+    pu = confound_user(release, seed) if kind == "confound" else make_prd_user(release, config, kind, seed)
+    if not pu.user.regions or not any(pu.user.regions):
+        return None
+    hold = holdout_rows(release)
+    lab = np.zeros(len(release.references), dtype=bool)
+    for r in pu.user.regions:
+        lab[list(r)] = True
+    if lab[hold].sum() == 0:
+        return None
+    space = feature_space(release, exclude=pu.exclude)
+    cfg = dataclasses.replace(config, pair_max=0)
+    excl = frozenset(release.references[i].id for i in hold.tolist())
+    ctx = SessionContext(
+        session_id=f"l{seed}", seed_set=seed % max(1, len(release.seeds)), excluded_reference_ids=excl
+    )
+    base = _rate_more(release, pu, cfg, ctx, [], L_BASE, "r")
+    n_base = sum(1 for r in base if r.kind == "rating")
+    h0 = fit_hypotheses(release, base, config, space)
+    t = {tuple(x) for x in pu.truth}
+    w0 = {(n, p) for n, p, z in h0.ranked() if abs(z) >= L_CAND} - t
+    out: dict[str, Any] = {"kind": kind, "seed": seed, "truth": pu.truth, "w0": sorted(w0), **pu.meta}
+    out["k0"] = _l_measure(h0, space, pu.truth, w0, hold, lab)
+    pool = _l_pool(release, hold, seed)
+    state = pu.user.rng.bit_generator.state
+    for policy in L_POLICIES:
+        pu.user.rng.bit_generator.state = state  # 정책마다 같은 잡음 순서
+        rng = np.random.default_rng(seed + 99)
+        responses = list(base)
+        rec: dict[str, Any] = {}
+        if policy == "rate":
+            for k in L_CHECKS[1:]:
+                done = sum(1 for r in responses if r.kind == "rating") - n_base
+                responses = _rate_more(release, pu, cfg, ctx, responses, k - done, f"x{k}_")
+                h = fit_hypotheses(release, responses, config, space)
+                rec[f"k{k}"] = _l_measure(h, space, pu.truth, w0, hold, lab)
+            out[policy] = rec
+            continue
+        avail = np.ones(len(pool[2]), dtype=bool)
+        h = h0
+        log: list[dict[str, Any]] = []
+        for q in range(L_PAIRS):
+            pid: str | None = None
+            info: dict[str, Any] = {}
+            if policy == "current":
+                p_eng = engine_choose_pair(release, responses, analyze(release, responses, cfg).liked, ctx)
+                pid = p_eng.id if p_eng is not None else None
+            if pid is None:
+                i, info = _l_choose(
+                    policy if policy != "current" else "random",
+                    q,
+                    release,
+                    space,
+                    responses,
+                    config,
+                    h,
+                    pool,
+                    avail,
+                    rng,
+                )
+                avail[i] = False
+                pid = pool[2][i]
+                if pid is None:
+                    ra, rb = int(pool[0][i]), int(pool[1][i])
+                    pid = f"L:{ra}:{rb}"
+                    cosab = float(release.cosine()[ra, rb])
+                    release.pair_index.setdefault(
+                        pid,
+                        Pair(
+                            pid,
+                            release.references[ra].id,
+                            release.references[rb].id,
+                            "gen",
+                            1.0,
+                            1 - cosab,
+                            "gen",
+                        ),
+                    )
+            pair = release.pair_index[pid]
+            if "p_a" not in info:
+                ra_, rb_ = release.ref_index[pair.a], release.ref_index[pair.b]
+                one = _pair_predict(release, space, responses, config, h, np.array([ra_]), np.array([rb_]))
+                info["p_a"] = _phi(float(one["m"][0] / np.sqrt(one["var"][0] + config.pair_noise)))
+            choice = pu.user.choose_pair(release, NextItem(kind="pair", slot="pair", pair=pair))
+            responses.append(Response(id=f"q{q}", kind="pair", pair_id=pid, choice=choice, slot="pair"))  # type: ignore[arg-type]
+            info["choice"] = choice
+            log.append(info)
+            h = fit_hypotheses(release, responses, config, space)
+            if q + 1 in L_CHECKS:
+                rec[f"k{q + 1}"] = _l_measure(h, space, pu.truth, w0, hold, lab)
+        ab = [x for x in log if x["choice"] in ("a", "b") and "p_a" in x]
+        rec["contradict"] = (
+            float(np.mean([(x["p_a"] < 0.5) == (x["choice"] == "a") for x in ab])) if ab else float("nan")
+        )
+        rec["answers"] = {
+            c: sum(1 for x in log if x["choice"] == c) for c in ("a", "b", "both", "neither", "unsure")
+        }
+        rec["targets"] = [(x.get("target"), x.get("rival"), x.get("corr")) for x in log if "target" in x]
+        out[policy] = rec
+    return out
+
+
+def summarize_l(rows: list[dict[str, Any]]) -> dict[str, Any]:
+    rng = np.random.default_rng(0)
+    out: dict[str, Any] = {}
+
+    def series(r: dict[str, Any], pol: str, key: str) -> list[float]:
+        return [r["k0"][key]] + [r[pol][f"k{k}"][key] for k in L_CHECKS[1:]]
+
+    def kill(r: dict[str, Any], pol: str) -> list[float]:
+        n0 = len(r["w0"])
+        return [1.0 - a / n0 for a in series(r, pol, "w0_alive")] if n0 else [float("nan")] * len(L_CHECKS)
+
+    groups = {k: [r for r in rows if r["kind"] == k] for k in sorted({r["kind"] for r in rows})}
+    groups["all"] = rows
+    for kind, rs in groups.items():
+        ek: dict[str, Any] = {"n": len(rs), "w0_mean": round(float(np.mean([len(r["w0"]) for r in rs])), 2)}
+        ek["users_with_w0"] = sum(1 for r in rs if r["w0"])
+        for pol in L_POLICIES:
+            e: dict[str, Any] = {}
+            ks = np.array([kill(r, pol) for r in rs])
+            e["killed"] = [round(float(x), 3) if np.isfinite(x) else None for x in np.nanmean(ks, axis=0)]
+            e["kill_area"] = round(float(np.nanmean(ks[:, 1:])), 3) if np.isfinite(ks).any() else None
+            for key in ("fp@1.2", "tp@1.2", "fp@1.0", "tp@1.0", "w_new", "auc", "rank_auc"):
+                arr = np.array([series(r, pol, key) for r in rs], dtype=float)
+                if np.isfinite(arr).any():
+                    e[key] = [round(float(x), 3) for x in np.nanmean(arr, axis=0)]
+            if pol != "rate":
+                e["contradict"] = round(float(np.nanmean([r[pol]["contradict"] for r in rs])), 3)
+                e["answers"] = {
+                    c: round(float(np.mean([r[pol]["answers"][c] for r in rs])), 2)
+                    for c in ("a", "b", "both", "neither", "unsure")
+                }
+            ek[pol] = e
+        pc: dict[str, Any] = {}
+        for ref in ("random", "confirm"):
+            for pol in L_POLICIES:
+                if pol == ref:
+                    continue
+                d: dict[str, Any] = {}
+                kx = [kill(r, pol)[-1] for r in rs]
+                ky = [kill(r, ref)[-1] for r in rs]
+                d["killed@12"] = paired_ci(kx, ky, rng)
+                for key in ("fp@1.2", "tp@1.2", "auc", "w_new"):
+                    d[f"{key}@12"] = paired_ci(
+                        [r[pol]["k12"][key] for r in rs], [r[ref]["k12"][key] for r in rs], rng
+                    )
+                pc[f"{pol} - {ref}"] = d
+        ek["paired"] = pc
+        out[kind] = ek
+    return out
+
+
 EXPERIMENTS = {
     "A": (run_a, summarize_a, KINDS_A),
     "B": (run_b, summarize_b, KINDS_A),
@@ -2708,6 +3113,7 @@ EXPERIMENTS = {
     "I": (run_i, summarize_i, KINDS_I),
     "T": (run_t, summarize_t, KINDS_T),
     "J": (run_j, summarize_j, KINDS_J),
+    "L": (run_l, summarize_l, KINDS_L),
 }
 
 
