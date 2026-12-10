@@ -47,6 +47,7 @@ class HypothesisResult:
     w_mean: NDArray[np.float64]
     w_sd: NDArray[np.float64]
     log_evidence: float
+    loo_mse: float = float("nan")  # 관측 하나씩 빼고 맞히기 평균제곱오차 (닫힌 식)
 
     @property
     def z(self) -> NDArray[np.float64]:
@@ -209,8 +210,11 @@ def fit_hypotheses(
         cross = cross + image_var * release.base_kernel(config.length_scale)[:, u]
     mu = space.phi @ m0 + cross @ (h.T @ alpha)
     log_ev = float(-0.5 * resid @ alpha - np.sum(np.log(np.diag(chol))) - 0.5 * len(y) * np.log(2 * np.pi))
+    linv = np.linalg.solve(chol, np.eye(len(y)))
+    cinv_diag = np.sum(linv * linv, axis=0)
+    loo = float(np.mean((alpha / cinv_diag) ** 2))
     del n
-    return HypothesisResult(mu, space.names, w_mean, np.sqrt(w_var), log_ev)
+    return HypothesisResult(mu, space.names, w_mean, np.sqrt(w_var), log_ev, loo)
 
 
 def choose_hypothesis_pair(

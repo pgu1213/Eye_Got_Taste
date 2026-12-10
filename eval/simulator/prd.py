@@ -813,11 +813,180 @@ def summarize_d(rows: list[dict[str, Any]]) -> dict[str, Any]:
     return out
 
 
+# ---- 실험 E: 인상(Perception) 경유와 분야 넘는 전이 --------------------------------------
+KINDS_E: tuple[str, ...] = ("perc", "attr", "region")
+E_TARGETS: tuple[str, ...] = ("interface", "architecture", "poster_book")
+
+
+def _perc_ids(release: Release) -> list[str]:
+    return [a.id for a in release.attribute_infos if a.id.startswith("perception.")]
+
+
+def perception_filled(release: Release) -> NDArray[np.float64]:
+    """속성 → 인상 다리: 인상 값이 없는 이미지는 계측 속성에서 릿지로 예측해 채운 열 (참조 수 × 인상 수)."""
+    key = "perc_filled"
+    cache = release._cache  # noqa: SLF001
+    if key in cache:
+        return cache[key]  # type: ignore[no-any-return]
+    m = release.centered_attributes()[:, release.measured_columns()]
+    m = (m - m.mean(0)) / (m.std(0) + 1e-9)
+    x = np.concatenate([m, np.ones((len(m), 1))], axis=1)
+    out = []
+    for pid in _perc_ids(release):
+        v = release.attributes[:, release.attribute_column[pid]].astype(np.float64) - 0.5
+        ok = ~np.isnan(v)
+        w = np.linalg.solve(x[ok].T @ x[ok] + 1.0 * np.eye(x.shape[1]), x[ok].T @ v[ok])
+        out.append(np.where(ok, v, x @ w))
+    arr = np.stack(out, axis=1)
+    cache[key] = arr
+    return arr
+
+
+def perc_user(release: Release, seed: int, idio: float = 0.3) -> PrdUser:
+    rng = np.random.default_rng(seed)
+    pid = str(rng.choice(_perc_ids(release)))
+    sign = float(rng.choice([-1.0, 1.0]))
+    v = release.attributes[:, release.attribute_column[pid]].astype(np.float64) - 0.5
+    ok = ~np.isnan(v)
+    z = np.zeros(len(v))
+    z[ok] = (v[ok] - v[ok].mean()) / (v[ok].std() + 1e-12)
+    u = np.sqrt(1 - idio) * sign * z + np.sqrt(idio) * _idio(release, rng)
+    pu = PrdUser(_from_utility(release, u, seed), [(pid, "high" if sign > 0 else "low")])
+    pu.meta["known"] = ok.tolist()
+    return pu
+
+
+def _space_with(
+    release: Release, extra: NDArray[np.float64], names: list[str], groups: tuple[str, ...]
+) -> Any:
+    from engine.hypothesis import FeatureSpace
+
+    base = feature_space(release, groups) if groups else None
+    cols = [extra / (extra.std(0, keepdims=True) + 1e-12)]
+    nm, gr, pv = list(names), ["perception"] * len(names), [0.03] * len(names)
+    if base is not None:
+        cols.insert(0, base.phi)
+        nm = list(base.names) + nm
+        gr = list(base.groups) + gr
+        pv = list(base.prior_var) + pv
+    return FeatureSpace(tuple(nm), tuple(gr), np.concatenate(cols, axis=1), np.array(pv))
+
+
+def run_e(path: str, kind: str, seed: int) -> list[dict[str, Any]] | None:
+    """출발 분야에서만 평가하고(목표 분야 이미지는 하나도 보여주지 않음) 목표 분야의 취향을 맞히나."""
+    release = _release(path)
+    config = DEFAULT_CONFIG
+    if kind == "perc":
+        pu = perc_user(release, seed)
+    elif kind == "attr":
+        pu = feature_user(release, seed, k=int(np.random.default_rng(seed).integers(1, 3)))
+    else:
+        pu = region_user(release, config, seed)
+        u = np.zeros(len(release.references))
+        for r in pu.user.regions:
+            u[list(r)] = 2.0
+        pu.user.utility = u
+    known = np.array(pu.meta.get("known", [True] * len(release.references)))
+    util = np.asarray(pu.user.utility, dtype=np.float64)
+    liked = np.zeros(len(release.references), dtype=bool)
+    for r in pu.user.regions:
+        liked[list(r)] = True
+    spaces = {
+        "featgp": feature_space(release),
+        "attr_only": feature_space(release, ("attribute",)),
+        "perc_only": feature_space(release, ("perception",)),
+        "perc_bridge": _space_with(
+            release, perception_filled(release), [f"{p}~" for p in _perc_ids(release)], ()
+        ),
+        "feat_bridge": _space_with(
+            release, perception_filled(release), [f"{p}~" for p in _perc_ids(release)], ("attribute", "style")
+        ),
+    }
+    rows = []
+    for target in E_TARGETS:
+        tmask = (release.strata == target) & known
+        if liked[tmask].sum() < 2 or (~liked[tmask]).sum() < 2:
+            continue
+        excl = tuple(release.references[i].id for i in np.nonzero(release.strata == target)[0].tolist())
+        pu.user.rng = np.random.default_rng(seed + 7919)
+        res = run_session(
+            release,
+            pu.user,
+            config,
+            policy="engine",
+            max_ratings=30,
+            seed=seed,
+            track_found=False,
+            exclude=excl,
+        )
+        rows_t = np.nonzero(tmask)[0]
+        out: dict[str, Any] = {
+            "kind": kind,
+            "seed": seed,
+            "target": target,
+            "truth": pu.truth,
+            "n_target": int(len(rows_t)),
+            "base_rate": float(liked[rows_t].mean()),
+        }
+        mus = {"gp": fit(release, res.responses, config).mu}
+        evid = {}
+        from engine.hypothesis import FeatureSpace
+
+        n_ref = len(release.references)
+        spaces["image_only"] = FeatureSpace((), (), np.zeros((n_ref, 0)), np.zeros(0))
+        for name, sp in spaces.items():
+            iv = 1.0 if name == "image_only" else 0.5
+            h = fit_hypotheses(release, res.responses, config, sp, image_var=iv)
+            mus[name] = h.mu
+            evid[name] = h.loo_mse
+        pick = min(("attr_only", "perc_only", "perc_bridge", "featgp", "image_only"), key=lambda n: evid[n])
+        mus["layer_loo"] = mus[pick]
+        out["layer_pick"] = pick
+        for name, mu in mus.items():
+            out[f"{name}.auc"] = auc(mu[rows_t], liked[rows_t])
+            from eval.simulator.fair import spearman
+
+            out[f"{name}.rho"] = spearman(mu[rows_t], util[rows_t])
+        rows.append(out)
+    return rows
+
+
+def summarize_e(rows: list[dict[str, Any]]) -> dict[str, Any]:
+    rng = np.random.default_rng(0)
+    models = (
+        "gp",
+        "featgp",
+        "attr_only",
+        "perc_only",
+        "perc_bridge",
+        "feat_bridge",
+        "image_only",
+        "layer_loo",
+    )
+    out: dict[str, Any] = {}
+    for kind in sorted({r["kind"] for r in rows}):
+        for target in E_TARGETS + ("all",):
+            rs = [r for r in rows if r["kind"] == kind and (target == "all" or r["target"] == target)]
+            if not rs:
+                continue
+            e: dict[str, Any] = {"n": len(rs)}
+            e["auc"] = {m: round(float(np.nanmean([r[f"{m}.auc"] for r in rs])), 4) for m in models}
+            e["rho"] = {m: round(float(np.nanmean([r[f"{m}.rho"] for r in rs])), 4) for m in models}
+            e["paired_auc_vs_gp"] = {
+                m: paired_ci([r[f"{m}.auc"] for r in rs], [r["gp.auc"] for r in rs], rng) for m in models[1:]
+            }
+            picks = [r["layer_pick"] for r in rs]
+            e["layer_picks"] = {p: picks.count(p) for p in sorted(set(picks))}
+            out[f"{kind}|{target}"] = e
+    return out
+
+
 EXPERIMENTS = {
     "A": (run_a, summarize_a, KINDS_A),
     "B": (run_b, summarize_b, KINDS_A),
     "C": (run_c, summarize_c, KINDS_C),
     "D": (run_d, summarize_d, KINDS_D),
+    "E": (run_e, summarize_e, KINDS_E),
 }
 
 
