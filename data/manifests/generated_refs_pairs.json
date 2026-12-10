@@ -2,16 +2,37 @@
  {
   "id": "pair:g0000",
   "group_id": "g0000",
-  "genre": "architecture",
+  "genre": "abstract",
   "a": "g0000a",
   "b": "g0000b",
   "diff_axes": [
-   "form"
+   "palette",
+   "composition"
   ],
   "diff": {
-   "form": {
-    "a": "thin linear",
-    "b": "layered planes"
+   "palette": {
+    "a": "muted sage green",
+    "b": "off-white minimal"
+   },
+   "composition": {
+    "a": "rule of thirds",
+    "b": "vast negative space"
+   }
+  }
+ },
+ {
+  "id": "pair:g0001",
+  "group_id": "g0001",
+  "genre": "interior",
+  "a": "g0001a",
+  "b": "g0001b",
+  "diff_axes": [
+   "composition"
+  ],
+  "diff": {
+   "composition": {
+    "a": "vast negative space",
+    "b": "centered symmetric"
    }
   }
  }

@@ -136,14 +136,44 @@ AXES: dict[str, list[str]] = {
 # 이미지 도구에 비율 옵션이 없어서 프롬프트 끝에 고정으로 붙인다. 라벨에는 넣지 않는다.
 FORMAT_SUFFIX = "square format"
 
+# 공간 장르는 실제 사진처럼 보이게 한다. 표현 방식도 사진 계열만 쓴다.
+SPACE_GENRES = {"architecture", "interior", "urban", "nature", "light_shadow"}
+REAL_RENDERING = ["photographic", "film grain analog"]
+SPACE_SUFFIX = "realistic photograph, real-world detail"
+
 AXIS_ORDER = ["subject", "form", "material", "light", "palette", "composition", "rendering", "mood"]
 # 쌍에서 바꿀 축. subject 는 바꾸지 않아야 시각요소 차이만 남는다.
 VARIABLE_AXES = ["form", "material", "light", "palette", "composition", "rendering", "mood"]
 
-INSTRUCTION = (
+GEN_INSTRUCTION = (
     "Call your image generation tool exactly once. Use this prompt verbatim, "
-    "do not add, expand or rewrite any words: \"{prompt}\". Square 1:1 output. "
+    "do not add, expand or rewrite any words: \"{prompt}\". "
     "Do not run any shell commands. After the image is generated, reply only with DONE."
+)
+
+QA_INSTRUCTION = (
+    "Look at the local image {path} with your image viewing tool. Judge whether it shows strong "
+    "AI-generated tells: garbled or fake text and logos, warped or impossible geometry, melted, merged "
+    "or duplicated objects, waxy plastic surfaces where a real material is expected, excessive glow, "
+    "bloom or oversaturation, an overly smooth CG look in a scene meant to be photographic, uncanny "
+    "faces or hands, or recognizable copyrighted characters, logos or game assets. "
+    "If there is at least one strong tell, call your image generation tool exactly once to edit {path} "
+    "(pass its absolute path in referenced_image_paths) with a prompt that starts with "
+    "\"Edit this image. Fix: \", lists the concrete fixes, and ends with "
+    "\"Keep the subject, composition, palette and style the same.\"{realism} "
+    "If there is no strong tell, do not generate anything. Do not run any shell commands. "
+    "Finally reply with exactly one line of JSON: {{\"issues\": [short strings], \"fixed\": true or false}}."
+)
+QA_REALISM = (
+    " This is meant to look like a real photograph of a real place, so also fix anything that makes it "
+    "look rendered or artificial."
+)
+
+EDIT_INSTRUCTION = (
+    "Call your image generation tool exactly once to edit the local image {path} "
+    "(pass its absolute path in referenced_image_paths). Use this prompt verbatim, do not add, expand "
+    "or rewrite any words: \"{prompt}\". Do not run any shell commands. "
+    "After the image is generated, reply only with DONE."
 )
 
 LIMIT_MARKERS = ("usage limit", "rate limit", "quota", "limit reached", "too many requests", "429", "try again in", "upgrade")
@@ -165,6 +195,22 @@ def to_prompt(keywords: dict[str, str]) -> str:
     return ", ".join(keywords[a] for a in AXIS_ORDER if a in keywords)
 
 
+def gen_prompt(keywords: dict[str, str], genre: str) -> str:
+    """도구에 실제로 보내는 프롬프트. 키워드 뒤에 라벨이 아닌 고정 문구를 붙인다."""
+    parts = [to_prompt(keywords)]
+    if genre in SPACE_GENRES:
+        parts.append(SPACE_SUFFIX)
+    parts.append(FORMAT_SUFFIX)
+    return ", ".join(parts)
+
+
+def edit_prompt(base: dict[str, str], variant: dict[str, str], axes: list[str]) -> str:
+    changes = "; ".join(f"{base[a]} -> {variant[a]}" for a in axes)
+    keep = "the subject and every other detail" if "composition" in axes else (
+        "the subject, camera angle, composition and every other detail")
+    return f"Edit this image. Change only: {changes}. Keep {keep} the same."
+
+
 # ------------------------------------------------------------------
 # 계획
 # ------------------------------------------------------------------
@@ -172,13 +218,20 @@ def build_plan(n_groups: int, seed: int) -> dict:
     """키워드 몇 개만 무작위로 뽑는다.
 
     장르 주제는 약 70% 확률로 넣고, 시각 축은 7개 중 3~4개만 고른다.
-    variant 는 고른 시각 축 중 1~2개의 값만 바꾼다.
+    variant 는 고른 시각 축 중 1~2개의 값만 바꾸고, base 이미지를 편집해서 만든다.
+    공간 장르는 표현 방식을 사진 계열로만 고른다.
     """
     rng = random.Random(seed)
     genres = list(SUBJECTS)
     groups = []
     seen: set[str] = set()
     gi = 0
+
+    def pool(axis: str, genre: str) -> list[str]:
+        if axis == "rendering" and genre in SPACE_GENRES:
+            return REAL_RENDERING
+        return AXES[axis]
+
     while len(groups) < n_groups:
         genre = genres[gi % len(genres)]  # 장르를 돌아가며 고르게 섞는다
         gi += 1
@@ -188,16 +241,16 @@ def build_plan(n_groups: int, seed: int) -> dict:
         else:
             genre = "abstract"
         for axis in rng.sample(VARIABLE_AXES, rng.choice([3, 4])):
-            base[axis] = rng.choice(AXES[axis])
+            base[axis] = rng.choice(pool(axis, genre))
         prompt = to_prompt(base)
         if prompt in seen:
             continue
-        chosen = [a for a in VARIABLE_AXES if a in base]
+        chosen = [a for a in VARIABLE_AXES if a in base and len(pool(a, genre)) > 1]
         n_diff = 1 if rng.random() < 0.6 else 2
-        diff_axes = rng.sample(chosen, n_diff)
+        diff_axes = rng.sample(chosen, min(n_diff, len(chosen)))
         variant = dict(base)
         for axis in diff_axes:
-            variant[axis] = rng.choice([v for v in AXES[axis] if v != base[axis]])
+            variant[axis] = rng.choice([v for v in pool(axis, genre) if v != base[axis]])
         seen.add(prompt)
         gid = f"g{len(groups):04d}"
         groups.append({
@@ -210,10 +263,12 @@ def build_plan(n_groups: int, seed: int) -> dict:
             ],
         })
     return {
-        "version": 2,
+        "version": 3,
         "created_at": now(),
         "seed": seed,
         "model": CODEX_MODEL,
+        "pair_method": "variant = edit of QA-checked base",
+        "space_genres": sorted(SPACE_GENRES),
         "axis_order": AXIS_ORDER,
         "subjects": SUBJECTS,
         "axes": AXES,
@@ -247,7 +302,7 @@ def prompt_from_rollout(path: Path) -> str | None:
     """rollout 에서 이미지 도구에 실제로 들어간 prompt 를 꺼낸다."""
     import re
 
-    pat = re.compile(r"image_gen__imagegen\(\{prompt:(\"(?:[^\"\\]|\\.)*\")")
+    pat = re.compile(r"imagegen\(\s*\{[^}]*?prompt\s*:\s*(\"(?:[^\"\\]|\\.)*\")", re.S)
     with path.open(encoding="utf-8") as f:
         for line in f:
             if '"custom_tool_call"' not in line or "imagegen" not in line:
@@ -259,16 +314,19 @@ def prompt_from_rollout(path: Path) -> str | None:
             inp = d.get("payload", {}).get("input", "")
             m = pat.search(inp)
             if m:
-                return json.loads(m.group(1))
+                try:
+                    return json.loads(m.group(1))
+                except json.JSONDecodeError:
+                    return m.group(1)
     return None
 
 
-def generate_one(prompt: str) -> dict:
+def call_codex(instruction: str) -> dict:
+    """Codex 를 한 번 실행하고 새로 생긴 이미지와 마지막 답을 돌려준다."""
     WORK_DIR.mkdir(parents=True, exist_ok=True)
     cmd = [
         CODEX_EXE, "exec", "--skip-git-repo-check", "-s", "read-only", "-m", CODEX_MODEL,
-        "-c", 'model_reasoning_effort="low"', "--json",
-        INSTRUCTION.format(prompt=prompt),
+        "-c", 'model_reasoning_effort="low"', "--json", instruction,
     ]
     t0 = time.time()
     try:
@@ -278,12 +336,12 @@ def generate_one(prompt: str) -> dict:
         )
         out, err = proc.stdout, proc.stderr
     except subprocess.TimeoutExpired as e:
-        return {"ok": False, "reason": "timeout", "detail": str(e)[:500]}
+        return {"ok": False, "reason": "timeout", "detail": str(e)[:500], "pngs": [], "last": ""}
     elapsed = round(time.time() - t0, 1)
 
     thread_id = None
     messages: list[str] = []
-    failed = False
+    last = ""
     for line in out.splitlines():
         try:
             ev = json.loads(line)
@@ -292,14 +350,14 @@ def generate_one(prompt: str) -> dict:
         if ev.get("type") == "thread.started":
             thread_id = ev.get("thread_id")
         if ev.get("type") in ("turn.failed", "error"):
-            failed = True
             messages.append(json.dumps(ev, ensure_ascii=False)[:500])
         item = ev.get("item") or {}
         if item.get("type") == "agent_message":
-            messages.append(item.get("text", ""))
+            last = item.get("text", "")
+            messages.append(last)
         elif item.get("type") == "error":
             msg = item.get("message", "")
-            if "unrecognized configuration" not in msg:
+            if "unrecognized configuration" not in msg and "Code Mode" not in msg:
                 messages.append(msg)
 
     pngs: list[Path] = []
@@ -309,18 +367,35 @@ def generate_one(prompt: str) -> dict:
             pngs = sorted(gdir.glob("*.png"), key=lambda p: p.stat().st_mtime)
     text = " | ".join(messages)
     low = (text + " " + err[-2000:]).lower()
-    if not pngs:
-        is_limit = any(m in low for m in LIMIT_MARKERS)
-        return {"ok": False, "reason": "limit" if is_limit else "no_image",
-                "detail": text[:800] or err[-800:], "thread_id": thread_id, "elapsed_s": elapsed}
-
+    is_limit = any(m in low for m in LIMIT_MARKERS)
     actual = None
-    rollout = find_rollout(thread_id)
-    if rollout:
-        actual = prompt_from_rollout(rollout)
-    return {"ok": True, "png": pngs[-1], "thread_id": thread_id,
-            "actual_prompt": actual, "elapsed_s": elapsed, "n_images": len(pngs),
-            "failed_flag": failed}
+    if pngs and thread_id:
+        rollout = find_rollout(thread_id)
+        if rollout:
+            actual = prompt_from_rollout(rollout)
+    return {
+        "ok": proc.returncode == 0 and not (is_limit and not pngs),
+        "reason": "limit" if is_limit and not pngs else ("" if proc.returncode == 0 else "exit"),
+        "detail": text[:800] or err[-800:],
+        "thread_id": thread_id,
+        "elapsed_s": elapsed,
+        "pngs": pngs,
+        "last": last,
+        "actual_prompt": actual,
+    }
+
+
+def parse_qa(text: str) -> dict:
+    import re
+
+    m = re.search(r"\{.*\}", text, re.S)
+    if not m:
+        return {"issues": [], "fixed": None, "raw": text[:300]}
+    try:
+        d = json.loads(m.group(0))
+        return {"issues": list(d.get("issues") or []), "fixed": bool(d.get("fixed"))}
+    except (json.JSONDecodeError, AttributeError):
+        return {"issues": [], "fixed": None, "raw": text[:300]}
 
 
 def sha256(path: Path) -> str:
@@ -363,75 +438,133 @@ def write_pairs() -> int:
 # ------------------------------------------------------------------
 # 실행
 # ------------------------------------------------------------------
-def run(min_gap: float, max_gap: float, max_images: int | None) -> None:
-    plan = load_plan()
-    done = load_done()
-    IMAGE_DIR.mkdir(parents=True, exist_ok=True)
-    made = 0
-    consecutive_fail = 0
-    log(f"시작: 계획 {len(plan['groups'])}쌍, 이미 생성 {len(done)}장")
-    for g in plan["groups"]:
-        skip_group = False
-        for img in g["images"]:
-            if img["id"] in done:
-                continue
-            if skip_group:
-                break
-            if max_images is not None and made >= max_images:
-                log(f"지정한 장수 {max_images}장에 도달해 멈춤")
+class Stop(Exception):
+    pass
+
+
+class Runner:
+    def __init__(self, min_gap: float, max_gap: float, max_images: int | None, qa: bool):
+        self.min_gap, self.max_gap, self.max_images, self.qa = min_gap, max_gap, max_images, qa
+        self.made = 0
+        self.fails = 0
+
+    def rest(self, factor: float = 1.0) -> None:
+        time.sleep(random.uniform(self.min_gap, self.max_gap) * factor)
+
+    def check(self, res: dict, what: str) -> bool:
+        if res["ok"]:
+            self.fails = 0
+            return True
+        self.fails += 1
+        log(f"{what} 실패({res['reason'] or 'error'}): {res.get('detail', '')[:300]}")
+        if res["reason"] == "limit" or self.fails >= 3:
+            raise Stop("사용 한도 또는 연속 실패")
+        self.rest(2)
+        return False
+
+    def save(self, rec: dict, src: Path, dest: Path) -> None:
+        shutil.copy2(src, dest)
+        w, h = png_size(dest)
+        rec.update({
+            "file": f"data/generated/refs/images/{dest.name}",
+            "width": w, "height": h, "bytes": dest.stat().st_size, "sha256": sha256(dest),
+            "source": "codex-cli image_gen (ChatGPT subscription)",
+            "codex_model": CODEX_MODEL,
+            "created_at": now(),
+        })
+        with IMAGES_JSONL.open("a", encoding="utf-8") as f:
+            f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+        self.made += 1
+
+    def make_base(self, g: dict, img: dict) -> bool:
+        prompt = gen_prompt(img["keywords"], g["genre"])
+        res = call_codex(GEN_INSTRUCTION.format(prompt=prompt))
+        if not self.check(res, img["id"]) or not res["pngs"]:
+            if res["ok"] and not res["pngs"]:
+                log(f"{img['id']} 이미지 없음: {res['detail'][:200]}")
+            return False
+        raw = IMAGE_DIR / f"{img['id']}_raw.png"
+        shutil.copy2(res["pngs"][-1], raw)
+        rec = {
+            "id": img["id"], "group_id": g["group_id"], "role": "base",
+            "pair_with": f"{g['group_id']}b", "genre": g["genre"], "diff_axes": g["diff_axes"],
+            "keywords": img["keywords"],
+            "labels": [img["keywords"][a] for a in AXIS_ORDER if a in img["keywords"]],
+            "prompt": prompt, "actual_prompt": res["actual_prompt"],
+            "prompt_verbatim": res["actual_prompt"] == prompt,
+            "codex_thread_id": res["thread_id"], "elapsed_s": res["elapsed_s"],
+            "raw_file": f"data/generated/refs/images/{raw.name}",
+            "qa": None,
+        }
+        final = raw
+        log(f"{img['id']} 생성 ({res['elapsed_s']}s, verbatim={rec['prompt_verbatim']}) {prompt}")
+        if self.qa:
+            self.rest(0.4)
+            realism = QA_REALISM if g["genre"] in SPACE_GENRES else ""
+            q = call_codex(QA_INSTRUCTION.format(path=str(raw), realism=realism))
+            if self.check(q, f"{img['id']} 점검"):
+                qa = parse_qa(q["last"])
+                qa["fix_prompt"] = q["actual_prompt"]
+                qa["codex_thread_id"] = q["thread_id"]
+                if q["pngs"]:
+                    final = q["pngs"][-1]
+                    qa["fixed"] = True
+                rec["qa"] = qa
+                log(f"{img['id']} 점검: 보정={qa.get('fixed')} 문제={qa.get('issues')}")
+        self.save(rec, final, IMAGE_DIR / f"{img['id']}.png")
+        return True
+
+    def make_variant(self, g: dict, base_img: dict, img: dict, base_rec: dict) -> bool:
+        base_path = ROOT / base_rec["file"]
+        prompt = edit_prompt(base_img["keywords"], img["keywords"], g["diff_axes"])
+        res = call_codex(EDIT_INSTRUCTION.format(path=str(base_path), prompt=prompt))
+        if not self.check(res, img["id"]) or not res["pngs"]:
+            if res["ok"] and not res["pngs"]:
+                log(f"{img['id']} 이미지 없음: {res['detail'][:200]}")
+            return False
+        rec = {
+            "id": img["id"], "group_id": g["group_id"], "role": "variant",
+            "pair_with": base_img["id"], "genre": g["genre"], "diff_axes": g["diff_axes"],
+            "keywords": img["keywords"],
+            "labels": [img["keywords"][a] for a in AXIS_ORDER if a in img["keywords"]],
+            "made_by": "edit_of_base",
+            "prompt": prompt, "actual_prompt": res["actual_prompt"],
+            "prompt_verbatim": res["actual_prompt"] == prompt,
+            "codex_thread_id": res["thread_id"], "elapsed_s": res["elapsed_s"],
+        }
+        self.save(rec, res["pngs"][-1], IMAGE_DIR / f"{img['id']}.png")
+        log(f"{img['id']} 편집 ({res['elapsed_s']}s) {prompt}")
+        return True
+
+    def run(self) -> None:
+        plan = load_plan()
+        done = load_done()
+        IMAGE_DIR.mkdir(parents=True, exist_ok=True)
+        log(f"시작: 계획 {len(plan['groups'])}쌍, 이미 생성 {len(done)}장, 점검={self.qa}")
+        try:
+            for g in plan["groups"]:
+                a, b = g["images"]
+                if a["id"] in done and b["id"] in done:
+                    continue
+                if self.max_images is not None and self.made >= self.max_images:
+                    log(f"지정한 장수 {self.max_images}장에 도달해 멈춤")
+                    break
+                if a["id"] not in done:
+                    if not self.make_base(g, a):
+                        continue
+                    done = load_done()
+                    self.rest(0.5)
+                if self.make_variant(g, a, b, done[a["id"]]):
+                    done = load_done()
                 write_pairs()
-                return
-            sent_prompt = f"{img['prompt']}, {FORMAT_SUFFIX}"
-            res = generate_one(sent_prompt)
-            if not res["ok"]:
-                consecutive_fail += 1
-                log(f"{img['id']} 실패({res['reason']}): {res.get('detail','')[:300]}")
-                if res["reason"] == "limit" or consecutive_fail >= 3:
-                    log("사용 한도 또는 연속 실패로 멈춤")
-                    write_pairs()
-                    sys.exit(3)
-                skip_group = img["role"] == "base"
-                time.sleep(random.uniform(min_gap, max_gap) * 2)
-                continue
-            consecutive_fail = 0
-            dest = IMAGE_DIR / f"{img['id']}.png"
-            shutil.copy2(res["png"], dest)
-            w, h = png_size(dest)
-            rec = {
-                "id": img["id"],
-                "group_id": g["group_id"],
-                "role": img["role"],
-                "pair_with": f"{g['group_id']}{'b' if img['role'] == 'base' else 'a'}",
-                "genre": g["genre"],
-                "diff_axes": g["diff_axes"],
-                "keywords": img["keywords"],
-                "labels": [img["keywords"][a] for a in AXIS_ORDER if a in img["keywords"]],
-                "prompt": sent_prompt,
-                "actual_prompt": res["actual_prompt"],
-                "prompt_verbatim": res["actual_prompt"] == sent_prompt,
-                "file": f"data/generated/refs/images/{dest.name}",
-                "width": w,
-                "height": h,
-                "bytes": dest.stat().st_size,
-                "sha256": sha256(dest),
-                "source": "codex-cli image_gen (ChatGPT subscription)",
-                "codex_model": CODEX_MODEL,
-                "codex_thread_id": res["thread_id"],
-                "elapsed_s": res["elapsed_s"],
-                "created_at": now(),
-            }
-            with IMAGES_JSONL.open("a", encoding="utf-8") as f:
-                f.write(json.dumps(rec, ensure_ascii=False) + "\n")
-            done[img["id"]] = rec
-            made += 1
-            log(f"{img['id']} 완료 ({res['elapsed_s']}s, verbatim={rec['prompt_verbatim']}) {sent_prompt}")
-            gap = random.uniform(min_gap, max_gap)
-            # base 와 variant 사이에는 짧게, 쌍이 끝나면 길게 쉰다.
-            time.sleep(gap * (0.5 if img["role"] == "base" else 1.0))
-        if not skip_group:
+                self.rest()
+            else:
+                log("계획을 모두 마침")
+        except Stop as e:
+            log(f"{e}로 멈춤")
             write_pairs()
-    log("계획을 모두 마침")
-    write_pairs()
+            sys.exit(3)
+        write_pairs()
 
 
 def main() -> None:
@@ -445,6 +578,7 @@ def main() -> None:
     r.add_argument("--min-gap", type=float, default=40)
     r.add_argument("--max-gap", type=float, default=100)
     r.add_argument("--max-images", type=int, default=None)
+    r.add_argument("--no-qa", action="store_true")
     sub.add_parser("pairs")
     args = ap.parse_args()
 
@@ -457,7 +591,7 @@ def main() -> None:
         PLAN_PATH.write_text(json.dumps(plan, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
         print(f"계획 {len(plan['groups'])}쌍 저장: {PLAN_PATH}")
     elif args.cmd == "run":
-        run(args.min_gap, args.max_gap, args.max_images)
+        Runner(args.min_gap, args.max_gap, args.max_images, not args.no_qa).run()
     elif args.cmd == "pairs":
         print(f"완성 쌍 {write_pairs()}개")
 
