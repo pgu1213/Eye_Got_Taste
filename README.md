@@ -46,25 +46,25 @@ cd web && pnpm install && pnpm build && pnpm start   # 터미널 2: 화면
 
 ```bash
 uv run python -m api.demo                       # 견본 릴리스
-uv run python -m api.demo data/release/0.4.0    # 진짜 릴리스
+uv run python -m api.demo data/release/0.5.0    # 진짜 릴리스
 ```
 
-## 진짜 릴리스 0.4.0
+## 진짜 릴리스 0.5.0
 
-진짜 릴리스는 git에 넣지 않고 프로젝트 파일 `kb-release/0.4.0.tar`로 전달합니다. 미술관 CC0 이미지 1,144장(시카고, 클리블랜드), Wikimedia Commons의 1950년 이후 현대 이미지 243장(CC0, PD, CC BY, CC BY-SA), 웹·앱 화면 40장(디자인 시스템 4종을 직접 그린 20장과 WebSight 20장, MIT, Apache-2.0, CC BY 4.0, CC0), 모두 1,427장이고 검수된 양식은 19개입니다. 화면 이미지는 원본 코드를 우리가 그린 것이라 저작자 표시 끝에 '다시 그림'을 붙입니다. CC BY 계열과 MIT, Apache 이미지는 화면에 작가와 라이선스를 함께 보여 줘야 하며, API의 `attribution` 항목이 그 문구입니다. 이전 릴리스(0.1.0~0.3.1)도 같은 폴더에 있습니다.
+진짜 릴리스는 git에 넣지 않고 프로젝트 파일 `kb-release/0.5.0.tar`로 전달합니다. 미술관 CC0 이미지 1,144장(시카고, 클리블랜드), Wikimedia Commons의 1950년 이후 현대 이미지 243장(CC0, PD, CC BY, CC BY-SA), 웹·앱 화면 40장(디자인 시스템 4종을 직접 그린 20장과 WebSight 20장, MIT, Apache-2.0, CC BY 4.0, CC0), Codex로 만든 추상 이미지 171장(갈래 `generated`, 라이선스 `AI-generated`), 모두 1,598장이고 검수된 양식은 19개입니다. 화면 이미지는 원본 코드를 우리가 그린 것이라 저작자 표시 끝에 '다시 그림'을 붙입니다. CC BY 계열과 MIT, Apache 이미지는 화면에 작가와 라이선스를 함께 보여 줘야 하며, API의 `attribution` 항목이 그 문구입니다. AI 생성 이미지는 표기 의무가 없고 출처를 'AI 생성 이미지'로만 보여 줍니다. 참조와 장부에 `ai_generated`와 만든 과정(`provenance`)이 남아 있어 언제든 따로 떼어낼 수 있습니다. 이전 릴리스(0.1.0~0.4.0)도 같은 폴더에 있습니다.
 
 ```bash
-mkdir -p data/release && tar -xf 0.4.0.tar -C data/release   # data/release/0.4.0
-uv run python -m eval.checks all data/release/0.4.0 --skip-rebuild
+mkdir -p data/release && tar -xf 0.5.0.tar -C data/release   # data/release/0.5.0
+uv run python -m eval.checks all data/release/0.5.0 --skip-rebuild
 ```
 
-`.env`의 `EGT_RELEASE_DIR=data/release/0.4.0`, `EGT_KB_VERSION=0.4.0`으로 바꾸고 API를 다시 띄우면 서비스가 진짜 릴리스를 씁니다.
+`.env`의 `EGT_RELEASE_DIR=data/release/0.5.0`, `EGT_KB_VERSION=0.5.0`으로 바꾸고 API를 다시 띄우면 서비스가 진짜 릴리스를 씁니다.
 
 윈도우 PowerShell에서는 다음처럼 합니다. `tar`는 윈도우 10 이후에 기본으로 들어 있습니다.
 
 ```powershell
 New-Item -ItemType Directory -Force data\release | Out-Null
-tar -xf 0.4.0.tar -C data\release
+tar -xf 0.5.0.tar -C data\release
 Copy-Item .env.example .env    # 메모장으로 열어 EGT_RELEASE_DIR, EGT_KB_VERSION, EGT_SECRET을 채웁니다
 uv run uvicorn api.main:app --port 8000
 ```
@@ -81,14 +81,14 @@ cd web && pnpm typecheck && pnpm test           # 화면 단위 검사
 ```bash
 cd web && pnpm exec playwright install chromium
 pnpm build && pnpm exec playwright test                                  # 견본 릴리스
-EGT_RELEASE_DIR=data/release/0.4.0 pnpm exec playwright test             # 진짜 릴리스
+EGT_RELEASE_DIR=data/release/0.5.0 pnpm exec playwright test             # 진짜 릴리스
 ```
 
 선택 규칙의 효과는 가상 사용자 시뮬레이터로 잽니다. 격자 27개 조합을 돌려 `eval/reports/sim-<날짜>.json`에 남깁니다.
 
 ```bash
-uv run python -m eval.simulator data/release/0.4.0 --users 200 --workers 3   # 4코어에서 약 1시간
-uv run python -m eval.simulator data/release/0.4.0 --quick                   # 백분위 하나만 (약 20분)
+uv run python -m eval.simulator data/release/0.5.0 --users 200 --workers 3   # 4코어에서 약 1시간
+uv run python -m eval.simulator data/release/0.5.0 --quick                   # 백분위 하나만 (약 20분)
 ```
 
 ## 폴더
