@@ -23,7 +23,7 @@ from numpy.typing import NDArray
 from engine.config import EngineConfig
 from engine.preference import observations, pair_observations
 from engine.release import Release
-from engine.types import Response
+from engine.types import Pair, Response
 
 GROUPS_DEFAULT: tuple[str, ...] = ("attribute", "perception", "style")
 
@@ -34,6 +34,10 @@ class FeatureSpace:
     groups: tuple[str, ...]
     phi: NDArray[np.float64]  # (참조 수, 특징 수)
     prior_var: NDArray[np.float64]  # (특징 수,)
+    prior_cov: NDArray[np.float64] | None = None  # 있으면 대각 대신 이 공분산 (온톨로지 연결)
+
+    def cov(self) -> NDArray[np.float64]:
+        return self.prior_cov if self.prior_cov is not None else np.diag(self.prior_var)
 
 
 @dataclass(frozen=True)
@@ -184,23 +188,23 @@ def fit_hypotheses(
     n = len(release.references)
     m0 = np.zeros(p) if prior_mean is None else prior_mean
     u, h, y, noise = observation_rows(release, responses, config, use_pairs=use_pairs, use_unsure=use_unsure)
-    sw = space.prior_var
+    sc = space.cov()
     if len(y) == 0:
         mu = space.phi @ m0
-        return HypothesisResult(mu, space.names, m0.copy(), np.sqrt(sw), 0.0)
+        return HypothesisResult(mu, space.names, m0.copy(), np.sqrt(np.diag(sc)), 0.0)
     phi_u = space.phi[u]
-    k_uu = phi_u @ (sw[:, None] * phi_u.T)
+    k_uu = phi_u @ sc @ phi_u.T
     if image_var > 0:
         k_uu = k_uu + image_var * release.base_kernel(config.length_scale)[np.ix_(u, u)]
     c = h @ k_uu @ h.T + np.diag(noise)
     resid = y - h @ (phi_u @ m0)
     chol = np.linalg.cholesky(c + 1e-9 * np.eye(len(y)))
     alpha = np.linalg.solve(chol.T, np.linalg.solve(chol, resid))
-    g = h @ phi_u * sw[None, :]  # (관측 수, 특징 수) = H Φ_U Σ_w
+    g = h @ phi_u @ sc  # (관측 수, 특징 수) = H Φ_U Σ_w
     w_mean = m0 + g.T @ alpha
     v = np.linalg.solve(chol, g)
-    w_var = np.maximum(sw - np.sum(v * v, axis=0), 1e-12)
-    cross = space.phi @ (sw[:, None] * phi_u.T)
+    w_var = np.maximum(np.diag(sc) - np.sum(v * v, axis=0), 1e-12)
+    cross = space.phi @ sc @ phi_u.T
     if image_var > 0:
         cross = cross + image_var * release.base_kernel(config.length_scale)[:, u]
     mu = space.phi @ m0 + cross @ (h.T @ alpha)
@@ -218,6 +222,7 @@ def choose_hypothesis_pair(
     excluded: frozenset[str] = frozenset(),
     image_var: float = 0.5,
     top: int = 5,
+    extra: tuple[Pair, ...] = (),
 ) -> str | None:
     """가설 검증용 비교 쌍 (PRD 7쪽: 특징 하나만 다른 사례로 가설을 강화하거나 약화).
 
@@ -227,7 +232,7 @@ def choose_hypothesis_pair(
     shown = {r.pair_id for r in responses if r.kind == "pair"}
     cands = [
         p
-        for p in release.pairs
+        for p in tuple(release.pairs) + tuple(extra)
         if p.id not in shown
         and p.a not in excluded
         and p.b not in excluded
@@ -238,26 +243,26 @@ def choose_hypothesis_pair(
         return None
     a_rows = np.array([release.ref_index[p.a] for p in cands])
     b_rows = np.array([release.ref_index[p.b] for p in cands])
-    sw = space.prior_var
+    sc = space.cov()
     d_phi = space.phi[a_rows] - space.phi[b_rows]  # (쌍, 특징)
     k0 = release.base_kernel(config.length_scale)
-    cov_wd = sw[:, None] * d_phi.T  # 사전 Cov(w, d)
-    var_d = np.einsum("jp,p,jp->j", d_phi, sw, d_phi)
+    cov_wd = sc @ d_phi.T  # 사전 Cov(w, d)
+    var_d = np.sum((d_phi @ sc) * d_phi, axis=1)
     if image_var > 0:
         var_d = var_d + image_var * (k0[a_rows, a_rows] + k0[b_rows, b_rows] - 2 * k0[a_rows, b_rows])
     h_res = fit_hypotheses(release, responses, config, space, image_var=image_var)
     u, h, y, noise = observation_rows(release, responses, config)
     if len(y):
         phi_u = space.phi[u]
-        k_uu = phi_u @ (sw[:, None] * phi_u.T)
-        k_ud = phi_u @ (sw[:, None] * d_phi.T)
+        k_uu = phi_u @ sc @ phi_u.T
+        k_ud = phi_u @ sc @ d_phi.T
         if image_var > 0:
             k_uu = k_uu + image_var * k0[np.ix_(u, u)]
             k_ud = k_ud + image_var * (k0[np.ix_(u, a_rows)] - k0[np.ix_(u, b_rows)])
         c = h @ k_uu @ h.T + np.diag(noise)
         chol = np.linalg.cholesky(c + 1e-9 * np.eye(len(y)))
         q = np.linalg.solve(chol, h @ k_ud)  # L⁻¹ Cov(y, d)
-        g = np.linalg.solve(chol, h @ phi_u * sw[None, :])  # L⁻¹ Cov(y, w)
+        g = np.linalg.solve(chol, h @ phi_u @ sc)  # L⁻¹ Cov(y, w)
         cov_wd = cov_wd - g.T @ q
         var_d = var_d - np.sum(q * q, axis=0)
     order = np.argsort(-np.abs(h_res.z), kind="stable")[:top]
@@ -266,3 +271,128 @@ def choose_hypothesis_pair(
     score = gain.sum(axis=0)
     j = int(np.argmax(score))
     return cands[j].id
+
+
+# ---- 온톨로지 ------------------------------------------------------------------------
+def ontology_links(release: Release, space: FeatureSpace) -> list[tuple[int, int, float]]:
+    """양식 → 속성 TYPICALLY_HAS 관계 (양식 열, 속성 열, 부호). 둘 다 특징 공간에 있을 때만."""
+    col = {n: i for i, n in enumerate(space.names)}
+    out = []
+    for r in release.relations:
+        if r.type != "TYPICALLY_HAS" or r.source not in col or r.target not in col:
+            continue
+        sign = 1.0 if (r.params or {}).get("pole") == "high" else -1.0
+        out.append((col[r.source], col[r.target], sign))
+    return out
+
+
+def linked_space(release: Release, space: FeatureSpace, rho: float = 0.5) -> FeatureSpace:
+    """온톨로지 관계를 사전 상관으로만 넣은 공간: 양식 가중치와 그 양식의 전형 속성 가중치가 같은 부호일
+    가능성을 사전에 둔다. 데이터가 반대면 뒤집힌다(자동 전파가 아니다)."""
+    cov = np.diag(space.prior_var).copy()
+    for i, j, sign in ontology_links(release, space):
+        c = rho * sign * np.sqrt(space.prior_var[i] * space.prior_var[j])
+        cov[i, j] = cov[j, i] = c
+    # 양의 정부호 보정
+    vals, vecs = np.linalg.eigh(cov)
+    if vals.min() < 1e-9:
+        cov = vecs @ np.diag(np.maximum(vals, 1e-9)) @ vecs.T
+    return FeatureSpace(space.names, space.groups, space.phi, space.prior_var, cov)
+
+
+def propagate_claims(
+    release: Release, space: FeatureSpace, claims: list[tuple[str, str, float]]
+) -> list[tuple[str, str, float]]:
+    """금지된 지름길을 재현한다: 확정한 양식이 있으면 그 양식의 전형 속성도 이유로 확정한다."""
+    out = list(claims)
+    have = {(n, p) for n, p, _ in claims}
+    for i, j, sign in ontology_links(release, space):
+        for n, pole, z in claims:
+            if n == space.names[i]:
+                prop_pole = pole if sign > 0 else ("low" if pole == "high" else "high")
+                key = (space.names[j], prop_pole)
+                if key not in have:
+                    have.add(key)
+                    out.append((key[0], key[1], z))
+    return out
+
+
+def ontology_pairs(
+    release: Release,
+    space: FeatureSpace,
+    result: HypothesisResult,
+    *,
+    excluded: frozenset[str] = frozenset(),
+    top_styles: int = 3,
+    per_link: int = 12,
+) -> tuple[Pair, ...]:
+    """온톨로지로 만든 판별 쌍 (PRD: 종이가 좋은 걸까, 겹쳐진 구조가 좋은 걸까?).
+
+    근거가 큰 양식 s마다
+    - 양식 대 속성: s에 속하지만 전형 속성 a가 반대쪽인 이미지 vs s가 아니지만 a가 전형 쪽인 이미지
+    - 양식 그 자체: s에 속한 이미지 vs 생김새가 가장 가까운 s 밖의 이미지
+    를 스타일 공간에서 가까운 순으로 만든다.
+    """
+    ok = release.displayable.copy()
+    for rid in excluded:
+        r = release.ref_index.get(rid)
+        if r is not None:
+            ok[r] = False
+    cos = release.cosine()
+    z = result.z
+    styles = [i for i, g in enumerate(space.groups) if g == "style"]
+    styles.sort(key=lambda i: -abs(z[i]))
+    links = ontology_links(release, space)
+    out: list[Pair] = []
+    for si in styles[:top_styles]:
+        member = (space.phi[:, si] > 0) & ok
+        outside = (space.phi[:, si] <= 0) & ok
+        if not member.any() or not outside.any():
+            continue
+        mi, oi = np.nonzero(member)[0], np.nonzero(outside)[0]
+        sub = cos[np.ix_(mi, oi)]
+        best = np.argsort(-sub, axis=None)[: per_link * 4]
+        used: set[int] = set()
+        n = 0
+        for flat in best:
+            a, b = mi[flat // len(oi)], oi[flat % len(oi)]
+            if a in used:
+                continue
+            used.add(int(a))
+            out.append(
+                Pair(
+                    f"onto:{space.names[si]}:{a}:{b}",
+                    release.references[a].id,
+                    release.references[b].id,
+                    space.names[si],
+                    1.0,
+                    float(1 - sub.flat[flat]),
+                    "onto",
+                )
+            )
+            n += 1
+            if n >= per_link:
+                break
+        for s_i, a_j, sign in links:
+            if s_i != si:
+                continue
+            v = space.phi[:, a_j] * sign  # 전형 쪽이 양수
+            m_rows = mi[v[mi] < 0]  # 양식 안, 속성은 반대쪽
+            o_rows = oi[v[oi] > 0.5]  # 양식 밖, 속성은 전형 쪽
+            if len(m_rows) == 0 or len(o_rows) == 0:
+                continue
+            sub2 = cos[np.ix_(m_rows, o_rows)]
+            for flat in np.argsort(-sub2, axis=None)[:per_link]:
+                a, b = m_rows[flat // len(o_rows)], o_rows[flat % len(o_rows)]
+                out.append(
+                    Pair(
+                        f"onto:{space.names[si]}|{space.names[a_j]}:{a}:{b}",
+                        release.references[a].id,
+                        release.references[b].id,
+                        space.names[a_j],
+                        1.0,
+                        float(1 - sub2.flat[flat]),
+                        "onto",
+                    )
+                )
+    return tuple(out)

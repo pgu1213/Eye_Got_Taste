@@ -129,7 +129,24 @@ def region_user(release: Release, config: EngineConfig, seed: int) -> PrdUser:
     return PrdUser(u, [])
 
 
+def typical_attr_user(release: Release, seed: int, idio: float = 0.3) -> PrdUser:
+    """어떤 양식의 전형 속성(온톨로지 TYPICALLY_HAS)을 좋아하는 사용자. 양식 자체는 정답이 아니다."""
+    from engine.hypothesis import ontology_links
+
+    rng = np.random.default_rng(seed)
+    fs = feature_space(release)
+    links = ontology_links(release, fs)
+    si, aj, sign = links[int(rng.integers(len(links)))]
+    attr = fs.names[aj]
+    u = np.sqrt(1 - idio) * _std(sign * _zcol(release, attr)) + np.sqrt(idio) * _idio(release, rng)
+    pu = PrdUser(_from_utility(release, u, seed), [(attr, "high" if sign > 0 else "low")])
+    pu.meta["style"] = fs.names[si]
+    return pu
+
+
 def make_prd_user(release: Release, config: EngineConfig, kind: str, seed: int) -> PrdUser:
+    if kind == "typattr":
+        return typical_attr_user(release, seed)
     if kind == "feat":
         return feature_user(release, seed)
     if kind == "combo":
@@ -282,6 +299,7 @@ def session_with_pairs(
     hold: NDArray[np.int64],
     seed: int,
     pair_policy: str,
+    space: Any = None,
 ) -> list[Response]:
     """평가는 지금 엔진이 고르고, 평가 12·15·18·21·24·27장째 뒤에 비교 한 쌍을 정책대로 묻는다."""
     import dataclasses
@@ -297,7 +315,8 @@ def session_with_pairs(
         session_id=f"b{seed}", seed_set=seed % max(1, len(release.seeds)), excluded_reference_ids=excl
     )
     rng = np.random.default_rng(seed + 31337)
-    space = feature_space(release, exclude=pu.exclude)
+    if space is None:
+        space = feature_space(release, exclude=pu.exclude)
     user = pu.user
     responses: list[Response] = []
     ratings, step = 0, 0
@@ -310,6 +329,14 @@ def session_with_pairs(
             pid: str | None = None
             if pair_policy.startswith("hyp"):
                 pid = choose_hypothesis_pair(release, responses, config, space, excluded=excl)
+            elif pair_policy.startswith("onto"):
+                from engine.hypothesis import fit_hypotheses as _fit
+                from engine.hypothesis import ontology_pairs
+
+                extra = ontology_pairs(release, space, _fit(release, responses, config, space), excluded=excl)
+                for ep in extra:
+                    release.pair_index.setdefault(ep.id, ep)
+                pid = choose_hypothesis_pair(release, responses, config, space, excluded=excl, extra=extra)
             elif pair_policy.startswith("random"):
                 shown = {r.pair_id for r in responses if r.kind == "pair"}
                 cands = sorted(
@@ -439,7 +466,121 @@ def summarize_b(rows: list[dict[str, Any]]) -> dict[str, Any]:
     return out
 
 
-EXPERIMENTS = {"A": (run_a, summarize_a, KINDS_A), "B": (run_b, summarize_b, KINDS_A)}
+# ---- 실험 C: 온톨로지로 가설 만들기 vs 선호 자동 전파 ------------------------------------
+KINDS_C: tuple[str, ...] = ("concept", "typattr", "feat", "region", "hidden")
+C_POLICIES: tuple[str, ...] = ("hyp12", "onto12", "onto12_linked")
+
+
+def _group_stats(
+    ranked: list[tuple[str, str, float]], truth: list[tuple[str, str]], thr: float
+) -> dict[str, float]:
+    t = set(truth)
+    conf = [(n, p) for n, p, z in ranked if abs(z) >= thr]
+    style = [c for c in conf if c[0].startswith("style.")]
+    attr = [c for c in conf if not c[0].startswith("style.")]
+    return {
+        "n_style": float(len(style)),
+        "tp_style": float(sum(1 for c in style if c in t)),
+        "n_attr": float(len(attr)),
+        "tp_attr": float(sum(1 for c in attr if c in t)),
+        "truth_style": float(sum(1 for c in t if c[0].startswith("style."))),
+        "truth_attr": float(sum(1 for c in t if not c[0].startswith("style."))),
+    }
+
+
+def run_c(path: str, kind: str, seed: int) -> list[dict[str, Any]] | None:
+    from engine.hypothesis import linked_space, propagate_claims
+
+    release = _release(path)
+    config = DEFAULT_CONFIG
+    pu = make_prd_user(release, config, kind, seed)
+    if not pu.user.regions or not any(pu.user.regions):
+        return None
+    hold = holdout_rows(release)
+    truth = np.zeros(len(release.references), dtype=bool)
+    for r in pu.user.regions:
+        truth[list(r)] = True
+    if truth[hold].sum() == 0:
+        return None
+    base = feature_space(release, exclude=pu.exclude)
+    linked = linked_space(release, base)
+    rows = []
+    for policy in C_POLICIES:
+        pu.user.rng = np.random.default_rng(seed + 7919)
+        sel_space = linked if policy.endswith("linked") else base
+        responses = session_with_pairs(release, pu, config, hold, seed, policy.split("_")[0], space=sel_space)
+        out: dict[str, Any] = {"kind": kind, "seed": seed, "policy": policy, "truth": pu.truth, **pu.meta}
+        answers = [r.choice for r in responses if r.kind == "pair"]
+        out["answers"] = {c: answers.count(c) for c in ("a", "b", "both", "neither", "unsure")}
+        out["onto_pairs"] = sum(
+            1 for r in responses if r.kind == "pair" and (r.pair_id or "").startswith("onto:")
+        )
+        t = max(CHECKPOINTS)
+        pre = prefix(responses, t)
+        out["gp.auc"] = auc(fit(release, pre, config).mu[hold], truth[hold])
+        for inf, sp in (("indep", base), ("linked", linked)):
+            h = fit_hypotheses(release, pre, config, sp, image_var=0.5)
+            out[f"{inf}.auc"] = auc(h.mu[hold], truth[hold])
+            ranked = h.ranked()
+            if pu.truth:
+                k = len(pu.truth)
+                out[f"{inf}.recall_at_k"] = len({(n, p) for n, p, _ in ranked[:k]} & set(pu.truth)) / k
+            for thr in (1.0, 1.5):
+                for kk, v in _group_stats(ranked, pu.truth, thr).items():
+                    out[f"{inf}.{kk}@{thr}"] = v
+            if inf == "indep":
+                for thr in (1.0, 1.5):
+                    prop = propagate_claims(release, base, [c for c in ranked if abs(c[2]) >= thr])
+                    for kk, v in _group_stats(prop, pu.truth, 0.0).items():
+                        out[f"propagate.{kk}@{thr}"] = v
+        rows.append(out)
+    return rows
+
+
+def summarize_c(rows: list[dict[str, Any]]) -> dict[str, Any]:
+    out: dict[str, Any] = {}
+    for kind in sorted({r["kind"] for r in rows}):
+        for policy in C_POLICIES:
+            rs = [r for r in rows if r["kind"] == kind and r["policy"] == policy]
+            if not rs:
+                continue
+            e: dict[str, Any] = {
+                "n": len(rs),
+                "onto_pairs": round(float(np.mean([r["onto_pairs"] for r in rs])), 2),
+            }
+            e["answers"] = {c: sum(r["answers"][c] for r in rs) for c in rs[0]["answers"]}
+            e["auc"] = {
+                m: round(float(np.nanmean([r[f"{m}.auc"] for r in rs])), 4) for m in ("gp", "indep", "linked")
+            }
+            for inf in ("indep", "linked", "propagate"):
+                if f"{inf}.recall_at_k" in rs[0]:
+                    e[f"{inf}.recall_at_k"] = round(float(np.mean([r[f"{inf}.recall_at_k"] for r in rs])), 3)
+                for thr in (1.0, 1.5):
+                    agg = {
+                        kk: sum(r[f"{inf}.{kk}@{thr}"] for r in rs)
+                        for kk in ("n_style", "tp_style", "n_attr", "tp_attr", "truth_style", "truth_attr")
+                    }
+                    e[f"{inf}@{thr}"] = {
+                        "style_per_user": round(agg["n_style"] / len(rs), 2),
+                        "style_prec": round(agg["tp_style"] / agg["n_style"], 3) if agg["n_style"] else None,
+                        "style_recall": round(agg["tp_style"] / agg["truth_style"], 3)
+                        if agg["truth_style"]
+                        else None,
+                        "attr_per_user": round(agg["n_attr"] / len(rs), 2),
+                        "attr_prec": round(agg["tp_attr"] / agg["n_attr"], 3) if agg["n_attr"] else None,
+                        "attr_recall": round(agg["tp_attr"] / agg["truth_attr"], 3)
+                        if agg["truth_attr"]
+                        else None,
+                    }
+            out[f"{kind}|{policy}"] = e
+    return out
+
+
+EXPERIMENTS = {
+    "A": (run_a, summarize_a, KINDS_A),
+    "B": (run_b, summarize_b, KINDS_A),
+    "C": (run_c, summarize_c, KINDS_C),
+}
 
 
 def main(argv: list[str] | None = None) -> int:

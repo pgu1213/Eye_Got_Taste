@@ -66,3 +66,22 @@ def test_hypothesis_pair_targets_open_question(fixture_release: Release) -> None
     excluded = frozenset({fixture_release.pair_index[pid].a})
     pid3 = choose_hypothesis_pair(fixture_release, resp, CFG, space, excluded=excluded)
     assert pid3 is None or fixture_release.pair_index[pid3].a not in excluded
+
+
+def test_ontology_tools(fixture_release: Release) -> None:
+    from engine.hypothesis import linked_space, ontology_links, ontology_pairs, propagate_claims
+
+    space = feature_space(fixture_release)
+    links = ontology_links(fixture_release, space)
+    linked = linked_space(fixture_release, space)
+    cov = linked.cov()
+    assert np.allclose(cov, cov.T) and np.linalg.eigvalsh(cov).min() > 0
+    h = fit_hypotheses(fixture_release, [], CFG, linked)
+    assert h.mu.shape == (len(fixture_release.references),)
+    for i, j, sign in links[:1]:
+        claims = [(space.names[i], "high", 2.0)]
+        prop = propagate_claims(fixture_release, space, claims)
+        assert (space.names[j], "high" if sign > 0 else "low") in {(n, p) for n, p, _ in prop}
+    pairs = ontology_pairs(fixture_release, space, h)
+    for p in pairs:
+        assert p.a in fixture_release.ref_index and p.b in fixture_release.ref_index and p.a != p.b
