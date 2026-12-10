@@ -57,8 +57,8 @@ def fit(x,d):
     e=np.ones(n); f=int(0.03*SR); e[-f:]=np.linspace(1,0,f); return y*e
 if MARKER:
     mk=load(MARKER)
-    for t in [15.4,27.05]: add(fit(mk,0.56),t-0.02,0.42)
-    add(fit(mk,0.24),18.78,0.22)  # S6a strike-through (pen line)
+    for t in [15.4,27.05]: add(fit(mk,0.56),t-0.02,0.12)
+    add(fit(mk,0.24),18.78,0.07)  # S6a strike-through (pen line)
 # ---------------- soft swish for lids (optional)
 if SWISH:
     sw=load(SWISH)
