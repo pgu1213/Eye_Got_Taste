@@ -35,5 +35,58 @@
     "b": "centered symmetric"
    }
   }
+ },
+ {
+  "id": "pair:g0002",
+  "group_id": "g0002",
+  "genre": "game",
+  "a": "g0002a",
+  "b": "g0002b",
+  "diff_axes": [
+   "palette",
+   "light"
+  ],
+  "diff": {
+   "palette": {
+    "a": "sepia vintage",
+    "b": "pastel candy"
+   },
+   "light": {
+    "a": "studio softbox",
+    "b": "volumetric haze"
+   }
+  }
+ },
+ {
+  "id": "pair:g0003",
+  "group_id": "g0003",
+  "genre": "object",
+  "a": "g0003a",
+  "b": "g0003b",
+  "diff_axes": [
+   "light"
+  ],
+  "diff": {
+   "light": {
+    "a": "raking side light",
+    "b": "harsh noon sun"
+   }
+  }
+ },
+ {
+  "id": "pair:g0004",
+  "group_id": "g0004",
+  "genre": "poster",
+  "a": "g0004a",
+  "b": "g0004b",
+  "diff_axes": [
+   "light"
+  ],
+  "diff": {
+   "light": {
+    "a": "soft diffused overcast",
+    "b": "raking side light"
+   }
+  }
  }
 ]

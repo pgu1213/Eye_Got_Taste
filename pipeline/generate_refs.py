@@ -25,7 +25,7 @@ import shutil
 import subprocess
 import sys
 import time
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 # 저장소 위치. 스크립트를 저장소 밖(또는 git 제외 폴더)으로 복사해 돌릴 때는 REFS_ROOT 로 지정한다.
@@ -191,7 +191,7 @@ LIMIT_MARKERS = ("usage limit", "rate limit", "quota", "limit reached", "too man
 
 
 def now() -> str:
-    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+    return datetime.now(UTC).isoformat(timespec="seconds")
 
 
 def log(msg: str) -> None:
