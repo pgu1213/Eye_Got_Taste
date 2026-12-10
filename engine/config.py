@@ -14,12 +14,19 @@ DEFAULT_SLOT_CYCLE: tuple[str, ...] = ("fit", "fit", "info", "fit", "novel", "fi
 
 @dataclass(frozen=True)
 class EngineConfig:
-    version: str = "0.4.0"
+    version: str = "0.5.0"
     # 선호 모델 (가우시안 과정)
     length_scale: float = 0.35
     attr_gamma: float = 0.5
     noise_var: float = 0.3
     reason_saturation: float = 3.0
+    # 척도 보정: raw(평가/2), center(세션 평균 빼기), rank(세션 안 순서의 정규 점수)
+    rating_transform: str = "center"
+    rating_prior_n: float = 5.0
+    rating_rank_scale: float = 0.6
+    # 좋아요 판정: fixed(+1 이상), relative(평가 중앙값이 +1 이상인 후한 사람은 +2만 좋아요)
+    like_rule: str = "relative"
+    like_rule_min_ratings: int = 10
     # 속성 항 고르기 (하나 빼고 맞히기 오차로). attr_kernels를 비우면 끔
     attr_kernels: tuple[str, ...] = ("lin:0.25", "lin:0.5", "lin:1.0", "rbf:0.3", "rbf:0.5", "rbf:0.8")
     attr_select_min_ratings: int = 10

@@ -44,12 +44,25 @@ class Analysis:
     avoid_groups: list[Group]
 
 
+def like_thresholds(ratings: dict[int, tuple[int, str]], config: EngineConfig) -> tuple[int, int]:
+    """(좋아요로 볼 최소 평가, 싫어요로 볼 최대 평가).
+
+    relative 규칙에서는 평가 중앙값이 +1 이상인 후한 사람의 +1을 보통으로, 중앙값이 −1 이하인
+    박한 사람의 −1을 보통으로 본다. 평가가 like_rule_min_ratings개보다 적으면 늘 +1, −1.
+    """
+    if config.like_rule != "relative" or len(ratings) < config.like_rule_min_ratings:
+        return 1, -1
+    med = float(np.median([v for v, _ in ratings.values()]))
+    return (2 if med >= 1 else 1), (-2 if med <= -1 else -1)
+
+
 def analyze(release: Release, responses: list[Response], config: EngineConfig) -> Analysis:
     gp = preference.fit(release, responses, config)
     ratings = effective_ratings(release, responses)
-    liked = sorted(r for r, (v, _) in ratings.items() if v >= 1)
+    like_at, dislike_at = like_thresholds(ratings, config)
+    liked = sorted(r for r, (v, _) in ratings.items() if v >= like_at)
     liked_w = [2.0 if ratings[r][0] >= 2 else 1.0 for r in liked]
-    disliked = sorted(r for r, (v, _) in ratings.items() if v <= -1)
+    disliked = sorted(r for r, (v, _) in ratings.items() if v <= dislike_at)
     disliked_w = [2.0 if ratings[r][0] <= -2 else 1.0 for r in disliked]
     like_groups = cluster_rows(release, liked, liked_w, config)
     avoid_groups = cluster_rows(release, disliked, disliked_w, config)

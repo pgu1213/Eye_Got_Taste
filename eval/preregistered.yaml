@@ -12,6 +12,8 @@ engine:
   attr_kernels: {value: ["lin:0.25", "lin:0.5", "lin:1.0", "rbf:0.3", "rbf:0.5", "rbf:0.8"], status: provisional}
   attr_select_min_ratings: {value: 10, status: provisional}
   attr_select_margin: {value: 0.02, status: provisional}
+  rating_transform: {value: center, status: provisional}
+  like_rule: {value: relative, status: provisional}
 criteria:
   - id: style.domain_accuracy
     description: 분야 방향 제거 뒤 갈래 분류 정확도
@@ -163,3 +165,8 @@ changes:
     old: "속성 항은 사용자가 이유 칩으로 고른 속성만 켬"
     new: "평가 10개 이상이면 세션마다 하나 빼고 맞히기 오차로 속성 항(계측 속성 내적 또는 거리 가우스 핵)을 고름. 엔진 설정 0.4.0"
     reason: "주변 가능도로 고르면 24명 모두 '없음'이 골라져 쓸 수 없었음. 하나 빼고 맞히기는 여유 0.02에서 영역형 손해가 가장 작았음(사전 시험 12명씩: 영역형 0.793→0.782, 속성형 0.638→0.739, 점수형 0.786→0.881). 다섯 유형 40명씩: AUC 0.729→0.749, 상위 20장 0.712→0.767, 좋아요 수 11.7→12.7. 기존 기준(영역 찾기, 섞임, 두 영역)도 씨앗 1, 2에 40명씩 다시 재서 무작위 대비 52~54%, 섞임 0.020~0.026, 두 영역 0.87~0.93으로 통과. 다만 무작위로 보여 줘도 같은 모델이라 엔진−무작위 AUC 차이는 0.002로 여전히 kinds_auc 미통과(선택 규칙 문제, 5번에서 다룸). 보고서 eval/reports/kinds-2026-12-10-attr.json"
+  - date: "2026-12-10"
+    item: engine.rating_transform, engine.like_rule
+    old: "회귀 목표 y = 평가/2, 좋아요는 늘 +1 이상"
+    new: "y는 세션 평균을 빼고(평가가 적을 땐 0 쪽으로 당김) 2로 나눔. 평가 10개 이상이고 중앙값이 +1 이상인 후한 사람은 +2만 좋아요(박한 사람은 −2만 싫어요). 엔진 설정 0.5.0"
+    reason: "다섯 유형 40명씩 엔진만 6조합을 잼. raw+fixed: AUC 0.749, 좋아요 12.7, 섞임 0.432. center+relative: AUC 0.755, 좋아요 13.2, 섞임 0.257. 척도 습관형은 AUC 0.681→0.718, 섞임 0.496→0.229. rank(순서 정규 점수)는 center와 비슷하거나 조금 낮아 더 단순한 center를 씀. 섞임은 kinds.py 정의(3장 이상 묶음 중 주된 영역 밖 이미지가 10% 넘는 비율, 영역 밖 좋아요 포함). 기존 기준 재측정: 무작위 대비 55~59%, 섞임 0.019~0.030, 두 영역 0.87~0.89로 통과. 보고서 eval/reports/kinds-2026-12-10-scale.json"

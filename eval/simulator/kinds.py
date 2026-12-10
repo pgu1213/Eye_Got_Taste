@@ -10,6 +10,7 @@
 - fickle: region 사용자인데 평가 잡음이 두 배 (표준편차 1.0)
 
 지표는 평가 30개 시점에서 잰다.
+- mixing: 3장 이상 묶음 중 주된 영역 밖 이미지(영역 밖 좋아요 포함)가 10% 넘는 묶음 비율
 - AUC: 아직 안 본 이미지에서 엔진 예상 점수가 좋아하는 이미지를 앞에 세우는 정도 (0.5 = 찍기)
 - p20: 엔진이 가장 높게 본 안 본 이미지 20장 중 실제로 좋아하는 비율
 - hits: 지금까지 보여 준 이미지 중 좋아하는 이미지 수 (사용자가 느끼는 만족)
@@ -163,7 +164,16 @@ def accuracy(
     unseen = np.array([i for i in range(len(release.references)) if i not in seen and release.displayable[i]])
     mu = a.gp.mu[unseen]
     top = unseen[np.argsort(-mu, kind="stable")[:20]]
+    big = [g for g in a.like_groups if len(g.rows) >= config.cluster_min_size]
+    mixed = 0
+    for g in big:
+        inside = [user.region_of(r) for r in g.rows]
+        known = [x for x in inside if x is not None]
+        dominant = max((known.count(x) for x in set(known)), default=0)
+        if (len(g.rows) - dominant) / len(g.rows) > 0.10:
+            mixed += 1
     return {
+        "mixing": mixed / len(big) if big else 0.0,
         "auc": auc(mu, truth[unseen]),
         "p20": float(truth[top].mean()) if len(top) else float("nan"),
         "hits": float(sum(1 for i in seen if truth[i])),
@@ -210,7 +220,7 @@ def summarize(rows: list[dict[str, Any]], kinds: list[str], policies: list[str])
     for r in rows:
         by.setdefault((r["kind"], r["policy"]), {})[r["seed"]] = r
     table: dict[str, Any] = {}
-    metrics = ["auc", "p20", "hits", "found_share"]
+    metrics = ["auc", "p20", "hits", "mixing", "found_share"]
     for kind in kinds + ["all"]:
         ks = kinds if kind == "all" else [kind]
         entry: dict[str, Any] = {}
@@ -322,12 +332,12 @@ def main(argv: list[str] | None = None) -> int:
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(report, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"{report['seconds']}초 → {out}")
-    print("종류        방식        AUC     p20    hits")
+    print("종류        방식        AUC     p20    hits  섞임")
     for kind, entry in res["summary"].items():
         for pol in args.policies.split(","):
             if pol in entry:
                 e = entry[pol]
-                print(f"{kind:<10}  {pol:<10}  {e['auc']:.3f}  {e['p20']:.3f}  {e['hits']:.1f}")
+                print(f"{kind:<10}  {pol:<10}  {e['auc']:.3f}  {e['p20']:.3f}  {e['hits']:.1f}  {e.get('mixing', 0):.3f}")
         if "engine_minus_random_auc" in entry:
             d = entry["engine_minus_random_auc"]
             print(f"{'':<10}  엔진−무작위 AUC {d['mean']} {d['ci95']}")

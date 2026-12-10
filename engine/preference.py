@@ -48,19 +48,52 @@ def reason_counts(
     return c, by_pole
 
 
+def _normal_scores(r: NDArray[np.float64]) -> NDArray[np.float64]:
+    """평가의 순서만 남긴 정규 점수. 같은 평가끼리는 같은 값(중간 순위)."""
+    from scipy.special import ndtri  # type: ignore[import-untyped]
+    from scipy.stats import rankdata  # type: ignore[import-untyped]
+
+    n = len(r)
+    return np.asarray(ndtri((rankdata(r) - 0.5) / n), dtype=np.float64)
+
+
+def transform_ratings(r: NDArray[np.float64], config: EngineConfig) -> NDArray[np.float64]:
+    """평가(−2~+2)를 회귀 목표 y로 바꾼다.
+
+    raw: y = 평가/2 (사람마다 척도 쓰는 버릇을 그대로 믿음)
+    center: 세션 평균을 빼고(적을 때는 0 쪽으로 당김) 2로 나눔. 후하게 주는 사람의 +1을 보통으로 봄
+    rank: 세션 안 순서만 남긴 정규 점수 × rating_rank_scale. 가운데만 쓰는 사람과 끝까지 쓰는 사람이 같아짐
+    """
+    if config.rating_transform == "raw" or len(r) == 0:
+        return r / 2.0
+    n = len(r)
+    if config.rating_transform == "center":
+        shrink = n / (n + config.rating_prior_n)
+        return (r - shrink * float(r.mean())) / 2.0
+    if config.rating_transform == "rank":
+        if np.all(r == r[0]):
+            return np.zeros(n)
+        z = _normal_scores(r) * config.rating_rank_scale
+        shrink = n / (n + config.rating_prior_n)
+        return shrink * z + (1.0 - shrink) * r / 2.0
+    raise ValueError(config.rating_transform)
+
+
 def observations(
-    release: Release, responses: list[Response]
+    release: Release, responses: list[Response], config: EngineConfig | None = None
 ) -> tuple[NDArray[np.int64], NDArray[np.float64]]:
-    """평가 응답의 (행 번호, y = 평가/2). 같은 참조가 여러 번이면 마지막 값."""
+    """평가 응답의 (행 번호, y). 같은 참조가 여러 번이면 마지막 값. y는 transform_ratings로 만든다."""
     latest: dict[int, float] = {}
     for r in responses:
         if r.kind == "rating" and r.reference_id is not None and r.rating is not None:
             row = release.ref_index.get(r.reference_id)
             if row is not None:
-                latest[row] = r.rating / 2.0
+                latest[row] = float(r.rating)
     rows = np.array(sorted(latest), dtype=np.int64)
-    y = np.array([latest[i] for i in rows.tolist()], dtype=np.float64)
-    return rows, y
+    raw = np.array([latest[i] for i in rows.tolist()], dtype=np.float64)
+    if config is None:
+        return rows, raw / 2.0
+    return rows, transform_ratings(raw, config)
 
 
 def kernel(release: Release, config: EngineConfig, m: NDArray[np.float64]) -> NDArray[np.float64]:
@@ -119,7 +152,7 @@ def choose_attribute_kernel(
 def fit(release: Release, responses: list[Response], config: EngineConfig) -> GPResult:
     c, _ = reason_counts(release, responses)
     m = np.minimum(1.0, c / config.reason_saturation)
-    rows, y = observations(release, responses)
+    rows, y = observations(release, responses, config)
     chosen = choose_attribute_kernel(release, config, m, rows, y)
     k = kernel(release, config, m)
     if chosen:
