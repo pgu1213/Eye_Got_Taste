@@ -4032,6 +4032,400 @@ def summarize_n(rows: list[dict[str, Any]]) -> dict[str, Any]:
     return out
 
 
+# ---- 실험 Q: 새 취향 발견 전용 탐색 (품질-다양성, 새로움, 놀람, 계층 밴딧) --------------------
+# 같은 평가 40장, 같은 사용자, 같은 검증 집합. 탐색 칸 하나만 바꾼다: ("fit", X)를 번갈아.
+KINDS_Q: tuple[str, ...] = ("multi_region", "multi_concept", "multi_attr", "grow_concept", "grow_attr")
+Q_POLICIES: dict[str, tuple[str, ...]] = {
+    "current": D_POLICIES["current"],
+    "prd4cf": D_POLICIES["prd4cf"],
+    "exploit": ("fit",),
+    "random": ("fit", "random"),
+    "novel": ("fit", "novel"),
+    "maxmin": ("fit", "maxmin"),
+    "qd_style": ("fit", "qd_style"),
+    "qd_attr": ("fit", "qd_attr"),
+    "qd_style_r": ("fit", "qd_style_r"),  # 같은 칸 고르기, 칸 안에서는 무작위 (엘리트 선택의 몫을 떼어 봄)
+    "qd_attr_r": ("fit", "qd_attr_r"),
+    "hband": ("fit", "hband"),
+    "maxmin_sf": ("fit", "maxmin"),  # 같은 칸 + 놀람 뒤 이웃 두 장 이어보기
+}
+Q_CHECKS: tuple[int, ...] = (20, 40)
+Q_CELLS = 16
+Q_BAND_BETA = 1.0
+Q_GROW: tuple[float, ...] = (0.25, 0.6, 1.0)  # 잠든 취향: 1, 2, 3번째 노출에서 끌림 배율
+Q_FOLLOW = 2
+_Q_CACHE: dict[str, Any] = {}
+
+
+@dataclass
+class QUser:
+    du: DiscoveryUser
+    grow: bool
+    exposures: list[int] = field(default_factory=lambda: [0, 0])
+
+    def reset(self, seed: int) -> None:
+        self.du.user.rng = np.random.default_rng(seed + 7919)
+        self.exposures = [0] * len(self.du.latent)
+
+    def latent_of(self, row: int) -> int | None:
+        for i, s in enumerate(self.du.latent):
+            if row in s:
+                return i
+        return None
+
+    def rate(self, release: Release, row: int) -> int | None:
+        i = self.latent_of(row)
+        u = self.du.user
+        if i is None or not self.grow:
+            if i is not None:
+                self.exposures[i] += 1
+            return u.rate(release, row)
+        if u.skip_prob > 0 and u.rng.random() < u.skip_prob:
+            return None
+        e = self.exposures[i]
+        self.exposures[i] += 1
+        base = 2.0 * Q_GROW[min(e, len(Q_GROW) - 1)]
+        return int(np.clip(np.round(base + u.rng.normal(0.0, u.noise)), -2, 2))
+
+
+def attr_discovery_user(release: Release, config: EngineConfig, seed: int) -> DiscoveryUser | None:
+    """익숙한 취향(첫 12장 근처) + 몰랐던 취향 둘: 계측 속성 두 개가 함께 상위 20%인 이미지 (CSLS와 무관한 정답)."""
+    rng = np.random.default_rng(seed)
+    sim = release.sim64()
+    thr = release.cluster_threshold(config.cluster_percentile)
+    seeds = [release.ref_index[r] for r in release.seeds[seed % len(release.seeds)] if r in release.ref_index]
+    c0 = int(rng.choice(seeds))
+    familiar = set(np.nonzero(sim[c0] >= thr)[0].tolist()) | {c0}
+    near_seed = sim[:, seeds].max(axis=1) >= thr
+    cols = release.measured_columns()
+    z = {c: _zcol(release, release.attribute_infos[c].id) for c in cols}
+    latent: list[set[int]] = []
+    used: set[int] = set()
+    for _ in range(200):
+        if len(latent) >= 2:
+            break
+        a, b = (int(x) for x in rng.choice(cols, size=2, replace=False))
+        if a in used or b in used:
+            continue
+        sa, sb = (float(x) for x in rng.choice([-1.0, 1.0], size=2))
+        va, vb = sa * z[a], sb * z[b]
+        m = (va >= np.quantile(va, 0.8)) & (vb >= np.quantile(vb, 0.8)) & release.displayable & ~near_seed
+        members = {int(r) for r in np.nonzero(m)[0]} - familiar
+        if len(members) < 6 or any(members & x for x in latent):
+            continue
+        latent.append(members)
+        used |= {a, b}
+    if len(latent) < 2:
+        return None
+    util = np.zeros(len(release.references))
+    for r in [familiar, *latent]:
+        util[list(r)] = 2.0
+    user = VirtualUser(centers=[c0], regions=[familiar, *latent], dislike_attrs=[], seed=seed, utility=util)
+    return DiscoveryUser(user, familiar, latent)
+
+
+def make_q_user(release: Release, config: EngineConfig, kind: str, seed: int) -> QUser | None:
+    if kind in ("multi_region", "multi_concept"):
+        du = discovery_user(release, config, kind, seed)
+    elif kind == "grow_concept":
+        du = discovery_user(release, config, "multi_concept", seed)
+    else:
+        du = attr_discovery_user(release, config, seed)
+    return None if du is None else QUser(du, grow=kind.startswith("grow"))
+
+
+def _kmeans(x: NDArray[np.float64], k: int, seed: int = 0, iters: int = 60) -> NDArray[np.int64]:
+    rng = np.random.default_rng(seed)
+    c = [x[int(rng.integers(len(x)))]]
+    for _ in range(k - 1):
+        d = np.min(((x[:, None, :] - np.array(c)[None]) ** 2).sum(-1), axis=1)
+        c.append(x[int(rng.choice(len(x), p=d / d.sum()))])
+    cent = np.array(c)
+    lab = np.zeros(len(x), dtype=np.int64)
+    for _ in range(iters):
+        lab = np.argmin(((x[:, None, :] - cent[None]) ** 2).sum(-1), axis=1)
+        new = np.array([x[lab == j].mean(0) if (lab == j).any() else cent[j] for j in range(k)])
+        if np.allclose(new, cent):
+            break
+        cent = new
+    return lab
+
+
+def _q_cells(release: Release, kind: str) -> NDArray[np.int64]:
+    key = f"{id(release)}:{kind}"
+    if key not in _Q_CACHE:
+        if kind == "style":
+            _Q_CACHE[key] = _kmeans(release.style.astype(np.float64), Q_CELLS)
+        else:
+            # 속성 기술자: 계측 속성 12개를 표준화해 주성분 두 개 → 4×4 분위 칸
+            a = np.stack(
+                [_zcol(release, release.attribute_infos[c].id) for c in release.measured_columns()], 1
+            )
+            a = a - a.mean(0)
+            _, _, vt = np.linalg.svd(a, full_matrices=False)
+            pc = a @ vt[:2].T
+            q = [np.searchsorted(np.quantile(pc[:, j], [0.25, 0.5, 0.75]), pc[:, j]) for j in range(2)]
+            _Q_CACHE[key] = (q[0] * 4 + q[1]).astype(np.int64)
+    return _Q_CACHE[key]
+
+
+def _q_pick(
+    release: Release,
+    slot: str,
+    a: Any,
+    responses: list[Response],
+    mask: NDArray[np.bool_],
+    rng: np.random.Generator,
+    anchor: int | None,
+) -> int:
+    style = release.style.astype(np.float64)
+    seen = sorted(seen_rows_q(release, responses))
+    mu = a.gp.mu
+    if slot == "random":
+        return int(rng.choice(np.nonzero(mask)[0]))
+    if slot == "maxmin":
+        # 새로움 탐색: 이미 본 모든 이미지와의 최소 거리가 가장 큰 이미지
+        d = 1.0 - style @ style[seen].T if seen else np.ones((len(style), 1))
+        return int(np.argmax(np.where(mask, d.min(axis=1), -np.inf)))
+    if slot == "near":
+        # 놀람 이어보기: 놀란 이미지와 가장 가까운 안 본 이미지
+        assert anchor is not None
+        return int(np.argmax(np.where(mask, style @ style[anchor], -np.inf)))
+    if slot in ("qd_style", "qd_attr", "qd_style_r", "qd_attr_r", "hband"):
+        cells = _q_cells(release, "attr" if slot.startswith("qd_attr") else "style")
+        ok = np.unique(cells[mask])
+        if slot == "hband":
+            # 계층 밴딧: 칸 단위 평균 평가의 사후 상한 → 칸 안에서 예상 점수 최고
+            score = {}
+            for c in ok.tolist():
+                ys = [v / 2.0 for row, (v, _) in a.ratings.items() if cells[row] == c]
+                n = len(ys)
+                score[c] = sum(ys) / (n + 1.0) + Q_BAND_BETA / np.sqrt(n + 1.0)
+            best = max(score.values())
+            pick = [c for c, s in score.items() if s >= best - 1e-12]
+        else:
+            # 품질-다양성(MAP-Elites식): 가장 덜 본 칸들 → 그 칸의 최고 예상 이미지(엘리트)
+            cnt = np.bincount(cells[seen], minlength=cells.max() + 1) if seen else np.zeros(cells.max() + 1)
+            low = min(cnt[c] for c in ok.tolist())
+            pick = [c for c in ok.tolist() if cnt[c] == low]
+        m2 = mask & np.isin(cells, pick)
+        if slot.endswith("_r"):
+            return int(rng.choice(np.nonzero(m2)[0]))
+        return int(np.argmax(np.where(m2, mu, -np.inf)))
+    raise ValueError(slot)
+
+
+def seen_rows_q(release: Release, responses: list[Response]) -> set[int]:
+    from engine.select import seen_rows
+
+    return seen_rows(release, responses)
+
+
+def q_session(
+    release: Release, qu: QUser, config: EngineConfig, hold: NDArray[np.int64], seed: int, policy: str
+) -> tuple[list[Response], list[dict[str, Any]]]:
+    import dataclasses
+
+    from engine.select import eligible_mask, next_item
+    from engine.types import SessionContext
+
+    cycle = Q_POLICIES[policy]
+    sf = policy.endswith("_sf")
+    cfg = dataclasses.replace(config, pair_max=0)
+    excl = frozenset(release.references[i].id for i in hold.tolist())
+    ctx = SessionContext(
+        session_id=f"q{seed}", seed_set=seed % max(1, len(release.seeds)), excluded_reference_ids=excl
+    )
+    rng = np.random.default_rng(seed + 4242)
+    fs = feature_space(release)
+    member = fs.phi[:, [i for i, g in enumerate(fs.groups) if g == "style"]] > 0
+    responses: list[Response] = []
+    events: list[dict[str, Any]] = []
+    follow: list[int] = []
+    ratings, step, pos = 0, 0, 0
+    while ratings < max(Q_CHECKS) and step < 150:
+        step += 1
+        a = analyze(release, responses, cfg)
+        items = sum(1 for r in responses if r.kind in ("rating", "skip"))
+        slot = cycle[pos % len(cycle)] if items >= cfg.seed_count else "seed"
+        if sf and slot not in ("seed", "fit") and follow:
+            slot = "near"
+        seen_now = seen_rows_q(release, responses)
+        mask = eligible_mask(release, ctx, seen_now)
+        if not mask.any():
+            break
+        row: int | None = None
+        if slot in ("random", "maxmin", "near", "qd_style", "qd_attr", "qd_style_r", "qd_attr_r", "hband"):
+            anchor = follow.pop(0) if slot == "near" else None
+            row = _q_pick(release, slot, a, responses, mask, rng, anchor)
+        elif slot in ("concept", "follow"):
+            if slot == "follow" and a.liked:
+                cand = mask & member[:, member[list(a.liked)].any(axis=0)].any(axis=1)
+                use = cand if cand.any() else mask
+                row = int(np.argmax(np.where(use, a.gp.mu, -np.inf)))
+            elif slot == "follow":
+                row = int(np.argmax(np.where(mask, a.gp.mu, -np.inf)))
+            else:
+                seen_any = (
+                    member[sorted(seen_now)].any(axis=0) if seen_now else np.zeros(member.shape[1], bool)
+                )
+                cand = mask & member[:, ~seen_any].any(axis=1)
+                use = cand if cand.any() else mask
+                row = int(
+                    np.argmax(np.where(use, a.gp.mu + 0.5 * np.sqrt(np.maximum(a.gp.var, 0.0)), -np.inf))
+                )
+        else:
+            c2 = dataclasses.replace(cfg, slot_cycle=(slot,) if slot != "seed" else cfg.slot_cycle)
+            item = next_item(release, responses, c2, ctx, a.gp, a.like_groups, a.liked)
+            if item.kind != "reference" or item.reference_id is None:
+                break
+            row = release.ref_index[item.reference_id]
+        if items >= cfg.seed_count and slot != "near":
+            pos += 1
+        mu_at = float(a.gp.mu[row])
+        pct = float(np.mean(a.gp.mu[mask] < mu_at))
+        rid = release.references[row].id
+        r = qu.rate(release, row)
+        if r is None:
+            responses.append(Response(id=f"r{step}", kind="skip", reference_id=rid, slot="fit"))  # type: ignore[arg-type]
+            continue
+        responses.append(Response(id=f"r{step}", kind="rating", reference_id=rid, rating=r, slot="fit"))  # type: ignore[arg-type]
+        ratings += 1
+        events.append(
+            {"row": row, "rating": r, "mu": mu_at, "pct": pct, "slot": slot, "explore": slot != "fit"}
+        )
+        if sf and slot not in ("seed",) and r >= 1 and pct < 0.5:
+            follow = [row] * Q_FOLLOW
+    return responses, events
+
+
+def run_q(path: str, kind: str, seed: int) -> list[dict[str, Any]] | None:
+    release = _release(path)
+    config = DEFAULT_CONFIG
+    qu = make_q_user(release, config, kind, seed)
+    if qu is None:
+        return None
+    hold = holdout_rows(release)
+    du = qu.du
+    truth = np.zeros(len(release.references), dtype=bool)
+    for r in du.user.regions:
+        truth[list(r)] = True
+    lat = np.zeros(len(release.references), dtype=bool)
+    for x in du.latent:
+        lat[list(x)] = True
+    keep = hold[~np.isin(hold, list(du.familiar))]
+    fs = feature_space(release)
+    rows = []
+    for policy in Q_POLICIES:
+        qu.reset(seed)
+        responses, events = q_session(release, qu, config, hold, seed, policy)
+        out: dict[str, Any] = {
+            "kind": kind,
+            "seed": seed,
+            "policy": policy,
+            "latent_sizes": [len(x) for x in du.latent],
+        }
+        for t in Q_CHECKS:
+            ev = events[:t]
+            shown = [e["row"] for e in ev]
+            liked = [e["row"] for e in ev if e["rating"] >= 1]
+            post = [e["row"] for e in ev[config.seed_count :]]
+            out[f"exposed@{t}"] = float(np.mean([any(x in s for x in shown) for s in du.latent]))
+            out[f"activated@{t}"] = float(np.mean([sum(1 for x in shown if x in s) >= 3 for s in du.latent]))
+            out[f"touched@{t}"] = float(np.mean([any(x in s for x in liked) for s in du.latent]))
+            out[f"found@{t}"] = float(np.mean([sum(1 for x in liked if x in s) >= 2 for s in du.latent]))
+            out[f"both@{t}"] = float(all(sum(1 for x in liked if x in s) >= 2 for s in du.latent))
+            out[f"hits@{t}"] = float(len(liked))
+            out[f"familiar_share@{t}"] = float(np.mean([x in du.familiar for x in post])) if post else 0.0
+            g = fit(release, prefix(responses, t), config)
+            out[f"auc@{t}"] = auc(g.mu[hold], truth[hold]) if truth[hold].any() else float("nan")
+            out[f"latent_auc@{t}"] = auc(g.mu[keep], lat[keep]) if lat[keep].any() else float("nan")
+            # 같은 응답을 특징 모델(+이미지 항)로 읽으면 찾은 취향을 넓혀 맞히나 (세션은 그대로, 읽는 모델만 바꿈)
+            h = fit_hypotheses(release, prefix(responses, t), config, fs, image_var=0.5)
+            out[f"auc_feat@{t}"] = auc(h.mu[hold], truth[hold]) if truth[hold].any() else float("nan")
+            out[f"latent_auc_feat@{t}"] = auc(h.mu[keep], lat[keep]) if lat[keep].any() else float("nan")
+        # 놀람 신호: 모델이 낮게 본(안 본 후보 중 하위 절반) 이미지에 좋아요 / 엄격: mu<0 인데 +2
+        ex = [e for e in events[config.seed_count :]]
+        loose = [e for e in ex if e["rating"] >= 1 and e["pct"] < 0.5]
+        strict = [e for e in ex if e["rating"] >= 2 and e["mu"] < 0]
+        likes = [e for e in ex if e["rating"] >= 1]
+        out["surprise_n"] = float(len(loose))
+        out["surprise_latent"] = float(sum(lat[e["row"]] for e in loose))
+        out["strict_n"] = float(len(strict))
+        out["strict_latent"] = float(sum(lat[e["row"]] for e in strict))
+        out["likes_n"] = float(len(likes))
+        out["likes_latent"] = float(sum(lat[e["row"]] for e in likes))
+        out["explore_n"] = float(sum(e["explore"] for e in ex))
+        out["explore_latent_likes"] = float(
+            sum(e["explore"] and e["rating"] >= 1 and lat[e["row"]] for e in ex)
+        )
+        rows.append(out)
+    return rows
+
+
+def summarize_q(rows: list[dict[str, Any]]) -> dict[str, Any]:
+    rng = np.random.default_rng(0)
+    out: dict[str, Any] = {}
+    mets = (
+        "exposed",
+        "activated",
+        "touched",
+        "found",
+        "both",
+        "hits",
+        "familiar_share",
+        "auc",
+        "latent_auc",
+        "auc_feat",
+        "latent_auc_feat",
+    )
+    for kind in sorted({r["kind"] for r in rows}):
+        idx = {(r["seed"], r["policy"]): r for r in rows if r["kind"] == kind}
+        seeds = sorted({s for s, _ in idx})
+        ek: dict[str, Any] = {"n": len(seeds)}
+        for policy in Q_POLICIES:
+            rs = [idx[(s, policy)] for s in seeds if (s, policy) in idx]
+            e: dict[str, Any] = {}
+            for t in Q_CHECKS:
+                e[f"@{t}"] = {m: round(float(np.nanmean([r[f"{m}@{t}"] for r in rs])), 3) for m in mets}
+            sn = sum(r["surprise_n"] for r in rs)
+            st = sum(r["strict_n"] for r in rs)
+            ln = sum(r["likes_n"] for r in rs)
+            e["surprise"] = {
+                "per_user": round(sn / max(1, len(rs)), 2),
+                "precision": round(sum(r["surprise_latent"] for r in rs) / sn, 3) if sn else None,
+                "strict_per_user": round(st / max(1, len(rs)), 2),
+                "strict_precision": round(sum(r["strict_latent"] for r in rs) / st, 3) if st else None,
+                "base_like_precision": round(sum(r["likes_latent"] for r in rs) / ln, 3) if ln else None,
+                "explore_latent_like_rate": round(
+                    sum(r["explore_latent_likes"] for r in rs) / max(1.0, sum(r["explore_n"] for r in rs)), 3
+                ),
+            }
+            for base in ("current", "random"):
+                if policy == base:
+                    continue
+                e[f"paired@40_vs_{base}"] = {
+                    m: paired_ci(
+                        [idx[(s, policy)][f"{m}@40"] for s in seeds],
+                        [idx[(s, base)][f"{m}@40"] for s in seeds],
+                        rng,
+                    )
+                    for m in ("found", "touched", "hits", "auc", "latent_auc", "latent_auc_feat")
+                }
+            ek[policy] = e
+        e2 = ek["maxmin_sf"]
+        e2["paired@40_vs_maxmin"] = {
+            m: paired_ci(
+                [idx[(s, "maxmin_sf")][f"{m}@40"] for s in seeds],
+                [idx[(s, "maxmin")][f"{m}@40"] for s in seeds],
+                rng,
+            )
+            for m in ("found", "activated", "hits", "auc")
+        }
+        out[kind] = ek
+    return out
+
+
 EXPERIMENTS = {
     "A": (run_a, summarize_a, KINDS_A),
     "B": (run_b, summarize_b, KINDS_A),
@@ -4052,6 +4446,7 @@ EXPERIMENTS = {
     "K": (run_k, summarize_k, KINDS_K),
     "O": (run_o, summarize_o, KINDS_O),
     "N": (run_n, summarize_n, KINDS_N),
+    "Q": (run_q, summarize_q, KINDS_Q),
 }
 
 
