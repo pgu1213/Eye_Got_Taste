@@ -34,7 +34,7 @@ TIER_LABEL = {"M": "계측", "C": "기관 기록", "A": "AI 추정", "H": "전�
 
 
 # 저작자 표시가 필요 없는 라이선스 (그 밖의 것은 작가와 라이선스를 이미지 곁에 보여 준다)
-NO_ATTRIBUTION = {"cc0", "pd", "public domain", "public-domain", "pdm", "cc-pd", "cc-pdm"}
+NO_ATTRIBUTION = {"cc0", "pd", "public domain", "public-domain", "pdm", "cc-pd", "cc-pdm", "ai-generated"}
 
 
 def attribution(creator: str, license_name: str, changed: bool = False) -> str | None:
@@ -60,6 +60,7 @@ def _era(year: int | None) -> int:
 
 # 출처 표시용 기관 이름 (PRD: 모든 이미지에 출처 표시)
 SOURCE_NAMES = {
+    "generated": "AI 생성 이미지",  # KB 0.5.0: Codex로 만든 추상 이미지
     "aic": "시카고 미술관",
     "cleveland": "클리블랜드 미술관",
     "met": "메트로폴리탄 미술관",
