@@ -1285,5 +1285,238 @@
     "b": "isometric view"
    }
   }
+ },
+ {
+  "id": "pair:g0072",
+  "group_id": "g0072",
+  "genre": "form",
+  "a": "g0072a",
+  "b": "g0072b",
+  "diff_axes": [
+   "palette",
+   "light"
+  ],
+  "diff": {
+   "palette": {
+    "a": "desaturated cool blue",
+    "b": "off-white minimal"
+   },
+   "light": {
+    "a": "soft diffused overcast",
+    "b": "low key dramatic"
+   }
+  }
+ },
+ {
+  "id": "pair:g0073",
+  "group_id": "g0073",
+  "genre": "abstract",
+  "a": "g0073a",
+  "b": "g0073b",
+  "diff_axes": [
+   "composition"
+  ],
+  "diff": {
+   "composition": {
+    "a": "isometric view",
+    "b": "vast negative space"
+   }
+  }
+ },
+ {
+  "id": "pair:g0074",
+  "group_id": "g0074",
+  "genre": "nature",
+  "a": "g0074a",
+  "b": "g0074b",
+  "diff_axes": [
+   "rendering",
+   "light"
+  ],
+  "diff": {
+   "rendering": {
+    "a": "photographic",
+    "b": "film grain analog"
+   },
+   "light": {
+    "a": "studio softbox",
+    "b": "harsh noon sun"
+   }
+  }
+ },
+ {
+  "id": "pair:g0075",
+  "group_id": "g0075",
+  "genre": "urban",
+  "a": "g0075a",
+  "b": "g0075b",
+  "diff_axes": [
+   "mood",
+   "palette"
+  ],
+  "diff": {
+   "mood": {
+    "a": "calm",
+    "b": "cozy"
+   },
+   "palette": {
+    "a": "sepia vintage",
+    "b": "neon magenta cyan"
+   }
+  }
+ },
+ {
+  "id": "pair:g0076",
+  "group_id": "g0076",
+  "genre": "product_scene",
+  "a": "g0076a",
+  "b": "g0076b",
+  "diff_axes": [
+   "form"
+  ],
+  "diff": {
+   "form": {
+    "a": "fragmented",
+    "b": "thin linear"
+   }
+  }
+ },
+ {
+  "id": "pair:g0077",
+  "group_id": "g0077",
+  "genre": "architecture",
+  "a": "g0077a",
+  "b": "g0077b",
+  "diff_axes": [
+   "palette"
+  ],
+  "diff": {
+   "palette": {
+    "a": "deep jewel tones",
+    "b": "monochrome warm grey"
+   }
+  }
+ },
+ {
+  "id": "pair:g0078",
+  "group_id": "g0078",
+  "genre": "abstract",
+  "a": "g0078a",
+  "b": "g0078b",
+  "diff_axes": [
+   "material"
+  ],
+  "diff": {
+   "material": {
+    "a": "chrome reflective",
+    "b": "recycled paper"
+   }
+  }
+ },
+ {
+  "id": "pair:g0079",
+  "group_id": "g0079",
+  "genre": "game",
+  "a": "g0079a",
+  "b": "g0079b",
+  "diff_axes": [
+   "material",
+   "composition"
+  ],
+  "diff": {
+   "material": {
+    "a": "natural oak wood",
+    "b": "rough stone"
+   },
+   "composition": {
+    "a": "dense repeating pattern",
+    "b": "top-down flat lay"
+   }
+  }
+ },
+ {
+  "id": "pair:g0080",
+  "group_id": "g0080",
+  "genre": "abstract",
+  "a": "g0080a",
+  "b": "g0080b",
+  "diff_axes": [
+   "material"
+  ],
+  "diff": {
+   "material": {
+    "a": "raw concrete",
+    "b": "frosted glass"
+   }
+  }
+ },
+ {
+  "id": "pair:g0081",
+  "group_id": "g0081",
+  "genre": "abstract",
+  "a": "g0081a",
+  "b": "g0081b",
+  "diff_axes": [
+   "form"
+  ],
+  "diff": {
+   "form": {
+    "a": "geometric angular",
+    "b": "layered planes"
+   }
+  }
+ },
+ {
+  "id": "pair:g0082",
+  "group_id": "g0082",
+  "genre": "texture",
+  "a": "g0082a",
+  "b": "g0082b",
+  "diff_axes": [
+   "palette"
+  ],
+  "diff": {
+   "palette": {
+    "a": "monochrome warm grey",
+    "b": "black and white high contrast"
+   }
+  }
+ },
+ {
+  "id": "pair:g0083",
+  "group_id": "g0083",
+  "genre": "form",
+  "a": "g0083a",
+  "b": "g0083b",
+  "diff_axes": [
+   "mood"
+  ],
+  "diff": {
+   "mood": {
+    "a": "futuristic",
+    "b": "calm"
+   }
+  }
+ },
+ {
+  "id": "pair:g0084",
+  "group_id": "g0084",
+  "genre": "light_shadow",
+  "a": "g0084a",
+  "b": "g0084b",
+  "diff_axes": [
+   "palette",
+   "form"
+  ],
+  "diff": {
+   "palette": {
+    "a": "neon magenta cyan",
+    "b": "desaturated cool blue"
+   },
+   "form": {
+    "a": "radial",
+    "b": "heavy monolithic"
+   }
+  }
  }
 ]
