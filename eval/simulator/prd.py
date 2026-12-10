@@ -3828,6 +3828,210 @@ def summarize_o(rows: list[dict[str, Any]]) -> dict[str, Any]:
     return out
 
 
+# ---- 실험 N: 개인화 군집 재검증 (유사도 공간과 CSLS를 따로 바꿈) ------------------------
+KINDS_N: tuple[str, ...] = ("two_regions", "mix_kinds", "two_attr", "concept_attr")
+N_ALPHAS: tuple[float, ...] = (1.0, 0.75, 0.5, 0.0)  # 스타일 비중 (1.0 = 스타일만, 0.0 = 배운 특징만)
+N_PCTS: tuple[float, ...] = (80.0, 85.0, 90.0, 95.0)
+
+
+def n_user(
+    release: Release, config: EngineConfig, kind: str, seed: int
+) -> tuple[VirtualUser, list[set[int]]]:
+    """복수 취향 사용자. two_regions·mix_kinds는 G와 같음(스타일 CSLS 공간으로 정의, 순환 주의),
+    two_attr = 두 계측 속성 상위 10%, concept_attr = 기관 기록 양식 하나 + 계측 속성 상위 10% (임베딩과 무관)."""
+    if kind in ("two_regions", "mix_kinds"):
+        return multi_taste_user(release, config, kind, seed)
+    rng = np.random.default_rng(seed)
+    disp = np.nonzero(release.displayable)[0]
+
+    def attr_top(exclude: set[int]) -> set[int]:
+        a = str(rng.choice(_measured_ids(release)))
+        z = float(rng.choice([-1.0, 1.0])) * _zcol(release, a)
+        cut = np.quantile(z[disp], 0.9)
+        return {int(i) for i in disp if z[i] >= cut} - exclude
+
+    tastes: list[set[int]] = []
+    if kind == "two_attr":
+        t1 = attr_top(set())
+        tastes = [t1, attr_top(t1)]
+    else:
+        fs = feature_space(release)
+        styles = [
+            n
+            for n, g in zip(fs.names, fs.groups, strict=True)
+            if g == "style" and 15 <= int((fs.phi[:, fs.names.index(n)] > 0).sum()) <= 250
+        ]
+        c = str(rng.choice(styles))
+        t1 = {int(i) for i in np.nonzero(fs.phi[:, fs.names.index(c)] > 0)[0] if release.displayable[i]}
+        tastes = [t1, attr_top(t1)]
+    tastes = [t for t in tastes if len(t) >= 10]
+    util = np.zeros(len(release.references))
+    for t in tastes:
+        util[list(t)] = 2.0
+    return VirtualUser(centers=[], regions=tastes, dislike_attrs=[], seed=seed, utility=util), tastes
+
+
+def _n_sim(
+    release: Release, space: Any, w: NDArray[np.float64], alpha: float, use_csls: bool
+) -> tuple[NDArray[np.float64], dict[float, float]]:
+    from pipeline.style_space import csls
+
+    style = release.style.astype(np.float64)
+    style = style / (np.linalg.norm(style, axis=1, keepdims=True) + 1e-12)
+    if alpha < 1.0:
+        f = space.phi * np.sqrt(np.abs(w) / (np.abs(w).sum() + 1e-12))[None, :]
+        f = f / (np.linalg.norm(f, axis=1, keepdims=True) + 1e-12)
+        x = np.concatenate([np.sqrt(alpha) * style, np.sqrt(1 - alpha) * f], axis=1)
+    else:
+        x = style
+    sim = csls(x)[0] if use_csls else x @ x.T
+    iu = np.triu_indices(len(sim), 1)
+    vals = np.percentile(sim[iu], list(N_PCTS))
+    return sim, {p: float(v) for p, v in zip(N_PCTS, vals, strict=True)}
+
+
+def _n_score(
+    sim: NDArray[np.float64], thr: float, rows: list[int], label: dict[int, int], n_t: int, min_size: int
+) -> dict[str, float]:
+    from engine.cluster import _groups_from_items
+    from eval.simulator.core import adjusted_rand
+
+    groups = _groups_from_items(sim, rows, [1] * len(rows), thr)
+    big = [g for g in groups if len(g) >= min_size]
+    lab_c = {r: gi for gi, g in enumerate(groups) for r in g}
+    tr = [r for r in rows if label[r] >= 0]
+    ari = (
+        adjusted_rand(np.array([lab_c[r] for r in tr]), np.array([label[r] for r in tr]))
+        if tr
+        else float("nan")
+    )
+    mixed = 0
+    majority: set[int] = set()
+    for g in big:
+        cnt = np.bincount([label[r] + 1 for r in g], minlength=n_t + 1)  # 0 = 정답 밖 좋아요
+        share = cnt.max() / cnt.sum()
+        mixed += int(share < 0.75)
+        if share >= 0.75 and cnt.argmax() > 0:
+            majority.add(int(cnt.argmax()) - 1)
+    eligible = {t for t in range(n_t) if sum(1 for r in rows if label[r] == t) >= min_size}
+    return {
+        "ari": ari,
+        "clusters": float(len(big)),
+        "mixed": mixed / len(big) if big else float("nan"),
+        "recovered": len(majority & eligible) / len(eligible) if eligible else float("nan"),
+    }
+
+
+def run_n(path: str, kind: str, seed: int) -> dict[str, Any] | None:
+    from engine.session import like_thresholds
+
+    release = _release(path)
+    config = DEFAULT_CONFIG
+    user, tastes = n_user(release, config, kind, seed)
+    if len(tastes) < 2:
+        return None
+    hold = holdout_rows(release)
+    excl = tuple(release.references[i].id for i in hold.tolist())
+    res = run_session(
+        release, user, config, policy="engine", max_ratings=40, seed=seed, track_found=False, exclude=excl
+    )
+    ratings = {
+        release.ref_index[r.reference_id]: r.rating
+        for r in res.responses
+        if r.kind == "rating" and r.reference_id and r.rating is not None
+    }
+    up, _ = like_thresholds({k: (int(v), "") for k, v in ratings.items()}, config)
+    liked = sorted(r for r, v in ratings.items() if v >= up)
+    label: dict[int, int] = {}
+    for r in liked:
+        owners = [i for i, t in enumerate(tastes) if r in t]
+        label[r] = owners[0] if len(owners) == 1 else (-1 if not owners else -2)
+    liked = [r for r in liked if label[r] != -2]  # 두 취향에 다 속한 이미지는 뺀다
+    clean = [r for r in liked if label[r] >= 0]
+    if len(clean) < 4:
+        return None
+    space = feature_space(release)
+    h = fit_hypotheses(release, res.responses, config, space, image_var=0.5)
+    out: dict[str, Any] = {
+        "kind": kind,
+        "seed": seed,
+        "liked": len(liked),
+        "liked_clean": len(clean),
+        "tastes_liked": int(len({label[r] for r in clean})),
+    }
+    # auto: R의 판정처럼 특징 모델과 이미지 항의 하나 빼고 맞히기를 비교해 공간을 사용자마다 고른다
+    _, y_l, e_f = _loo(release, res.responses, config, space, 0.0)
+    _, _, e_i = _loo(release, res.responses, config, _empty_space(release), 0.5)
+    null = float(np.mean(y_l**2))
+    gap = (float(np.mean(e_f**2)) - float(np.mean(e_i**2))) / null  # = r2_img − r2_feat
+    out["auto_pick"] = "style" if gap > R_B else "feature"
+    a_alpha, a_csls = (1.0, True) if gap > R_B else (0.0, False)
+    sim_a, thr_a = _n_sim(release, space, h.w_mean, a_alpha, a_csls)
+    for mode, rows in (("clean", clean), ("all", liked)):
+        for k, v in _n_score(sim_a, thr_a[85.0], rows, label, len(tastes), config.cluster_min_size).items():
+            out[f"auto.p85.{mode}.{k}"] = v
+    for alpha in N_ALPHAS:
+        for use_csls in (True, False):
+            sim, thr = _n_sim(release, space, h.w_mean, alpha, use_csls)
+            for pct in N_PCTS:
+                for mode, rows in (("clean", clean), ("all", liked)):
+                    sc = _n_score(sim, thr[pct], rows, label, len(tastes), config.cluster_min_size)
+                    key = f"a{alpha}.{'csls' if use_csls else 'cos'}.p{int(pct)}.{mode}"
+                    for k, v in sc.items():
+                        out[f"{key}.{k}"] = v
+    return out
+
+
+def summarize_n(rows: list[dict[str, Any]]) -> dict[str, Any]:
+    rng = np.random.default_rng(0)
+    out: dict[str, Any] = {}
+    groups = {k: [r for r in rows if r["kind"] == k] for k in KINDS_N}
+    for kind, rs in groups.items():
+        if not rs:
+            continue
+        ek: dict[str, Any] = {"n": len(rs), "liked": round(float(np.mean([r["liked"] for r in rs])), 1)}
+        ek["liked_clean"] = round(float(np.mean([r["liked_clean"] for r in rs])), 1)
+        for alpha in N_ALPHAS:
+            for sp in ("csls", "cos"):
+                for pct in N_PCTS:
+                    for mode in ("clean", "all"):
+                        key = f"a{alpha}.{sp}.p{int(pct)}.{mode}"
+                        ek[key] = {
+                            k: round(float(np.nanmean([r[f"{key}.{k}"] for r in rs])), 3)
+                            for k in ("ari", "clusters", "mixed", "recovered")
+                        }
+        for mode in ("clean", "all"):
+            ek[f"auto.p85.{mode}"] = {
+                k: round(float(np.nanmean([r[f"auto.p85.{mode}.{k}"] for r in rs])), 3)
+                for k in ("ari", "clusters", "mixed", "recovered")
+            }
+        ek["auto_pick_style"] = round(sum(1 for r in rs if r["auto_pick"] == "style") / len(rs), 3)
+        pc: dict[str, Any] = {}
+        ref = "a1.0.csls.p85"
+        for mode in ("clean", "all"):
+            pc[f"auto.p85.{mode} - {ref}.{mode}"] = {
+                k: paired_ci(
+                    [r[f"auto.p85.{mode}.{k}"] for r in rs], [r[f"{ref}.{mode}.{k}"] for r in rs], rng
+                )
+                for k in ("ari", "mixed", "recovered")
+            }
+        for alpha in N_ALPHAS:
+            for sp in ("csls", "cos"):
+                key = f"a{alpha}.{sp}.p85"
+                if key == ref:
+                    continue
+                for mode in ("clean", "all"):
+                    pc[f"{key}.{mode} - {ref}.{mode}"] = {
+                        k: paired_ci(
+                            [r[f"{key}.{mode}.{k}"] for r in rs], [r[f"{ref}.{mode}.{k}"] for r in rs], rng
+                        )
+                        for k in ("ari", "mixed", "recovered")
+                    }
+        ek["paired"] = pc
+        out[kind] = ek
+    return out
+
+
 EXPERIMENTS = {
     "A": (run_a, summarize_a, KINDS_A),
     "B": (run_b, summarize_b, KINDS_A),
@@ -3847,6 +4051,7 @@ EXPERIMENTS = {
     "R": (run_r, summarize_r, KINDS_R),
     "K": (run_k, summarize_k, KINDS_K),
     "O": (run_o, summarize_o, KINDS_O),
+    "N": (run_n, summarize_n, KINDS_N),
 }
 
 
