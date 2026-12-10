@@ -2855,13 +2855,15 @@ def _l_choose(
     pool: tuple[NDArray[np.int64], NDArray[np.int64], list[str | None]],
     avail: NDArray[np.bool_],
     rng: np.random.Generator,
+    m0: NDArray[np.float64] | None = None,
+    iv: float = 0.5,
 ) -> tuple[int, dict[str, Any]]:
     """정책대로 후보 쌍 하나 (번호, 기록)."""
     a, b, _ = pool
     idx = np.nonzero(avail)[0]
     if policy == "random":
         return int(rng.choice(idx)), {}
-    pp = _pair_predict(release, space, responses, config, h, a[idx], b[idx])
+    pp = _pair_predict(release, space, responses, config, h, a[idx], b[idx], image_var=iv)
     p = len(space.names)
     z = h.z
     cand = [int(j) for j in np.argsort(-np.abs(z), kind="stable")[:L_TOP] if abs(z[j]) >= L_CAND]
@@ -2899,7 +2901,7 @@ def _l_choose(
         info["rival"] = space.names[k]
         info["corr"] = round(float(corr[k]), 3)
     elif policy == "disagree":
-        hf = fit_hypotheses(release, responses, config, space, image_var=0.0)
+        hf = fit_hypotheses(release, responses, config, space, image_var=0.0, prior_mean=m0)
         g = fit(release, responses, config)
         mf = hf.mu[a[idx]] - hf.mu[b[idx]]
         mg = g.mu[a[idx]] - g.mu[b[idx]]
@@ -2939,8 +2941,53 @@ def _l_measure(
     return out
 
 
+L_PLANT_Z = 2.0  # 심어 둔 틀린 가설의 사전 z
+
+
+def _plant(release: Release, space: Any, pu: PrdUser, kind: str, seed: int) -> tuple[int, float]:
+    """틀린 가설 하나를 고른다 (특징 열, 방향).
+    feat·combo·region = 정답과 상관이 낮은(|r|<0.3) 계측 속성, confound = 상관된 짝 속성,
+    hidden = 모델에서 뺀 진짜 원인과 가장 상관된 계측 속성 (가장 어려운 경우)."""
+    rng = np.random.default_rng(seed + 555)
+    names = list(space.names)
+    meas = [a for a in _measured_ids(release) if a in names]
+    zc = {a: _zcol(release, a) for a in set(meas) | {n for n, _ in pu.truth if n in _measured_ids(release)}}
+
+    def corr(x: str, y: NDArray[np.float64]) -> float:
+        return float(np.corrcoef(zc[x], y)[0, 1])
+
+    if kind == "confound":
+        a = str(pu.meta["partner"])
+        s = (1.0 if pu.truth[0][1] == "high" else -1.0) * float(np.sign(pu.meta["corr"]))
+        return names.index(a), s
+    if kind == "hidden":
+        hid, pole = pu.meta["hidden"]
+        y = _zcol(release, hid) * (1.0 if pole == "high" else -1.0)
+        cs = [(abs(corr(a, y)), a) for a in meas]
+        a = max(cs)[1]
+        return names.index(a), float(np.sign(corr(a, y)))
+    tv = [_zcol(release, n) for n, _ in pu.truth if n in zc]
+    ok = [a for a in meas if a not in {n for n, _ in pu.truth} and all(abs(corr(a, y)) < 0.3 for y in tv)]
+    a = str(rng.choice(ok if ok else meas))
+    return names.index(a), float(rng.choice([-1.0, 1.0]))
+
+
 def run_l(path: str, kind: str, seed: int) -> dict[str, Any] | None:
     """평가 24장(모든 정책 공통) 뒤 비교 12쌍을 정책마다 따로 묻고, 틀린 후보 가설이 얼마나 빨리 지워지는지 본다."""
+    return _run_l(path, kind, seed, plant=False)
+
+
+def run_l2(path: str, kind: str, seed: int) -> dict[str, Any] | None:
+    """L과 같되, 틀린 가설 하나를 사전 평균으로 심어 두고(사전 z 2.0) 질문이 그것을 얼마나 빨리 지우는지 본다."""
+    return _run_l(path, kind, seed, plant=True)
+
+
+def run_l3(path: str, kind: str, seed: int) -> dict[str, Any] | None:
+    """L2와 같되 이미지 고유 항을 끈 특징 모델로 (모델이 틀린 예측을 이미지 항 탓으로 돌리는지 확인)."""
+    return _run_l(path, kind, seed, plant=True, iv=0.0)
+
+
+def _run_l(path: str, kind: str, seed: int, plant: bool, iv: float = 0.5) -> dict[str, Any] | None:
     import dataclasses
 
     from engine.select import choose_pair as engine_choose_pair
@@ -2965,11 +3012,27 @@ def run_l(path: str, kind: str, seed: int) -> dict[str, Any] | None:
     )
     base = _rate_more(release, pu, cfg, ctx, [], L_BASE, "r")
     n_base = sum(1 for r in base if r.kind == "rating")
-    h0 = fit_hypotheses(release, base, config, space)
+    m0: NDArray[np.float64] | None = None
+    planted: tuple[str, str] | None = None
+    if plant:
+        j, sgn = _plant(release, space, pu, kind, seed)
+        m0 = np.zeros(len(space.names))
+        m0[j] = sgn * L_PLANT_Z * float(np.sqrt(space.prior_var[j]))
+        planted = (space.names[j], "high" if sgn > 0 else "low")
+    h0 = fit_hypotheses(release, base, config, space, prior_mean=m0, image_var=iv)
     t = {tuple(x) for x in pu.truth}
     w0 = {(n, p) for n, p, z in h0.ranked() if abs(z) >= L_CAND} - t
+    if planted is not None:
+        w0 = {planted}
     out: dict[str, Any] = {"kind": kind, "seed": seed, "truth": pu.truth, "w0": sorted(w0), **pu.meta}
+    if planted is not None:
+        jp = space.names.index(planted[0])
+        sp = 1.0 if planted[1] == "high" else -1.0
+        out["planted"] = planted
+        out["planted_z0"] = round(float(sp * h0.z[jp]), 3)
     out["k0"] = _l_measure(h0, space, pu.truth, w0, hold, lab)
+    if planted is not None:
+        out["k0"]["pz"] = out["planted_z0"]
     pool = _l_pool(release, hold, seed)
     state = pu.user.rng.bit_generator.state
     for policy in L_POLICIES:
@@ -2981,8 +3044,10 @@ def run_l(path: str, kind: str, seed: int) -> dict[str, Any] | None:
             for k in L_CHECKS[1:]:
                 done = sum(1 for r in responses if r.kind == "rating") - n_base
                 responses = _rate_more(release, pu, cfg, ctx, responses, k - done, f"x{k}_")
-                h = fit_hypotheses(release, responses, config, space)
+                h = fit_hypotheses(release, responses, config, space, prior_mean=m0, image_var=iv)
                 rec[f"k{k}"] = _l_measure(h, space, pu.truth, w0, hold, lab)
+                if planted is not None:
+                    rec[f"k{k}"]["pz"] = float(sp * h.z[jp])
             out[policy] = rec
             continue
         avail = np.ones(len(pool[2]), dtype=bool)
@@ -3006,6 +3071,8 @@ def run_l(path: str, kind: str, seed: int) -> dict[str, Any] | None:
                     pool,
                     avail,
                     rng,
+                    m0,
+                    iv,
                 )
                 avail[i] = False
                 pid = pool[2][i]
@@ -3034,9 +3101,11 @@ def run_l(path: str, kind: str, seed: int) -> dict[str, Any] | None:
             responses.append(Response(id=f"q{q}", kind="pair", pair_id=pid, choice=choice, slot="pair"))  # type: ignore[arg-type]
             info["choice"] = choice
             log.append(info)
-            h = fit_hypotheses(release, responses, config, space)
+            h = fit_hypotheses(release, responses, config, space, prior_mean=m0, image_var=iv)
             if q + 1 in L_CHECKS:
                 rec[f"k{q + 1}"] = _l_measure(h, space, pu.truth, w0, hold, lab)
+                if planted is not None:
+                    rec[f"k{q + 1}"]["pz"] = float(sp * h.z[jp])
         ab = [x for x in log if x["choice"] in ("a", "b") and "p_a" in x]
         rec["contradict"] = (
             float(np.mean([(x["p_a"] < 0.5) == (x["choice"] == "a") for x in ab])) if ab else float("nan")
@@ -3114,6 +3183,8 @@ EXPERIMENTS = {
     "T": (run_t, summarize_t, KINDS_T),
     "J": (run_j, summarize_j, KINDS_J),
     "L": (run_l, summarize_l, KINDS_L),
+    "L2": (run_l2, summarize_l, KINDS_L),
+    "L3": (run_l3, summarize_l, KINDS_L),
 }
 
 
