@@ -4426,6 +4426,215 @@ def summarize_q(rows: list[dict[str, Any]]) -> dict[str, Any]:
     return out
 
 
+# ---- 실험 M: 인상 경유 전이 다시 보기 (목표 분야 정답을 모델 입력에서 떼고, 결측 처리를 하나씩) ------
+# 인상(perception) 값은 SigLIP2와 CLIP이 둘 다 상위 30% 또는 하위 30%라고 할 때만 있다 (나머지 약 60%는 결측).
+# 그래서 결측은 대부분 "중간이거나 두 모델이 엇갈림"이다. 목표 분야 이미지의 인상 값은 정답으로만 쓰고
+# 모델에는 주지 않는다 (oracle만 예외: E와 같은 순환 설정을 상한으로 남김).
+KINDS_M: tuple[str, ...] = ("perc_u", "perc_n", "attr", "region")
+M_TARGETS: tuple[str, ...] = E_TARGETS
+M_METHODS: tuple[str, ...] = (
+    "oracle",  # 목표 분야 실제 인상 값을 그대로 씀 (E의 설정, 순환 상한)
+    "neutral",  # 목표 분야 인상 = 결측 취급(0). 다리 없음
+    "exclude",  # neutral과 같고, 인상이 하나도 없는 이미지의 응답은 학습에서 뺌
+    "meas_src",  # 목표 분야 인상 = 계측 속성 릿지 (출발 분야의 아는 값으로만 학습)
+    "meas_imp",  # meas_src + 출발 분야 결측도 릿지로 채움 (결측 = 중립 대신 추정)
+    "style_src",  # 목표 분야 인상 = 스타일 임베딩 릿지 (출발 분야로만 학습)
+    "meas_leak",  # meas_src와 같되 릿지를 목표 분야 아는 값까지 넣어 학습 (E의 누출 설정)
+)
+M_THR = 1.2
+M_RIDGE = 1.0
+
+
+def _m_ridge(x: NDArray[np.float64], y: NDArray[np.float64], train: NDArray[np.bool_]) -> NDArray[np.float64]:
+    xs = (x - x[train].mean(0)) / (x[train].std(0) + 1e-9)
+    xs = np.concatenate([xs, np.ones((len(xs), 1))], axis=1)
+    w = np.linalg.solve(xs[train].T @ xs[train] + M_RIDGE * np.eye(xs.shape[1]), xs[train].T @ y[train])
+    return np.asarray(xs @ w, dtype=np.float64)
+
+
+def _m_perception(release: Release, target: str, method: str) -> NDArray[np.float64]:
+    key = f"m_perc:{target}:{method}"
+    cache = release._cache  # noqa: SLF001
+    if key in cache:
+        return cache[key]  # type: ignore[no-any-return]
+    src = release.strata != target
+    meas = np.stack([_zcol(release, release.attribute_infos[c].id) for c in release.measured_columns()], 1)
+    cols = []
+    for pid in _perc_ids(release):
+        v = release.attributes[:, release.attribute_column[pid]].astype(np.float64) - 0.5
+        known = ~np.isnan(v)
+        out = np.where(known & src, v, 0.0)
+        if method == "oracle":
+            out = np.where(known, v, 0.0)
+        elif method in ("meas_src", "meas_imp", "meas_leak", "style_src"):
+            train = known & src if method != "meas_leak" else known
+            x = release.style.astype(np.float64) if method == "style_src" else meas
+            pred = _m_ridge(x, np.nan_to_num(v), train)
+            out[~src] = pred[~src]
+            if method == "meas_imp":
+                out[src & ~known] = pred[src & ~known]
+        cols.append(out)
+    arr = np.stack(cols, axis=1)
+    cache[key] = arr
+    return arr
+
+
+def m_user(release: Release, config: EngineConfig, kind: str, seed: int, idio: float = 0.3) -> PrdUser:
+    if kind == "attr":
+        return feature_user(release, seed, k=int(np.random.default_rng(seed).integers(1, 3)))
+    if kind == "region":
+        pu = region_user(release, config, seed)
+        u = np.zeros(len(release.references))
+        for r in pu.user.regions:
+            u[list(r)] = 2.0
+        pu.user.utility = u
+        return pu
+    rng = np.random.default_rng(seed)
+    pid = str(rng.choice(_perc_ids(release)))
+    sign = float(rng.choice([-1.0, 1.0]))
+    v = release.attributes[:, release.attribute_column[pid]].astype(np.float64) - 0.5
+    known = ~np.isnan(v)
+    # 결측 이미지의 속마음 인상: perc_n은 정확히 중간, perc_u는 중간 구간(백분위 0.3~0.7) 안의 무작위 값
+    fill = np.zeros(len(v)) if kind == "perc_n" else rng.uniform(-0.2, 0.2, size=len(v))
+    p = np.where(known, v, fill)
+    u = np.sqrt(1 - idio) * sign * _std(p) + np.sqrt(idio) * _idio(release, rng)
+    pu = PrdUser(_from_utility(release, u, seed), [(pid, "high" if sign > 0 else "low")])
+    pu.meta["known"] = known.tolist()
+    pu.meta["pid"] = pid
+    pu.meta["sign"] = sign
+    return pu
+
+
+def run_m(path: str, kind: str, seed: int) -> list[dict[str, Any]] | None:
+    """출발 분야에서만 평가 30장. 목표 분야 이미지는 보여주지도, 그 인상 값을 모델에 주지도 않는다 (oracle 제외)."""
+    from engine.hypothesis import FeatureSpace
+    from eval.simulator.fair import spearman
+
+    release = _release(path)
+    config = DEFAULT_CONFIG
+    pu = m_user(release, config, kind, seed)
+    known = np.array(pu.meta.get("known", [True] * len(release.references)))
+    util = np.asarray(pu.user.utility, dtype=np.float64)
+    liked = np.zeros(len(release.references), dtype=bool)
+    for r in pu.user.regions:
+        liked[list(r)] = True
+    base = feature_space(release, ("attribute", "style"))
+    pnames = [f"{p}~" for p in _perc_ids(release)]
+    any_perc = np.zeros(len(release.references), dtype=bool)
+    for pid in _perc_ids(release):
+        any_perc |= ~np.isnan(release.attributes[:, release.attribute_column[pid]])
+    n_ref = len(release.references)
+    rows = []
+    for target in M_TARGETS:
+        tmask = (release.strata == target) & known
+        if liked[tmask].sum() < 2 or (~liked[tmask]).sum() < 2:
+            continue
+        excl = tuple(release.references[i].id for i in np.nonzero(release.strata == target)[0].tolist())
+        pu.user.rng = np.random.default_rng(seed + 7919)
+        res = run_session(
+            release,
+            pu.user,
+            config,
+            policy="engine",
+            max_ratings=30,
+            seed=seed,
+            track_found=False,
+            exclude=excl,
+        )
+        rows_t = np.nonzero(tmask)[0]
+        out: dict[str, Any] = {
+            "kind": kind,
+            "seed": seed,
+            "target": target,
+            "truth": pu.truth,
+            "n_target": int(len(rows_t)),
+            "base_rate": float(liked[rows_t].mean()),
+        }
+        mus: dict[str, NDArray[np.float64]] = {"gp": fit(release, res.responses, config).mu}
+        h0 = fit_hypotheses(
+            release,
+            res.responses,
+            config,
+            FeatureSpace((), (), np.zeros((n_ref, 0)), np.zeros(0)),
+            image_var=1.0,
+        )
+        mus["image_only"] = h0.mu
+        hb = fit_hypotheses(release, res.responses, config, base, image_var=0.5)
+        mus["no_perc"] = hb.mu
+        for method in M_METHODS:
+            sp = _space_with(release, _m_perception(release, target, method), pnames, ("attribute", "style"))
+            resp = res.responses
+            if method == "exclude":
+                resp = [
+                    r
+                    for r in resp
+                    if r.reference_id is None
+                    or r.kind != "rating"
+                    or any_perc[release.ref_index[r.reference_id]]
+                ]
+            h = fit_hypotheses(release, resp, config, sp, image_var=0.5)
+            mus[method] = h.mu
+            z = dict(zip(h.names, h.z.tolist(), strict=True))
+            pid = pu.meta.get("pid")
+            if pid is not None:
+                zt = z[f"{pid}~"] * pu.meta["sign"]
+                out[f"{method}.right"] = float(zt >= M_THR)
+                out[f"{method}.wrong_sign"] = float(zt <= -M_THR)
+                out[f"{method}.z"] = float(zt)
+            out[f"{method}.false_perc"] = float(
+                sum(1 for nm in pnames if nm != f"{pid}~" and abs(z[nm]) >= M_THR)
+            )
+        for name, mu in mus.items():
+            out[f"{name}.auc"] = auc(mu[rows_t], liked[rows_t])
+            out[f"{name}.rho"] = spearman(mu[rows_t], util[rows_t])
+        rows.append(out)
+    return rows
+
+
+def summarize_m(rows: list[dict[str, Any]]) -> dict[str, Any]:
+    rng = np.random.default_rng(0)
+    models = ("gp", "image_only", "no_perc", *M_METHODS)
+    out: dict[str, Any] = {}
+    for kind in sorted({r["kind"] for r in rows}):
+        for target in (*M_TARGETS, "all"):
+            rs = [r for r in rows if r["kind"] == kind and (target == "all" or r["target"] == target)]
+            if not rs:
+                continue
+            e: dict[str, Any] = {
+                "n": len(rs),
+                "base_rate": round(float(np.mean([r["base_rate"] for r in rs])), 3),
+            }
+            e["auc"] = {m: round(float(np.nanmean([r[f"{m}.auc"] for r in rs])), 4) for m in models}
+            e["rho"] = {m: round(float(np.nanmean([r[f"{m}.rho"] for r in rs])), 4) for m in models}
+            e["false_perc"] = {
+                m: round(float(np.mean([r[f"{m}.false_perc"] for r in rs])), 3) for m in M_METHODS
+            }
+            if "oracle.right" in rs[0]:
+                e["right"] = {m: round(float(np.mean([r[f"{m}.right"] for r in rs])), 3) for m in M_METHODS}
+                e["wrong_sign"] = {
+                    m: round(float(np.mean([r[f"{m}.wrong_sign"] for r in rs])), 3) for m in M_METHODS
+                }
+            if target == "all":
+                e["paired_auc_vs_neutral"] = {
+                    m: paired_ci([r[f"{m}.auc"] for r in rs], [r["neutral.auc"] for r in rs], rng)
+                    for m in models
+                    if m != "neutral"
+                }
+                e["paired_auc_vs_gp"] = {
+                    m: paired_ci([r[f"{m}.auc"] for r in rs], [r["gp.auc"] for r in rs], rng)
+                    for m in models
+                    if m != "gp"
+                }
+                e["paired_auc_meas_imp_vs_meas_src"] = paired_ci(
+                    [r["meas_imp.auc"] for r in rs], [r["meas_src.auc"] for r in rs], rng
+                )
+                e["paired_auc_meas_leak_vs_meas_src"] = paired_ci(
+                    [r["meas_leak.auc"] for r in rs], [r["meas_src.auc"] for r in rs], rng
+                )
+            out[f"{kind}|{target}"] = e
+    return out
+
+
 EXPERIMENTS = {
     "A": (run_a, summarize_a, KINDS_A),
     "B": (run_b, summarize_b, KINDS_A),
@@ -4447,6 +4656,7 @@ EXPERIMENTS = {
     "O": (run_o, summarize_o, KINDS_O),
     "N": (run_n, summarize_n, KINDS_N),
     "Q": (run_q, summarize_q, KINDS_Q),
+    "M": (run_m, summarize_m, KINDS_M),
 }
 
 
