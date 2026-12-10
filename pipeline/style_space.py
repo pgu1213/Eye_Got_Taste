@@ -102,16 +102,20 @@ def remove_domain(
     x: NDArray[np.float64],
     strata: NDArray[np.str_],
     style_terms: list[tuple[str, ...]],
+    rounds: int | None = None,
 ) -> tuple[NDArray[np.float64], dict[str, Any]]:
-    """갈래 판별 방향을 투영으로 지운다. 최대 3회, 기회 수준+10%p 이하면 멈추고 순도가 10% 넘게 떨어지면 되돌린다."""
+    """갈래 판별 방향을 투영으로 지운다. 최대 3회, 기회 수준+10%p 이하면 멈추고 순도가 10% 넘게 떨어지면 되돌린다.
+
+    rounds를 주면 멈춤과 되돌림 없이 정확히 그 횟수만 지운다(KB 0.5.0은 2회로 고정).
+    """
     acc0, chance = domain_accuracy(x, strata)
     pur0 = style_purity(x, style_terms)
     history: list[dict[str, Any]] = [{"round": 0, "domain_accuracy": acc0, "style_purity": pur0}]
     current = x.copy()
     labels = np.unique(strata)
-    for rnd in range(1, MAX_REMOVAL_ROUNDS + 1):
+    for rnd in range(1, (rounds or MAX_REMOVAL_ROUNDS) + 1):
         acc, _ = domain_accuracy(current, strata)
-        if acc <= chance + 0.10:
+        if rounds is None and acc <= chance + 0.10:
             break
         clf = LogisticRegression(max_iter=2000, C=1.0).fit(current, strata)
         w = clf.coef_ if len(labels) > 2 else clf.coef_.reshape(1, -1)
@@ -120,7 +124,7 @@ def remove_domain(
         pur = style_purity(candidate, style_terms)
         acc_new, _ = domain_accuracy(candidate, strata)
         history.append({"round": rnd, "domain_accuracy": acc_new, "style_purity": pur})
-        if pur0 is not None and pur is not None and pur < pur0 * 0.9:
+        if rounds is None and pur0 is not None and pur is not None and pur < pur0 * 0.9:
             history[-1]["reverted"] = True
             break
         current = candidate
@@ -133,6 +137,7 @@ def remove_domain(
         "style_purity_before": pur0,
         "style_purity_after": pur_final,
         "removal_history": history,
+        "removal_rounds_fixed": rounds,
     }
 
 
@@ -173,8 +178,9 @@ def build_style_space(
     style_terms: list[tuple[str, ...]],
     *,
     dim: int = DIM,
+    domain_rounds: int | None = None,
 ) -> StyleSpace:
-    x, metrics = remove_domain(combined, strata, style_terms)
+    x, metrics = remove_domain(combined, strata, style_terms, rounds=domain_rounds)
     n_comp = int(min(dim, x.shape[0] - 1, x.shape[1]))
     pca = PCA(n_components=n_comp, svd_solver="full", random_state=0)
     z = pca.fit_transform(x)

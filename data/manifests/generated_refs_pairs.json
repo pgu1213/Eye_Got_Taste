@@ -1,0 +1,1522 @@
+[
+ {
+  "id": "pair:g0000",
+  "group_id": "g0000",
+  "genre": "abstract",
+  "a": "g0000a",
+  "b": "g0000b",
+  "diff_axes": [
+   "palette",
+   "composition"
+  ],
+  "diff": {
+   "palette": {
+    "a": "muted sage green",
+    "b": "off-white minimal"
+   },
+   "composition": {
+    "a": "rule of thirds",
+    "b": "vast negative space"
+   }
+  }
+ },
+ {
+  "id": "pair:g0001",
+  "group_id": "g0001",
+  "genre": "interior",
+  "a": "g0001a",
+  "b": "g0001b",
+  "diff_axes": [
+   "composition"
+  ],
+  "diff": {
+   "composition": {
+    "a": "vast negative space",
+    "b": "centered symmetric"
+   }
+  }
+ },
+ {
+  "id": "pair:g0002",
+  "group_id": "g0002",
+  "genre": "game",
+  "a": "g0002a",
+  "b": "g0002b",
+  "diff_axes": [
+   "palette",
+   "light"
+  ],
+  "diff": {
+   "palette": {
+    "a": "sepia vintage",
+    "b": "pastel candy"
+   },
+   "light": {
+    "a": "studio softbox",
+    "b": "volumetric haze"
+   }
+  }
+ },
+ {
+  "id": "pair:g0003",
+  "group_id": "g0003",
+  "genre": "object",
+  "a": "g0003a",
+  "b": "g0003b",
+  "diff_axes": [
+   "light"
+  ],
+  "diff": {
+   "light": {
+    "a": "raking side light",
+    "b": "harsh noon sun"
+   }
+  }
+ },
+ {
+  "id": "pair:g0004",
+  "group_id": "g0004",
+  "genre": "poster",
+  "a": "g0004a",
+  "b": "g0004b",
+  "diff_axes": [
+   "light"
+  ],
+  "diff": {
+   "light": {
+    "a": "soft diffused overcast",
+    "b": "raking side light"
+   }
+  }
+ },
+ {
+  "id": "pair:g0005",
+  "group_id": "g0005",
+  "genre": "texture",
+  "a": "g0005a",
+  "b": "g0005b",
+  "diff_axes": [
+   "composition"
+  ],
+  "diff": {
+   "composition": {
+    "a": "centered symmetric",
+    "b": "vast negative space"
+   }
+  }
+ },
+ {
+  "id": "pair:g0006",
+  "group_id": "g0006",
+  "genre": "form",
+  "a": "g0006a",
+  "b": "g0006b",
+  "diff_axes": [
+   "form",
+   "material"
+  ],
+  "diff": {
+   "form": {
+    "a": "fragmented",
+    "b": "layered planes"
+   },
+   "material": {
+    "a": "velvet fabric",
+    "b": "chrome reflective"
+   }
+  }
+ },
+ {
+  "id": "pair:g0007",
+  "group_id": "g0007",
+  "genre": "light_shadow",
+  "a": "g0007a",
+  "b": "g0007b",
+  "diff_axes": [
+   "form"
+  ],
+  "diff": {
+   "form": {
+    "a": "organic flowing",
+    "b": "asymmetric balance"
+   }
+  }
+ },
+ {
+  "id": "pair:g0008",
+  "group_id": "g0008",
+  "genre": "abstract",
+  "a": "g0008a",
+  "b": "g0008b",
+  "diff_axes": [
+   "light"
+  ],
+  "diff": {
+   "light": {
+    "a": "harsh noon sun",
+    "b": "soft diffused overcast"
+   }
+  }
+ },
+ {
+  "id": "pair:g0009",
+  "group_id": "g0009",
+  "genre": "urban",
+  "a": "g0009a",
+  "b": "g0009b",
+  "diff_axes": [
+   "form",
+   "light"
+  ],
+  "diff": {
+   "form": {
+    "a": "radial",
+    "b": "organic flowing"
+   },
+   "light": {
+    "a": "cool moonlight",
+    "b": "volumetric haze"
+   }
+  }
+ },
+ {
+  "id": "pair:g0010",
+  "group_id": "g0010",
+  "genre": "product_scene",
+  "a": "g0010a",
+  "b": "g0010b",
+  "diff_axes": [
+   "material"
+  ],
+  "diff": {
+   "material": {
+    "a": "rough stone",
+    "b": "raw concrete"
+   }
+  }
+ },
+ {
+  "id": "pair:g0011",
+  "group_id": "g0011",
+  "genre": "architecture",
+  "a": "g0011a",
+  "b": "g0011b",
+  "diff_axes": [
+   "palette"
+  ],
+  "diff": {
+   "palette": {
+    "a": "sepia vintage",
+    "b": "duotone blue orange"
+   }
+  }
+ },
+ {
+  "id": "pair:g0012",
+  "group_id": "g0012",
+  "genre": "abstract",
+  "a": "g0012a",
+  "b": "g0012b",
+  "diff_axes": [
+   "mood"
+  ],
+  "diff": {
+   "mood": {
+    "a": "playful",
+    "b": "cozy"
+   }
+  }
+ },
+ {
+  "id": "pair:g0013",
+  "group_id": "g0013",
+  "genre": "game",
+  "a": "g0013a",
+  "b": "g0013b",
+  "diff_axes": [
+   "rendering"
+  ],
+  "diff": {
+   "rendering": {
+    "a": "flat vector illustration",
+    "b": "paper collage"
+   }
+  }
+ },
+ {
+  "id": "pair:g0014",
+  "group_id": "g0014",
+  "genre": "object",
+  "a": "g0014a",
+  "b": "g0014b",
+  "diff_axes": [
+   "form",
+   "mood"
+  ],
+  "diff": {
+   "form": {
+    "a": "geometric angular",
+    "b": "layered planes"
+   },
+   "mood": {
+    "a": "nostalgic",
+    "b": "futuristic"
+   }
+  }
+ },
+ {
+  "id": "pair:g0015",
+  "group_id": "g0015",
+  "genre": "poster",
+  "a": "g0015a",
+  "b": "g0015b",
+  "diff_axes": [
+   "palette"
+  ],
+  "diff": {
+   "palette": {
+    "a": "muted sage green",
+    "b": "off-white minimal"
+   }
+  }
+ },
+ {
+  "id": "pair:g0016",
+  "group_id": "g0016",
+  "genre": "texture",
+  "a": "g0016a",
+  "b": "g0016b",
+  "diff_axes": [
+   "form"
+  ],
+  "diff": {
+   "form": {
+    "a": "organic flowing",
+    "b": "geometric angular"
+   }
+  }
+ },
+ {
+  "id": "pair:g0017",
+  "group_id": "g0017",
+  "genre": "abstract",
+  "a": "g0017a",
+  "b": "g0017b",
+  "diff_axes": [
+   "material",
+   "composition"
+  ],
+  "diff": {
+   "material": {
+    "a": "matte ceramic",
+    "b": "glossy plastic"
+   },
+   "composition": {
+    "a": "low angle",
+    "b": "flat frontal elevation"
+   }
+  }
+ },
+ {
+  "id": "pair:g0018",
+  "group_id": "g0018",
+  "genre": "light_shadow",
+  "a": "g0018a",
+  "b": "g0018b",
+  "diff_axes": [
+   "mood",
+   "material"
+  ],
+  "diff": {
+   "mood": {
+    "a": "playful",
+    "b": "calm"
+   },
+   "material": {
+    "a": "rough stone",
+    "b": "natural oak wood"
+   }
+  }
+ },
+ {
+  "id": "pair:g0019",
+  "group_id": "g0019",
+  "genre": "nature",
+  "a": "g0019a",
+  "b": "g0019b",
+  "diff_axes": [
+   "light"
+  ],
+  "diff": {
+   "light": {
+    "a": "neon glow",
+    "b": "soft diffused overcast"
+   }
+  }
+ },
+ {
+  "id": "pair:g0020",
+  "group_id": "g0020",
+  "genre": "urban",
+  "a": "g0020a",
+  "b": "g0020b",
+  "diff_axes": [
+   "form"
+  ],
+  "diff": {
+   "form": {
+    "a": "asymmetric balance",
+    "b": "layered planes"
+   }
+  }
+ },
+ {
+  "id": "pair:g0021",
+  "group_id": "g0021",
+  "genre": "product_scene",
+  "a": "g0021a",
+  "b": "g0021b",
+  "diff_axes": [
+   "palette",
+   "light"
+  ],
+  "diff": {
+   "palette": {
+    "a": "earthy terracotta",
+    "b": "off-white minimal"
+   },
+   "light": {
+    "a": "low key dramatic",
+    "b": "soft diffused overcast"
+   }
+  }
+ },
+ {
+  "id": "pair:g0022",
+  "group_id": "g0022",
+  "genre": "abstract",
+  "a": "g0022a",
+  "b": "g0022b",
+  "diff_axes": [
+   "form",
+   "rendering"
+  ],
+  "diff": {
+   "form": {
+    "a": "radial",
+    "b": "geometric angular"
+   },
+   "rendering": {
+    "a": "low poly",
+    "b": "clay render"
+   }
+  }
+ },
+ {
+  "id": "pair:g0023",
+  "group_id": "g0023",
+  "genre": "interior",
+  "a": "g0023a",
+  "b": "g0023b",
+  "diff_axes": [
+   "mood"
+  ],
+  "diff": {
+   "mood": {
+    "a": "futuristic",
+    "b": "mysterious"
+   }
+  }
+ },
+ {
+  "id": "pair:g0024",
+  "group_id": "g0024",
+  "genre": "game",
+  "a": "g0024a",
+  "b": "g0024b",
+  "diff_axes": [
+   "rendering",
+   "light"
+  ],
+  "diff": {
+   "rendering": {
+    "a": "clay render",
+    "b": "risograph print"
+   },
+   "light": {
+    "a": "raking side light",
+    "b": "low key dramatic"
+   }
+  }
+ },
+ {
+  "id": "pair:g0025",
+  "group_id": "g0025",
+  "genre": "object",
+  "a": "g0025a",
+  "b": "g0025b",
+  "diff_axes": [
+   "composition",
+   "palette"
+  ],
+  "diff": {
+   "composition": {
+    "a": "macro close-up",
+    "b": "dense repeating pattern"
+   },
+   "palette": {
+    "a": "sepia vintage",
+    "b": "pastel candy"
+   }
+  }
+ },
+ {
+  "id": "pair:g0026",
+  "group_id": "g0026",
+  "genre": "abstract",
+  "a": "g0026a",
+  "b": "g0026b",
+  "diff_axes": [
+   "composition"
+  ],
+  "diff": {
+   "composition": {
+    "a": "low angle",
+    "b": "macro close-up"
+   }
+  }
+ },
+ {
+  "id": "pair:g0027",
+  "group_id": "g0027",
+  "genre": "texture",
+  "a": "g0027a",
+  "b": "g0027b",
+  "diff_axes": [
+   "composition",
+   "rendering"
+  ],
+  "diff": {
+   "composition": {
+    "a": "centered symmetric",
+    "b": "rule of thirds"
+   },
+   "rendering": {
+    "a": "3D render",
+    "b": "watercolor wash"
+   }
+  }
+ },
+ {
+  "id": "pair:g0028",
+  "group_id": "g0028",
+  "genre": "form",
+  "a": "g0028a",
+  "b": "g0028b",
+  "diff_axes": [
+   "composition",
+   "mood"
+  ],
+  "diff": {
+   "composition": {
+    "a": "macro close-up",
+    "b": "centered symmetric"
+   },
+   "mood": {
+    "a": "austere",
+    "b": "calm"
+   }
+  }
+ },
+ {
+  "id": "pair:g0029",
+  "group_id": "g0029",
+  "genre": "light_shadow",
+  "a": "g0029a",
+  "b": "g0029b",
+  "diff_axes": [
+   "composition"
+  ],
+  "diff": {
+   "composition": {
+    "a": "rule of thirds",
+    "b": "centered symmetric"
+   }
+  }
+ },
+ {
+  "id": "pair:g0030",
+  "group_id": "g0030",
+  "genre": "abstract",
+  "a": "g0030a",
+  "b": "g0030b",
+  "diff_axes": [
+   "palette",
+   "light"
+  ],
+  "diff": {
+   "palette": {
+    "a": "sepia vintage",
+    "b": "deep jewel tones"
+   },
+   "light": {
+    "a": "studio softbox",
+    "b": "harsh noon sun"
+   }
+  }
+ },
+ {
+  "id": "pair:g0031",
+  "group_id": "g0031",
+  "genre": "urban",
+  "a": "g0031a",
+  "b": "g0031b",
+  "diff_axes": [
+   "composition"
+  ],
+  "diff": {
+   "composition": {
+    "a": "low angle",
+    "b": "rule of thirds"
+   }
+  }
+ },
+ {
+  "id": "pair:g0032",
+  "group_id": "g0032",
+  "genre": "product_scene",
+  "a": "g0032a",
+  "b": "g0032b",
+  "diff_axes": [
+   "palette"
+  ],
+  "diff": {
+   "palette": {
+    "a": "monochrome warm grey",
+    "b": "deep jewel tones"
+   }
+  }
+ },
+ {
+  "id": "pair:g0033",
+  "group_id": "g0033",
+  "genre": "architecture",
+  "a": "g0033a",
+  "b": "g0033b",
+  "diff_axes": [
+   "form"
+  ],
+  "diff": {
+   "form": {
+    "a": "radial",
+    "b": "organic flowing"
+   }
+  }
+ },
+ {
+  "id": "pair:g0034",
+  "group_id": "g0034",
+  "genre": "abstract",
+  "a": "g0034a",
+  "b": "g0034b",
+  "diff_axes": [
+   "rendering",
+   "mood"
+  ],
+  "diff": {
+   "rendering": {
+    "a": "low poly",
+    "b": "film grain analog"
+   },
+   "mood": {
+    "a": "calm",
+    "b": "energetic"
+   }
+  }
+ },
+ {
+  "id": "pair:g0035",
+  "group_id": "g0035",
+  "genre": "game",
+  "a": "g0035a",
+  "b": "g0035b",
+  "diff_axes": [
+   "mood"
+  ],
+  "diff": {
+   "mood": {
+    "a": "energetic",
+    "b": "futuristic"
+   }
+  }
+ },
+ {
+  "id": "pair:g0036",
+  "group_id": "g0036",
+  "genre": "object",
+  "a": "g0036a",
+  "b": "g0036b",
+  "diff_axes": [
+   "light"
+  ],
+  "diff": {
+   "light": {
+    "a": "raking side light",
+    "b": "cool moonlight"
+   }
+  }
+ },
+ {
+  "id": "pair:g0037",
+  "group_id": "g0037",
+  "genre": "poster",
+  "a": "g0037a",
+  "b": "g0037b",
+  "diff_axes": [
+   "form"
+  ],
+  "diff": {
+   "form": {
+    "a": "organic flowing",
+    "b": "heavy monolithic"
+   }
+  }
+ },
+ {
+  "id": "pair:g0038",
+  "group_id": "g0038",
+  "genre": "texture",
+  "a": "g0038a",
+  "b": "g0038b",
+  "diff_axes": [
+   "rendering"
+  ],
+  "diff": {
+   "rendering": {
+    "a": "pixel art",
+    "b": "3D render"
+   }
+  }
+ },
+ {
+  "id": "pair:g0039",
+  "group_id": "g0039",
+  "genre": "abstract",
+  "a": "g0039a",
+  "b": "g0039b",
+  "diff_axes": [
+   "composition"
+  ],
+  "diff": {
+   "composition": {
+    "a": "dense repeating pattern",
+    "b": "top-down flat lay"
+   }
+  }
+ },
+ {
+  "id": "pair:g0040",
+  "group_id": "g0040",
+  "genre": "light_shadow",
+  "a": "g0040a",
+  "b": "g0040b",
+  "diff_axes": [
+   "material"
+  ],
+  "diff": {
+   "material": {
+    "a": "velvet fabric",
+    "b": "brushed aluminum"
+   }
+  }
+ },
+ {
+  "id": "pair:g0041",
+  "group_id": "g0041",
+  "genre": "nature",
+  "a": "g0041a",
+  "b": "g0041b",
+  "diff_axes": [
+   "rendering",
+   "material"
+  ],
+  "diff": {
+   "rendering": {
+    "a": "photographic",
+    "b": "film grain analog"
+   },
+   "material": {
+    "a": "glossy plastic",
+    "b": "raw concrete"
+   }
+  }
+ },
+ {
+  "id": "pair:g0042",
+  "group_id": "g0042",
+  "genre": "urban",
+  "a": "g0042a",
+  "b": "g0042b",
+  "diff_axes": [
+   "composition"
+  ],
+  "diff": {
+   "composition": {
+    "a": "rule of thirds",
+    "b": "top-down flat lay"
+   }
+  }
+ },
+ {
+  "id": "pair:g0043",
+  "group_id": "g0043",
+  "genre": "product_scene",
+  "a": "g0043a",
+  "b": "g0043b",
+  "diff_axes": [
+   "material"
+  ],
+  "diff": {
+   "material": {
+    "a": "terracotta clay",
+    "b": "chrome reflective"
+   }
+  }
+ },
+ {
+  "id": "pair:g0044",
+  "group_id": "g0044",
+  "genre": "abstract",
+  "a": "g0044a",
+  "b": "g0044b",
+  "diff_axes": [
+   "composition"
+  ],
+  "diff": {
+   "composition": {
+    "a": "macro close-up",
+    "b": "top-down flat lay"
+   }
+  }
+ },
+ {
+  "id": "pair:g0045",
+  "group_id": "g0045",
+  "genre": "interior",
+  "a": "g0045a",
+  "b": "g0045b",
+  "diff_axes": [
+   "palette"
+  ],
+  "diff": {
+   "palette": {
+    "a": "saturated primaries",
+    "b": "earthy terracotta"
+   }
+  }
+ },
+ {
+  "id": "pair:g0046",
+  "group_id": "g0046",
+  "genre": "game",
+  "a": "g0046a",
+  "b": "g0046b",
+  "diff_axes": [
+   "material"
+  ],
+  "diff": {
+   "material": {
+    "a": "rough stone",
+    "b": "chrome reflective"
+   }
+  }
+ },
+ {
+  "id": "pair:g0047",
+  "group_id": "g0047",
+  "genre": "object",
+  "a": "g0047a",
+  "b": "g0047b",
+  "diff_axes": [
+   "rendering"
+  ],
+  "diff": {
+   "rendering": {
+    "a": "clay render",
+    "b": "low poly"
+   }
+  }
+ },
+ {
+  "id": "pair:g0048",
+  "group_id": "g0048",
+  "genre": "poster",
+  "a": "g0048a",
+  "b": "g0048b",
+  "diff_axes": [
+   "light",
+   "palette"
+  ],
+  "diff": {
+   "light": {
+    "a": "strong backlight rim",
+    "b": "raking side light"
+   },
+   "palette": {
+    "a": "pastel candy",
+    "b": "earthy terracotta"
+   }
+  }
+ },
+ {
+  "id": "pair:g0049",
+  "group_id": "g0049",
+  "genre": "abstract",
+  "a": "g0049a",
+  "b": "g0049b",
+  "diff_axes": [
+   "rendering"
+  ],
+  "diff": {
+   "rendering": {
+    "a": "risograph print",
+    "b": "film grain analog"
+   }
+  }
+ },
+ {
+  "id": "pair:g0050",
+  "group_id": "g0050",
+  "genre": "form",
+  "a": "g0050a",
+  "b": "g0050b",
+  "diff_axes": [
+   "light"
+  ],
+  "diff": {
+   "light": {
+    "a": "golden hour warm",
+    "b": "volumetric haze"
+   }
+  }
+ },
+ {
+  "id": "pair:g0051",
+  "group_id": "g0051",
+  "genre": "light_shadow",
+  "a": "g0051a",
+  "b": "g0051b",
+  "diff_axes": [
+   "composition"
+  ],
+  "diff": {
+   "composition": {
+    "a": "flat frontal elevation",
+    "b": "rule of thirds"
+   }
+  }
+ },
+ {
+  "id": "pair:g0052",
+  "group_id": "g0052",
+  "genre": "nature",
+  "a": "g0052a",
+  "b": "g0052b",
+  "diff_axes": [
+   "composition",
+   "palette"
+  ],
+  "diff": {
+   "composition": {
+    "a": "flat frontal elevation",
+    "b": "rule of thirds"
+   },
+   "palette": {
+    "a": "neon magenta cyan",
+    "b": "black and white high contrast"
+   }
+  }
+ },
+ {
+  "id": "pair:g0053",
+  "group_id": "g0053",
+  "genre": "abstract",
+  "a": "g0053a",
+  "b": "g0053b",
+  "diff_axes": [
+   "material"
+  ],
+  "diff": {
+   "material": {
+    "a": "terracotta clay",
+    "b": "chrome reflective"
+   }
+  }
+ },
+ {
+  "id": "pair:g0054",
+  "group_id": "g0054",
+  "genre": "product_scene",
+  "a": "g0054a",
+  "b": "g0054b",
+  "diff_axes": [
+   "material"
+  ],
+  "diff": {
+   "material": {
+    "a": "brushed aluminum",
+    "b": "recycled paper"
+   }
+  }
+ },
+ {
+  "id": "pair:g0055",
+  "group_id": "g0055",
+  "genre": "architecture",
+  "a": "g0055a",
+  "b": "g0055b",
+  "diff_axes": [
+   "light",
+   "palette"
+  ],
+  "diff": {
+   "light": {
+    "a": "raking side light",
+    "b": "strong backlight rim"
+   },
+   "palette": {
+    "a": "pastel candy",
+    "b": "saturated primaries"
+   }
+  }
+ },
+ {
+  "id": "pair:g0056",
+  "group_id": "g0056",
+  "genre": "interior",
+  "a": "g0056a",
+  "b": "g0056b",
+  "diff_axes": [
+   "light"
+  ],
+  "diff": {
+   "light": {
+    "a": "raking side light",
+    "b": "harsh noon sun"
+   }
+  }
+ },
+ {
+  "id": "pair:g0057",
+  "group_id": "g0057",
+  "genre": "abstract",
+  "a": "g0057a",
+  "b": "g0057b",
+  "diff_axes": [
+   "material"
+  ],
+  "diff": {
+   "material": {
+    "a": "chrome reflective",
+    "b": "glossy plastic"
+   }
+  }
+ },
+ {
+  "id": "pair:g0058",
+  "group_id": "g0058",
+  "genre": "abstract",
+  "a": "g0058a",
+  "b": "g0058b",
+  "diff_axes": [
+   "mood",
+   "rendering"
+  ],
+  "diff": {
+   "mood": {
+    "a": "mysterious",
+    "b": "cozy"
+   },
+   "rendering": {
+    "a": "risograph print",
+    "b": "flat vector illustration"
+   }
+  }
+ },
+ {
+  "id": "pair:g0059",
+  "group_id": "g0059",
+  "genre": "abstract",
+  "a": "g0059a",
+  "b": "g0059b",
+  "diff_axes": [
+   "mood"
+  ],
+  "diff": {
+   "mood": {
+    "a": "playful",
+    "b": "nostalgic"
+   }
+  }
+ },
+ {
+  "id": "pair:g0060",
+  "group_id": "g0060",
+  "genre": "abstract",
+  "a": "g0060a",
+  "b": "g0060b",
+  "diff_axes": [
+   "composition"
+  ],
+  "diff": {
+   "composition": {
+    "a": "centered symmetric",
+    "b": "dynamic diagonal"
+   }
+  }
+ },
+ {
+  "id": "pair:g0061",
+  "group_id": "g0061",
+  "genre": "form",
+  "a": "g0061a",
+  "b": "g0061b",
+  "diff_axes": [
+   "form",
+   "composition"
+  ],
+  "diff": {
+   "form": {
+    "a": "fragmented",
+    "b": "thin linear"
+   },
+   "composition": {
+    "a": "dynamic diagonal",
+    "b": "top-down flat lay"
+   }
+  }
+ },
+ {
+  "id": "pair:g0062",
+  "group_id": "g0062",
+  "genre": "abstract",
+  "a": "g0062a",
+  "b": "g0062b",
+  "diff_axes": [
+   "mood",
+   "rendering"
+  ],
+  "diff": {
+   "mood": {
+    "a": "cozy",
+    "b": "austere"
+   },
+   "rendering": {
+    "a": "3D render",
+    "b": "photographic"
+   }
+  }
+ },
+ {
+  "id": "pair:g0063",
+  "group_id": "g0063",
+  "genre": "abstract",
+  "a": "g0063a",
+  "b": "g0063b",
+  "diff_axes": [
+   "composition"
+  ],
+  "diff": {
+   "composition": {
+    "a": "dense repeating pattern",
+    "b": "low angle"
+   }
+  }
+ },
+ {
+  "id": "pair:g0064",
+  "group_id": "g0064",
+  "genre": "urban",
+  "a": "g0064a",
+  "b": "g0064b",
+  "diff_axes": [
+   "mood",
+   "palette"
+  ],
+  "diff": {
+   "mood": {
+    "a": "calm",
+    "b": "mysterious"
+   },
+   "palette": {
+    "a": "muted sage green",
+    "b": "earthy terracotta"
+   }
+  }
+ },
+ {
+  "id": "pair:g0065",
+  "group_id": "g0065",
+  "genre": "abstract",
+  "a": "g0065a",
+  "b": "g0065b",
+  "diff_axes": [
+   "material"
+  ],
+  "diff": {
+   "material": {
+    "a": "recycled paper",
+    "b": "chrome reflective"
+   }
+  }
+ },
+ {
+  "id": "pair:g0066",
+  "group_id": "g0066",
+  "genre": "architecture",
+  "a": "g0066a",
+  "b": "g0066b",
+  "diff_axes": [
+   "material",
+   "form"
+  ],
+  "diff": {
+   "material": {
+    "a": "matte ceramic",
+    "b": "recycled paper"
+   },
+   "form": {
+    "a": "asymmetric balance",
+    "b": "heavy monolithic"
+   }
+  }
+ },
+ {
+  "id": "pair:g0067",
+  "group_id": "g0067",
+  "genre": "interior",
+  "a": "g0067a",
+  "b": "g0067b",
+  "diff_axes": [
+   "mood"
+  ],
+  "diff": {
+   "mood": {
+    "a": "calm",
+    "b": "energetic"
+   }
+  }
+ },
+ {
+  "id": "pair:g0068",
+  "group_id": "g0068",
+  "genre": "game",
+  "a": "g0068a",
+  "b": "g0068b",
+  "diff_axes": [
+   "palette",
+   "composition"
+  ],
+  "diff": {
+   "palette": {
+    "a": "saturated primaries",
+    "b": "sepia vintage"
+   },
+   "composition": {
+    "a": "vast negative space",
+    "b": "flat frontal elevation"
+   }
+  }
+ },
+ {
+  "id": "pair:g0069",
+  "group_id": "g0069",
+  "genre": "abstract",
+  "a": "g0069a",
+  "b": "g0069b",
+  "diff_axes": [
+   "rendering"
+  ],
+  "diff": {
+   "rendering": {
+    "a": "photographic",
+    "b": "risograph print"
+   }
+  }
+ },
+ {
+  "id": "pair:g0070",
+  "group_id": "g0070",
+  "genre": "abstract",
+  "a": "g0070a",
+  "b": "g0070b",
+  "diff_axes": [
+   "palette",
+   "light"
+  ],
+  "diff": {
+   "palette": {
+    "a": "deep jewel tones",
+    "b": "earthy terracotta"
+   },
+   "light": {
+    "a": "strong backlight rim",
+    "b": "low key dramatic"
+   }
+  }
+ },
+ {
+  "id": "pair:g0071",
+  "group_id": "g0071",
+  "genre": "texture",
+  "a": "g0071a",
+  "b": "g0071b",
+  "diff_axes": [
+   "material",
+   "composition"
+  ],
+  "diff": {
+   "material": {
+    "a": "raw concrete",
+    "b": "natural oak wood"
+   },
+   "composition": {
+    "a": "rule of thirds",
+    "b": "isometric view"
+   }
+  }
+ },
+ {
+  "id": "pair:g0072",
+  "group_id": "g0072",
+  "genre": "form",
+  "a": "g0072a",
+  "b": "g0072b",
+  "diff_axes": [
+   "palette",
+   "light"
+  ],
+  "diff": {
+   "palette": {
+    "a": "desaturated cool blue",
+    "b": "off-white minimal"
+   },
+   "light": {
+    "a": "soft diffused overcast",
+    "b": "low key dramatic"
+   }
+  }
+ },
+ {
+  "id": "pair:g0073",
+  "group_id": "g0073",
+  "genre": "abstract",
+  "a": "g0073a",
+  "b": "g0073b",
+  "diff_axes": [
+   "composition"
+  ],
+  "diff": {
+   "composition": {
+    "a": "isometric view",
+    "b": "vast negative space"
+   }
+  }
+ },
+ {
+  "id": "pair:g0074",
+  "group_id": "g0074",
+  "genre": "nature",
+  "a": "g0074a",
+  "b": "g0074b",
+  "diff_axes": [
+   "rendering",
+   "light"
+  ],
+  "diff": {
+   "rendering": {
+    "a": "photographic",
+    "b": "film grain analog"
+   },
+   "light": {
+    "a": "studio softbox",
+    "b": "harsh noon sun"
+   }
+  }
+ },
+ {
+  "id": "pair:g0075",
+  "group_id": "g0075",
+  "genre": "urban",
+  "a": "g0075a",
+  "b": "g0075b",
+  "diff_axes": [
+   "mood",
+   "palette"
+  ],
+  "diff": {
+   "mood": {
+    "a": "calm",
+    "b": "cozy"
+   },
+   "palette": {
+    "a": "sepia vintage",
+    "b": "neon magenta cyan"
+   }
+  }
+ },
+ {
+  "id": "pair:g0076",
+  "group_id": "g0076",
+  "genre": "product_scene",
+  "a": "g0076a",
+  "b": "g0076b",
+  "diff_axes": [
+   "form"
+  ],
+  "diff": {
+   "form": {
+    "a": "fragmented",
+    "b": "thin linear"
+   }
+  }
+ },
+ {
+  "id": "pair:g0077",
+  "group_id": "g0077",
+  "genre": "architecture",
+  "a": "g0077a",
+  "b": "g0077b",
+  "diff_axes": [
+   "palette"
+  ],
+  "diff": {
+   "palette": {
+    "a": "deep jewel tones",
+    "b": "monochrome warm grey"
+   }
+  }
+ },
+ {
+  "id": "pair:g0078",
+  "group_id": "g0078",
+  "genre": "abstract",
+  "a": "g0078a",
+  "b": "g0078b",
+  "diff_axes": [
+   "material"
+  ],
+  "diff": {
+   "material": {
+    "a": "chrome reflective",
+    "b": "recycled paper"
+   }
+  }
+ },
+ {
+  "id": "pair:g0079",
+  "group_id": "g0079",
+  "genre": "game",
+  "a": "g0079a",
+  "b": "g0079b",
+  "diff_axes": [
+   "material",
+   "composition"
+  ],
+  "diff": {
+   "material": {
+    "a": "natural oak wood",
+    "b": "rough stone"
+   },
+   "composition": {
+    "a": "dense repeating pattern",
+    "b": "top-down flat lay"
+   }
+  }
+ },
+ {
+  "id": "pair:g0080",
+  "group_id": "g0080",
+  "genre": "abstract",
+  "a": "g0080a",
+  "b": "g0080b",
+  "diff_axes": [
+   "material"
+  ],
+  "diff": {
+   "material": {
+    "a": "raw concrete",
+    "b": "frosted glass"
+   }
+  }
+ },
+ {
+  "id": "pair:g0081",
+  "group_id": "g0081",
+  "genre": "abstract",
+  "a": "g0081a",
+  "b": "g0081b",
+  "diff_axes": [
+   "form"
+  ],
+  "diff": {
+   "form": {
+    "a": "geometric angular",
+    "b": "layered planes"
+   }
+  }
+ },
+ {
+  "id": "pair:g0082",
+  "group_id": "g0082",
+  "genre": "texture",
+  "a": "g0082a",
+  "b": "g0082b",
+  "diff_axes": [
+   "palette"
+  ],
+  "diff": {
+   "palette": {
+    "a": "monochrome warm grey",
+    "b": "black and white high contrast"
+   }
+  }
+ },
+ {
+  "id": "pair:g0083",
+  "group_id": "g0083",
+  "genre": "form",
+  "a": "g0083a",
+  "b": "g0083b",
+  "diff_axes": [
+   "mood"
+  ],
+  "diff": {
+   "mood": {
+    "a": "futuristic",
+    "b": "calm"
+   }
+  }
+ },
+ {
+  "id": "pair:g0084",
+  "group_id": "g0084",
+  "genre": "light_shadow",
+  "a": "g0084a",
+  "b": "g0084b",
+  "diff_axes": [
+   "palette",
+   "form"
+  ],
+  "diff": {
+   "palette": {
+    "a": "neon magenta cyan",
+    "b": "desaturated cool blue"
+   },
+   "form": {
+    "a": "radial",
+    "b": "heavy monolithic"
+   }
+  }
+ }
+]

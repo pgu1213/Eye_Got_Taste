@@ -155,6 +155,9 @@ def assemble(
             problems.append(f"{r['id']}: 이미지 파일 sha256이 장부와 다름")
             continue
         ref = {k: r[k] for k in REFERENCE_FIELDS}
+        for k in ("ai_generated", "provenance"):  # KB 0.5.0 AI 생성 이미지 표시
+            if k in r:
+                ref[k] = r[k]
         ref["rights"] = {
             "license": row["license"],
             "storable": bool(row["storable"]),

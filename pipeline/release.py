@@ -92,6 +92,72 @@ def _save_webp(img: Image.Image, path: Path, width: int) -> None:
     path.write_bytes(buf.getvalue())
 
 
+# KB 0.5.0: AI 생성 이미지의 비교 쌍. 바뀐 축마다 그 축에 해당하는 측정 특징 후보
+GENERATED_PAIRS = Path(__file__).resolve().parent.parent / "data" / "manifests" / "generated_refs_pairs.json"
+AXIS_ATTRIBUTES: dict[str, tuple[str, ...]] = {
+    "palette": ("attr.color.lightness", "attr.color.chroma", "attr.color.warmth", "attr.color.hue_spread", "attr.color.contrast", "attr.color.palette_size"),
+    "composition": ("attr.space.emptiness", "attr.composition.symmetry", "attr.form.density"),
+    "light": ("attr.color.lightness", "attr.color.contrast"),
+    "material": ("attr.texture.grain", "attr.form.coarseness"),
+    "form": ("attr.form.straightness", "attr.form.coarseness", "attr.form.density"),
+    "mood": ("attr.color.warmth", "attr.color.chroma", "attr.color.lightness"),
+    "rendering": ("attr.texture.grain", "attr.form.coarseness", "attr.color.contrast"),
+}
+
+
+def generated_pairs(
+    ids: list[str],
+    measured: Any,
+    attrs: Any,
+    attr_ids: list[str],
+    style: Any,
+    directions: Any,
+    eligible: list[str],
+    path: Path = GENERATED_PAIRS,
+) -> list[dict[str, Any]]:
+    """생성 쌍(a, b)마다 바뀐 축의 측정 특징 중 표준화 차이(|a−b|/전체 표준편차)가 가장 큰 것을 속성으로 붙인다."""
+    if not path.exists():
+        return []
+    pos = {rid: i for i, rid in enumerate(ids)}
+    sd = np.nanstd(measured, axis=0)
+    sd[sd == 0] = 1.0
+    out: list[dict[str, Any]] = []
+    for g in json.loads(path.read_text(encoding="utf-8")):
+        a, b = f"generated:{g['a']}", f"generated:{g['b']}"
+        if a not in pos or b not in pos:
+            continue
+        ia, ib = pos[a], pos[b]
+        cands = [x for ax in g["diff_axes"] for x in AXIS_ATTRIBUTES.get(ax, ()) if x in eligible]
+        cands = [x for x in dict.fromkeys(cands) if x in MEASURED_ATTRIBUTES]
+        if not cands:
+            continue
+        z = {x: abs(measured[ia, MEASURED_ATTRIBUTES.index(x)] - measured[ib, MEASURED_ATTRIBUTES.index(x)]) / sd[MEASURED_ATTRIBUTES.index(x)] for x in cands}
+        attr = max(cands, key=lambda x: (z[x], x))
+        k = attr_ids.index(attr)
+        d = directions[k]
+        s = style[[ia, ib]].copy()
+        nd = np.linalg.norm(d)
+        if nd > 0:
+            u = d / nd
+            s = s - np.outer(s @ u, u)
+        s = s / np.maximum(np.linalg.norm(s, axis=1, keepdims=True), 1e-12)
+        out.append(
+            {
+                "id": f"pair:generated:{g['group_id']}",
+                "a": a,
+                "b": b,
+                "attribute": attr,
+                "delta": round(float(abs(attrs[ia, k] - attrs[ib, k])), 6),
+                "style_distance": round(float(1.0 - s[0] @ s[1]), 6),
+                "tier": "M",
+                "level": "generated",
+                "z": round(float(z[attr]), 6),
+                "diff_axes": list(g["diff_axes"]),
+            }
+        )
+    return out
+
+
 def attribute_columns(kb: KnowledgeBase) -> list[dict[str, Any]]:
     """attributes.npy의 열: 계측 12개, 모델 합의 속성, 감상 개념 순서."""
     cmap = kb.concept_map()
@@ -158,7 +224,8 @@ def build_release(inputs: ReleaseInputs, out_dir: Path, *, run_check: bool = Tru
 
     # ---- 스타일 공간 ---------------------------------------------------
     style_terms = [tuple(r.get("institution_terms", {}).get("style", [])) for r in refs]
-    space = build_style_space(combine(blocks), strata, style_terms)
+    domain_rounds = (inputs.build.get("args") or {}).get("domain_rounds")
+    space = build_style_space(combine(blocks), strata, style_terms, domain_rounds=domain_rounds)
     style = space.style
     sim = space.sim
     directions, r2s = attribute_directions(style, attrs)
@@ -306,6 +373,8 @@ def build_release(inputs: ReleaseInputs, out_dir: Path, *, run_check: bool = Tru
     pairs, pair_report = make_pairs(
         ids, attrs, attr_ids, attr_tiers, measured_cols, style, directions, eligible
     )
+    gen = generated_pairs(ids, measured, attrs, attr_ids, style, directions, eligible)
+    pairs.extend(gen)
     chips = make_chips(ids, attrs, attr_ids, chip_texts)
     seeds = make_seeds(ids, list(strata), sim)
 
@@ -318,6 +387,7 @@ def build_release(inputs: ReleaseInputs, out_dir: Path, *, run_check: bool = Tru
     metrics["attribute_r2"] = {t["id"]: t["r2"] for t in tiers_out}
     metrics["model_spearman"] = spearman
     metrics["pairs_by_attribute"] = pair_report
+    metrics["generated_pairs"] = len(gen)
     metrics["counts"] = {
         "references": n,
         "reviewed_styles": sum(1 for c in concepts_out if c["kind"] == "style" and c["status"] == "reviewed"),

@@ -7,6 +7,8 @@
   AI 분석 불가로 적는다(2026-12-09 확인). 그래서 임베딩과 릴리스에 들어가지 않는다.
 - MIT, Apache-2.0 (KB 0.4.0 화면 참조): 오픈 소스 디자인 시스템 코드로 우리가 직접 그린 화면.
   저장, 표시, AI 분석 모두 가능. 저작권 고지를 남겨야 하므로 표기 필수로 다룬다.
+- AI-generated (KB 0.5.0): 우리가 Codex(OpenAI 이미지 생성)로 만든 추상 이미지. 저장, 표시, AI 분석 모두 가능하고
+  저작자 표시는 없다. 행마다 ai_generated=true와 provenance를 남겨 수집 이미지와 구분한다.
 그 밖의 라이선스(GPL, GFDL만, FAL, 비상업 등)는 받지 않는다.
 """
 
@@ -16,6 +18,7 @@ import re
 from typing import Any
 
 UNSPLASH = "Unsplash"
+AI_GENERATED = "AI-generated"
 CODE_LICENSES = {"MIT": "https://opensource.org/license/mit", "Apache-2.0": "https://www.apache.org/licenses/LICENSE-2.0"}
 _CC = re.compile(r"^CC (BY|BY-SA) (\d\.\d)(?: ([A-Za-z]{2,3}))?$")
 _CC_CODE = re.compile(r"^cc-(by|by-sa)-(\d\.\d)(?:-([a-z]{2,3}))?$")
@@ -42,7 +45,7 @@ def normalize_commons(short_name: str | None, code: str | None) -> str | None:
 
 
 def is_allowed(license_name: str) -> bool:
-    return license_name in {"CC0", "PD", UNSPLASH} | set(CODE_LICENSES) or bool(_CC.match(license_name))
+    return license_name in {"CC0", "PD", UNSPLASH, AI_GENERATED} | set(CODE_LICENSES) or bool(_CC.match(license_name))
 
 
 def attribution_required(license_name: str) -> bool:

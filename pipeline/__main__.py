@@ -47,6 +47,8 @@ def main(argv: list[str] | None = None) -> int:
     p_rs.add_argument("--lane", choices=["modern", "style", "ui"], default="modern", help="style: 양식 보강, ui: 화면")
     p_cs = sub.add_parser("collect-styles", help="양식 용어 기준 미술관 이미지 보강 (KB 0.3.0)")
     p_cs.add_argument("--offline", action="store_true")
+    p_cg = sub.add_parser("collect-generated", help="Codex로 만든 추상 이미지(generated_refs.jsonl)를 수집 목록에 넣기 (KB 0.5.0)")
+    p_cg.add_argument("--images", required=True, help="generated-refs 압축을 푼 폴더 (g0000a_960.webp 등)")
     p_cu = sub.add_parser("capture-ui", help="디자인 시스템 화면과 WebSight 표본을 Chromium으로 찍기 (KB 0.4.0)")
     p_cu.add_argument("--offline", action="store_true", help="WebSight는 저장된 행만 사용")
     p_cu.add_argument("--no-websight", action="store_true")
@@ -66,9 +68,10 @@ def main(argv: list[str] | None = None) -> int:
     p_re.add_argument("--version", required=True)
     p_re.add_argument("--style-space", default="auto", choices=["auto", "csd+siglip2", "siglip2-only"])
     p_re.add_argument("--out", default=None)
+    p_re.add_argument("--domain-rounds", type=int, default=None, help="갈래 방향 제거 횟수를 고정 (기본: 자동)")
     args = ap.parse_args(argv)
 
-    if args.cmd in {"source-types", "collect", "collect-modern", "collect-styles", "capture-ui", "collect-ui", "review-sheets", "restore-images", "verify-rights", "styles", "embed", "release"}:
+    if args.cmd in {"source-types", "collect", "collect-modern", "collect-styles", "collect-generated", "capture-ui", "collect-ui", "review-sheets", "restore-images", "verify-rights", "styles", "embed", "release"}:
         return _data_lane(args)
 
     if args.cmd == "fixture":
@@ -184,6 +187,12 @@ def _data_lane(args: argparse.Namespace) -> int:
         if short:
             print(f"양식별 모자람: {short}")
         return 0 if rep["checks"]["ok"] and not short else 1
+    if args.cmd == "collect-generated":
+        from pipeline.generated_lane import collect_generated
+
+        rep = collect_generated(Path(args.images))
+        print(dump(rep))
+        return 0
     if args.cmd == "capture-ui":
         from pipeline.ui_lane import capture
 
@@ -270,7 +279,10 @@ def _data_lane(args: argparse.Namespace) -> int:
         from pipeline.release_inputs import assemble
 
         out = Path(args.out or f"data/release/{args.version}")
-        inputs = assemble({"version": args.version, "style_space": args.style_space})
+        rel_args = {"version": args.version, "style_space": args.style_space}
+        if args.domain_rounds is not None:
+            rel_args["domain_rounds"] = args.domain_rounds
+        inputs = assemble(rel_args)
         inputs.created_at = dt.datetime.now(dt.UTC).isoformat(timespec="seconds")
         m = build_release(inputs, out)
         c = m["metrics"]["counts"]
