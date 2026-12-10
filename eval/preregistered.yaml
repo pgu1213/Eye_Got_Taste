@@ -80,6 +80,21 @@ criteria:
     command: uv run python -m eval.simulator
     threshold: ">= 0.80"
     status: provisional
+  - id: sim.kinds_auc
+    description: 가상 사용자 다섯 유형(region, attribute, graded, scale, fickle) 평균에서, 평가 30개 시점 안 본 이미지 AUC가 무작위로 보여 준 경우보다 높음
+    command: uv run python -m eval.simulator.kinds data/release/<버전> --users 40
+    threshold: "엔진−무작위 AUC 평균 >= 0.05"
+    status: provisional
+  - id: sim.kinds_no_worse
+    description: 어느 유형에서도 엔진 AUC가 무작위보다 확실히 나쁘지 않음
+    command: uv run python -m eval.simulator.kinds data/release/<버전> --users 40
+    threshold: "유형마다 엔진−무작위 AUC 95% 구간 상한 >= 0"
+    status: provisional
+  - id: sim.kinds_hits
+    description: 평가 30개 동안 보여 준 이미지 중 좋아하는 이미지 수가 무작위의 1.5배 이상 (다섯 유형 평균)
+    command: uv run python -m eval.simulator.kinds data/release/<버전> --users 40
+    threshold: ">= 1.5x random"
+    status: provisional
   - id: guide.validators
     description: 가상 프로필 50개에서 V1~V6 통과율
     command: uv run pytest tests/guide/test_profiles.py
@@ -135,3 +150,8 @@ changes:
     old: "0.25 (릴리스 0.1.0에서 고른 값)"
     new: "0.35 (릴리스 0.2.0에서 고른 값)"
     reason: "릴리스 0.2.0은 현대 이미지 243장이 더해지고 갈래 방향 제거가 실제로 적용돼 양식 공간이 바뀜. 같은 fit 주기에서 가상 사용자 83명(씨앗 1, 2)으로 다시 잼. 0.25는 무작위 대비 56.2%지만 섞임 0.040, 두 영역 40개 안 0.83(95% 구간 0.72~0.94)으로 두 기준에 아슬아슬함. 0.35는 56.2%(구간 44~62%), 섞임 0.022, 두 영역 0.915(구간 0.83~0.98)로 세 기준 모두 여유 있게 통과. 보고서 eval/reports/sim-2026-12-09-kb020.json"
+  - date: "2026-12-10"
+    item: criteria.sim.kinds_*
+    old: "가상 사용자는 유사도 영역형 한 가지, 지표는 영역 찾기까지의 평가 수"
+    new: "다섯 유형과 안 본 이미지 AUC·상위 20장 적중·좋아요 수 지표를 더함 (eval/simulator/kinds.py)"
+    reason: "기존 가상 사용자는 엔진이 군집을 자르는 유사도와 임계값으로 취향 영역을 정해서, 엔진이 스스로와 맞는지를 재게 됨. 릴리스 0.4.0, 설정 0.3.0 기준값: 다섯 유형 평균 엔진−무작위 AUC 0.006(구간 −0.015~0.026)으로 kinds_auc 미통과, region(−0.041)과 scale(−0.049)은 구간 상한도 0 아래라 kinds_no_worse 미통과, 좋아요 수 11.7 대 6.4(1.8배)로 kinds_hits 통과. 보고서 eval/reports/kinds-2026-12-10-base.json"

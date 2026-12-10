@@ -3,6 +3,10 @@
 가상 사용자는 정답을 가진다: 풀에서 고른 이미지 1~3장을 중심으로 한 취향 영역
 (중심과의 보정 유사도가 군집 임계값 이상인 이미지), 싫어하는 속성 0~2개,
 평가 잡음(표준편차 0.5), 건너뛰기 확률 5%.
+
+이 기본 사용자는 엔진과 같은 유사도·임계값으로 영역을 정하므로 엔진에 유리하다.
+속성으로 취향을 정한 사용자, 점수가 매겨진 사용자, 척도 습관이 다른 사용자는
+eval/simulator/kinds.py에 있다.
 """
 
 from __future__ import annotations
@@ -30,6 +34,11 @@ class VirtualUser:
     noise: float = 0.5
     skip_prob: float = 0.05
     seed: int = 0
+    # 점수형 사용자: 참조마다 속마음 점수(−2~+2 근처). 있으면 영역 대신 이것으로 평가한다
+    utility: NDArray[np.float64] | None = None
+    # 척도 습관: 평가 = shift + squeeze × 속마음 + 잡음
+    shift: float = 0.0
+    squeeze: float = 1.0
     rng: np.random.Generator = field(init=False)
 
     def __post_init__(self) -> None:
@@ -44,7 +53,9 @@ class VirtualUser:
     def rate(self, release: Release, row: int) -> int | None:
         if self.skip_prob > 0 and self.rng.random() < self.skip_prob:
             return None
-        if self.region_of(row) is not None:
+        if self.utility is not None:
+            base = float(self.utility[row])
+        elif self.region_of(row) is not None:
             base = 2.0
         elif any(
             not np.isnan(release.attributes[row, k]) and release.attributes[row, k] >= 0.8
@@ -53,13 +64,16 @@ class VirtualUser:
             base = -2.0
         else:
             base = 0.0
-        noisy = base + (self.rng.normal(0.0, self.noise) if self.noise > 0 else 0.0)
+        noisy = self.shift + self.squeeze * base + (self.rng.normal(0.0, self.noise) if self.noise > 0 else 0.0)
         return int(np.clip(np.round(noisy), -2, 2))
 
     def choose_pair(self, release: Release, item: NextItem) -> PairChoice:
         p = item.pair
         assert p is not None
         ra, rb = release.ref_index[p.a], release.ref_index[p.b]
+        if self.utility is not None:
+            d = float(self.utility[ra] - self.utility[rb])
+            return "a" if d > 0.5 else "b" if d < -0.5 else "neither"
         ia, ib = self.region_of(ra) is not None, self.region_of(rb) is not None
         if ia and not ib:
             return "a"
