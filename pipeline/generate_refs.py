@@ -9,8 +9,9 @@ Codex CLI(ChatGPT 구독 로그인)의 이미지 생성 도구를 한 장씩 호
     python -m pipeline.generate_refs run             # 계획 순서대로 생성, 사용 한도에 닿으면 멈춤
     python -m pipeline.generate_refs pairs           # 완성된 쌍 목록만 다시 계산
 
-이미지 원본은 data/generated/refs/images/ (git 제외),
-계획과 manifest는 data/manifests/ 에 저장한다.
+이미지, 계획, manifest 는 생성 중에는 data/generated/refs/ (git 제외)에 두고,
+export 명령으로 data/manifests/ 에 복사해 커밋한다. 모든 기록에는 ai_generated 표시가 붙고,
+split 명령으로 AI 생성분만 다른 폴더로 분리할 수 있다.
 """
 
 from __future__ import annotations
@@ -27,11 +28,21 @@ import time
 from datetime import datetime, timezone
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+# 저장소 위치. 스크립트를 저장소 밖(또는 git 제외 폴더)으로 복사해 돌릴 때는 REFS_ROOT 로 지정한다.
+ROOT = Path(os.environ.get("REFS_ROOT", Path(__file__).resolve().parents[1]))
+# 생성 중 상태는 git 제외 폴더에 둔다. 작업 폴더의 브랜치를 바꿔도 진행 상황이 사라지지 않는다.
+STATE_DIR = ROOT / "data" / "generated" / "refs"
+PLAN_PATH = STATE_DIR / "plan.json"
+IMAGES_JSONL = STATE_DIR / "images.jsonl"
+PAIRS_PATH = STATE_DIR / "pairs.json"
+# 커밋용 사본 위치 (export 명령이 복사한다)
 MANIFEST_DIR = ROOT / "data" / "manifests"
-PLAN_PATH = MANIFEST_DIR / "generated_refs_plan.json"
-IMAGES_JSONL = MANIFEST_DIR / "generated_refs.jsonl"
-PAIRS_PATH = MANIFEST_DIR / "generated_refs_pairs.json"
+EXPORT_NAMES = {
+    PLAN_PATH: "generated_refs_plan.json",
+    IMAGES_JSONL: "generated_refs.jsonl",
+    PAIRS_PATH: "generated_refs_pairs.json",
+}
+AI_DIR_DEFAULT = ROOT / "data" / "generated" / "ai_only"
 IMAGE_DIR = ROOT / "data" / "generated" / "refs" / "images"
 WORK_DIR = ROOT / "data" / "generated" / "refs" / "_work"
 LOG_PATH = ROOT / "data" / "generated" / "refs" / "run.log"
@@ -398,6 +409,23 @@ def parse_qa(text: str) -> dict:
         return {"issues": [], "fixed": None, "raw": text[:300]}
 
 
+def ai_mark(rec: dict) -> dict:
+    """AI 생성 자료 표시. 나중에 AI 생성분만 골라내거나 빼낼 때 이 값을 본다."""
+    steps = ["generate"] if rec.get("role") == "base" else ["edit_of_base"]
+    if (rec.get("qa") or {}).get("fixed"):
+        steps.append("ai_fix")
+    return {
+        "ai_generated": True,
+        "provenance": {
+            "kind": "ai_generated",
+            "generator": "OpenAI image_gen via Codex CLI",
+            "model": CODEX_MODEL,
+            "steps": steps,
+            "license_note": "AI 생성 이미지. 박물관, 공용 라이선스 수집 이미지와 섞지 말고 이 표시로 구분한다.",
+        },
+    }
+
+
 def sha256(path: Path) -> str:
     h = hashlib.sha256()
     with path.open("rb") as f:
@@ -465,6 +493,7 @@ class Runner:
     def save(self, rec: dict, src: Path, dest: Path) -> None:
         shutil.copy2(src, dest)
         w, h = png_size(dest)
+        rec.update(ai_mark(rec))
         rec.update({
             "file": f"data/generated/refs/images/{dest.name}",
             "width": w, "height": h, "bytes": dest.stat().st_size, "sha256": sha256(dest),
@@ -567,6 +596,36 @@ class Runner:
         write_pairs()
 
 
+def mark_all() -> int:
+    if not IMAGES_JSONL.exists():
+        return 0
+    recs = [json.loads(l) for l in IMAGES_JSONL.read_text(encoding="utf-8").splitlines() if l.strip()]
+    for r in recs:
+        r.update(ai_mark(r))
+    IMAGES_JSONL.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in recs), encoding="utf-8")
+    return len(recs)
+
+
+def split_ai(out: Path, move: bool, with_raw: bool) -> int:
+    """ai_generated 표시가 있는 이미지와 기록만 out 폴더로 분리한다."""
+    (out / "images").mkdir(parents=True, exist_ok=True)
+    recs = [json.loads(l) for l in IMAGES_JSONL.read_text(encoding="utf-8").splitlines() if l.strip()]
+    ai = [r for r in recs if r.get("ai_generated")]
+    op = shutil.move if move else shutil.copy2
+    for r in ai:
+        files = [r["file"]] + ([r["raw_file"]] if with_raw and r.get("raw_file") else [])
+        for f in files:
+            src = ROOT / f
+            if src.exists():
+                op(str(src), str(out / "images" / src.name))
+    (out / "images.jsonl").write_text(
+        "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in ai), encoding="utf-8")
+    if move:
+        rest = [r for r in recs if not r.get("ai_generated")]
+        IMAGES_JSONL.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rest), encoding="utf-8")
+    return len(ai)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -580,9 +639,15 @@ def main() -> None:
     r.add_argument("--max-images", type=int, default=None)
     r.add_argument("--no-qa", action="store_true")
     sub.add_parser("pairs")
+    sub.add_parser("mark", help="기존 기록에 AI 생성 표시를 채운다")
+    sp = sub.add_parser("split", help="AI 생성 이미지와 기록만 다른 폴더로 분리한다")
+    sp.add_argument("--out", default=str(AI_DIR_DEFAULT))
+    sp.add_argument("--move", action="store_true", help="복사 대신 옮긴다")
+    sp.add_argument("--with-raw", action="store_true", help="보정 전 원본도 함께")
+    sub.add_parser("export", help="상태 파일을 data/manifests 로 복사한다(커밋용)")
     args = ap.parse_args()
 
-    MANIFEST_DIR.mkdir(parents=True, exist_ok=True)
+    STATE_DIR.mkdir(parents=True, exist_ok=True)
     if args.cmd == "plan":
         if PLAN_PATH.exists() and not args.force:
             print(f"계획 파일이 이미 있음: {PLAN_PATH}")
@@ -594,6 +659,17 @@ def main() -> None:
         Runner(args.min_gap, args.max_gap, args.max_images, not args.no_qa).run()
     elif args.cmd == "pairs":
         print(f"완성 쌍 {write_pairs()}개")
+    elif args.cmd == "mark":
+        print(f"표시한 기록 {mark_all()}개")
+    elif args.cmd == "split":
+        n = split_ai(Path(args.out), args.move, args.with_raw)
+        print(f"AI 생성 이미지 {n}장을 {args.out} 로 {'옮김' if args.move else '복사함'}")
+    elif args.cmd == "export":
+        MANIFEST_DIR.mkdir(parents=True, exist_ok=True)
+        for src, name in EXPORT_NAMES.items():
+            if src.exists():
+                shutil.copy2(src, MANIFEST_DIR / name)
+        print(f"{MANIFEST_DIR} 로 복사함")
 
 
 if __name__ == "__main__":
