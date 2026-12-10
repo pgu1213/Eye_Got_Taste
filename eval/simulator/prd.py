@@ -981,12 +981,162 @@ def summarize_e(rows: list[dict[str, Any]]) -> dict[str, Any]:
     return out
 
 
+# ---- 실험 F: 분야별 조건부 취향 (공통 + 분야별) -----------------------------------------
+KINDS_F: tuple[str, ...] = ("cond", "shared_attr")
+F_CHECKS: tuple[int, ...] = (20, 40)
+
+
+def cond_user(release: Release, seed: int, flip: bool = True, idio: float = 0.3) -> PrdUser:
+    """속성 a를 어떤 갈래들에서는 높은 쪽, 나머지에서는 낮은 쪽으로 좋아함(PRD 19쪽: 웹은 절제, 게임은 장식)
+    + 모든 분야에 공통인 속성 b. flip=False면 a도 공통."""
+    rng = np.random.default_rng(seed)
+    a, b = (str(x) for x in rng.choice(_measured_ids(release), size=2, replace=False))
+    strata = sorted(set(release.strata.tolist()))
+    plus = (
+        set(str(x) for x in rng.choice(strata, size=len(strata) // 2, replace=False)) if flip else set(strata)
+    )
+    sign_d = np.array([1.0 if st in plus else -1.0 for st in release.strata])
+    sb = float(rng.choice([-1.0, 1.0]))
+    lin = _std(0.8 * sign_d * _zcol(release, a) + 0.5 * sb * _zcol(release, b))
+    u = np.sqrt(1 - idio) * lin + np.sqrt(idio) * _idio(release, rng)
+    pu = PrdUser(_from_utility(release, u, seed), [(b, "high" if sb > 0 else "low")])
+    pu.meta.update({"a": a, "plus": sorted(plus), "b": b})
+    return pu
+
+
+def domain_space(release: Release, tau_int: float = 0.02) -> Any:
+    """공통 특징 + (계측 속성 × 갈래) 상호작용. 상호작용 사전분산을 작게 두어 공통으로 먼저 설명하게 한다."""
+    from engine.hypothesis import FeatureSpace
+
+    key = f"domain_space:{tau_int}"
+    cache = release._cache  # noqa: SLF001
+    if key in cache:
+        return cache[key]
+    base = feature_space(release)
+    cols, names = [], []
+    for aid in _measured_ids(release):
+        z = _zcol(release, aid)
+        for st in sorted(set(release.strata.tolist())):
+            m = (release.strata == st).astype(np.float64)
+            cols.append(z * m)
+            names.append(f"{aid}@{st}")
+    phi = np.concatenate([base.phi, np.stack(cols, axis=1)], axis=1)
+    fs = FeatureSpace(
+        base.names + tuple(names),
+        base.groups + tuple(["domain_specific"] * len(names)),
+        phi,
+        np.concatenate([base.prior_var, np.full(len(names), tau_int)]),
+    )
+    cache[key] = fs
+    return fs
+
+
+def _slope_signs(
+    release: Release, mu: NDArray[np.float64], attr: str, rows: NDArray[np.int64]
+) -> dict[str, float]:
+    """갈래마다 예상 점수와 속성 a의 순위 상관 (모델이 배운 취향의 기울기)."""
+    from eval.simulator.fair import spearman
+
+    z = _zcol(release, attr)
+    out = {}
+    for st in sorted(set(release.strata.tolist())):
+        r = rows[release.strata[rows] == st]
+        if len(r) >= 10:
+            out[st] = spearman(mu[r], z[r])
+    return out
+
+
+def run_f(path: str, kind: str, seed: int) -> dict[str, Any] | None:
+    release = _release(path)
+    config = DEFAULT_CONFIG
+    pu = cond_user(release, seed, flip=(kind == "cond"))
+    hold = holdout_rows(release)
+    truth = np.zeros(len(release.references), dtype=bool)
+    for r in pu.user.regions:
+        truth[list(r)] = True
+    excl = tuple(release.references[i].id for i in hold.tolist())
+    res = run_session(
+        release,
+        pu.user,
+        config,
+        policy="engine",
+        max_ratings=max(F_CHECKS),
+        seed=seed,
+        track_found=False,
+        exclude=excl,
+    )
+    out: dict[str, Any] = {"kind": kind, "seed": seed, **pu.meta}
+    shared, dom = feature_space(release), domain_space(release)
+    plus = set(pu.meta["plus"])
+    for t in F_CHECKS:
+        pre = prefix(res.responses, t)
+        shown = {release.ref_index[r.reference_id] for r in pre if r.reference_id}
+        eval_rows = np.array(
+            [i for i in range(len(release.references)) if i not in shown and release.displayable[i]]
+        )
+        mus = {
+            "gp": fit(release, pre, config).mu,
+            "shared": fit_hypotheses(release, pre, config, shared, image_var=0.5).mu,
+            "hier": fit_hypotheses(release, pre, config, dom, image_var=0.5).mu,
+        }
+        for name, mu in mus.items():
+            out[f"{name}.auc@{t}"] = auc(mu[hold], truth[hold])
+            slopes = _slope_signs(release, mu, pu.meta["a"], eval_rows)
+            want = {st: (1.0 if st in plus else -1.0) for st in slopes}
+            ok = [np.sign(v) == want[st] and abs(v) >= 0.1 for st, v in slopes.items() if np.isfinite(v)]
+            out[f"{name}.domain_sign@{t}"] = float(np.mean(ok)) if ok else float("nan")
+        # 분야별로 다르다고 잘못 말하기: hier의 상호작용 근거가 큰(|z|≥1.5) 항 중 정답과 반대거나 공통 사용자인 것
+        h = fit_hypotheses(release, pre, config, dom, image_var=0.5)
+        claims = [(n, z) for n, z in zip(h.names, h.z, strict=True) if "@" in n and abs(z) >= 1.5]
+        good = 0
+        for n, z in claims:
+            aid, st = n.split("@")
+            if kind == "cond" and aid == pu.meta["a"]:
+                good += int(np.sign(z) == (1.0 if st in plus else -1.0))
+        out[f"hier.claims@{t}"] = float(len(claims))
+        out[f"hier.good_claims@{t}"] = float(good)
+    return out
+
+
+def summarize_f(rows: list[dict[str, Any]]) -> dict[str, Any]:
+    rng = np.random.default_rng(0)
+    out: dict[str, Any] = {}
+    for kind in sorted({r["kind"] for r in rows}):
+        rs = [r for r in rows if r["kind"] == kind]
+        e: dict[str, Any] = {"n": len(rs)}
+        for t in F_CHECKS:
+            e[f"@{t}"] = {
+                f"{m}.{k}": round(float(np.nanmean([r[f"{m}.{k}@{t}"] for r in rs])), 3)
+                for m in ("gp", "shared", "hier")
+                for k in ("auc", "domain_sign")
+            }
+            e[f"@{t}"]["hier.claims"] = round(float(np.mean([r[f"hier.claims@{t}"] for r in rs])), 2)
+            e[f"@{t}"]["hier.good_claims"] = round(
+                float(np.mean([r[f"hier.good_claims@{t}"] for r in rs])), 2
+            )
+        t = max(F_CHECKS)
+        e["paired@40"] = {
+            f"{m} - gp {k}": paired_ci([r[f"{m}.{k}@{t}"] for r in rs], [r[f"gp.{k}@{t}"] for r in rs], rng)
+            for m in ("shared", "hier")
+            for k in ("auc", "domain_sign")
+        }
+        e["paired@40"]["hier - shared domain_sign"] = paired_ci(
+            [r[f"hier.domain_sign@{t}"] for r in rs], [r[f"shared.domain_sign@{t}"] for r in rs], rng
+        )
+        e["paired@40"]["hier - shared auc"] = paired_ci(
+            [r[f"hier.auc@{t}"] for r in rs], [r[f"shared.auc@{t}"] for r in rs], rng
+        )
+        out[kind] = e
+    return out
+
+
 EXPERIMENTS = {
     "A": (run_a, summarize_a, KINDS_A),
     "B": (run_b, summarize_b, KINDS_A),
     "C": (run_c, summarize_c, KINDS_C),
     "D": (run_d, summarize_d, KINDS_D),
     "E": (run_e, summarize_e, KINDS_E),
+    "F": (run_f, summarize_f, KINDS_F),
 }
 
 
