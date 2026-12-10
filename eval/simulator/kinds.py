@@ -287,7 +287,13 @@ def main(argv: list[str] | None = None) -> int:
     for kv in args.set:
         key, val = kv.split("=", 1)
         cur = getattr(config, key)
-        config = dataclasses.replace(config, **{key: type(cur)(val) if not isinstance(cur, bool) else val == "true"})
+        if isinstance(cur, bool):
+            new: Any = val == "true"
+        elif isinstance(cur, tuple):
+            new = tuple(x for x in val.split(",") if x)
+        else:
+            new = type(cur)(val)
+        config = dataclasses.replace(config, **{key: new})
 
     t0 = time.time()
     res = evaluate_kinds(

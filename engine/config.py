@@ -14,12 +14,16 @@ DEFAULT_SLOT_CYCLE: tuple[str, ...] = ("fit", "fit", "info", "fit", "novel", "fi
 
 @dataclass(frozen=True)
 class EngineConfig:
-    version: str = "0.3.0"
+    version: str = "0.4.0"
     # 선호 모델 (가우시안 과정)
     length_scale: float = 0.35
     attr_gamma: float = 0.5
     noise_var: float = 0.3
     reason_saturation: float = 3.0
+    # 속성 항 고르기 (하나 빼고 맞히기 오차로). attr_kernels를 비우면 끔
+    attr_kernels: tuple[str, ...] = ("lin:0.25", "lin:0.5", "lin:1.0", "rbf:0.3", "rbf:0.5", "rbf:0.8")
+    attr_select_min_ratings: int = 10
+    attr_select_margin: float = 0.02
     # 선택
     seed_count: int = 12
     slot_cycle: tuple[str, ...] = field(default=DEFAULT_SLOT_CYCLE)
@@ -62,6 +66,7 @@ class EngineConfig:
     def to_dict(self) -> dict[str, object]:
         d = asdict(self)
         d["slot_cycle"] = list(self.slot_cycle)
+        d["attr_kernels"] = list(self.attr_kernels)
         return d
 
 

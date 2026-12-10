@@ -225,6 +225,36 @@ class Release:
             self._cache[key] = float(np.percentile(self.sim64()[iu], percentile))
         return self._cache[key]
 
+    def measured_columns(self) -> list[int]:
+        """계측(M) 등급이고 검수를 마친 속성의 열 번호. 값이 모든 참조에 있다."""
+        if "mcols" not in self._cache:
+            cols = []
+            for info in self.attribute_infos:
+                c = self.concept(info.id)
+                if info.tier == "M" and c is not None and c.status == "reviewed":
+                    cols.append(info.column)
+            self._cache["mcols"] = cols
+        return self._cache["mcols"]
+
+    def attribute_gram(self) -> NDArray[np.float64]:
+        """계측 속성 벡터의 내적 행렬. 대각 평균이 1이 되게 나눈다."""
+        if "agram" not in self._cache:
+            a = self.centered_attributes()[:, self.measured_columns()]
+            g = a @ a.T
+            d = float(np.mean(np.diag(g))) if g.size else 0.0
+            self._cache["agram"] = g / d if d > 0 else g
+        return self._cache["agram"]
+
+    def attribute_sqdist(self) -> NDArray[np.float64]:
+        """계측 속성 벡터 사이 거리의 제곱. 속성 12개 기준 크기로 맞춘다."""
+        if "asq" not in self._cache:
+            cols = self.measured_columns()
+            a = self.centered_attributes()[:, cols]
+            sq = (a * a).sum(axis=1)
+            d2 = np.clip(sq[:, None] + sq[None, :] - 2.0 * (a @ a.T), 0.0, None)
+            self._cache["asq"] = d2 * (12.0 / len(cols)) if cols else d2
+        return self._cache["asq"]
+
     def centered_attributes(self) -> NDArray[np.float64]:
         if "ac" not in self._cache:
             a = self.attributes.astype(np.float64) - 0.5

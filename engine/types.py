@@ -201,6 +201,7 @@ class GPResult:
     total_var: float
     attribute_weights: NDArray[np.float64]
     observed_rows: NDArray[np.int64]
+    attribute_kernel: str = ""  # 세션 데이터로 고른 속성 항 (빈 문자열이면 없음)
 
 
 @dataclass(frozen=True)

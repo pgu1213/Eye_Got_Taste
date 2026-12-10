@@ -1,7 +1,13 @@
 """선호 모델: 가우시안 과정 회귀 (구현 명세 9장).
 
-k(a,b) = exp(−(1 − cos(a,b)) / ℓ) + γ · Σ_k m_k (A_ak − 0.5)(A_bk − 0.5)
+k(a,b) = exp(−(1 − cos(a,b)) / ℓ) + γ · Σ_k m_k (A_ak − 0.5)(A_bk − 0.5) + k_attr(a,b)
 m_k = min(1, c_k / 3). c_k는 속성 k를 이유로 고르거나 비교 쌍에서 답한 횟수.
+
+k_attr는 세션마다 데이터로 고르는 속성 항이다. 취향이 양식 이웃이 아니라 색·밀도 같은
+속성으로 정해지는 사람을 위해서다. 평가가 attr_select_min_ratings개 이상이면 후보
+(없음, 계측 속성 내적 × 가중치, 계측 속성 거리의 가우스 핵) 가운데 하나 빼고 맞히기(LOO)
+제곱 오차가 가장 작은 것을 고른다. 속성 항을 켜려면 없음보다 attr_select_margin 넘게 작아야 한다.
+주변 가능도로 고르면 핵의 분산이 커지는 만큼 벌점을 받아 늘 '없음'이 골라져서 쓰지 않는다.
 """
 
 from __future__ import annotations
@@ -67,11 +73,57 @@ def kernel(release: Release, config: EngineConfig, m: NDArray[np.float64]) -> ND
     return k0 + config.attr_gamma * (a @ a.T)
 
 
+def _attr_kernel(release: Release, name: str, rows: NDArray[np.int64] | None = None) -> NDArray[np.float64]:
+    """후보 이름 'lin:가중치' 또는 'rbf:폭'의 속성 핵. rows가 있으면 그 부분만."""
+    kind, val = name.split(":")
+    v = float(val)
+    if kind == "lin":
+        g = release.attribute_gram()
+        return v * (g if rows is None else g[np.ix_(rows, rows)])
+    if kind == "rbf":
+        d2 = release.attribute_sqdist()
+        d2 = d2 if rows is None else d2[np.ix_(rows, rows)]
+        return np.exp(-d2 / (2.0 * v * v))
+    raise ValueError(name)
+
+
+def _loo_mse(k_oo: NDArray[np.float64], y: NDArray[np.float64], noise: float) -> float:
+    """가우시안 과정 회귀의 하나 빼고 맞히기 제곱 오차 (닫힌 식)."""
+    ki = np.linalg.inv(k_oo + noise * np.eye(len(y)))
+    resid = (ki @ y) / np.diag(ki)
+    return float(np.mean(resid * resid))
+
+
+def choose_attribute_kernel(
+    release: Release,
+    config: EngineConfig,
+    m: NDArray[np.float64],
+    rows: NDArray[np.int64],
+    y: NDArray[np.float64],
+) -> str:
+    """세션 데이터로 속성 항을 고른다. 빈 문자열이면 속성 항 없음."""
+    if not config.attr_kernels or len(rows) < config.attr_select_min_ratings or not release.measured_columns():
+        return ""
+    k_oo = release.base_kernel(config.length_scale)[np.ix_(rows, rows)]
+    if np.any(m > 0):
+        a = release.centered_attributes()[rows][:, m > 0] * np.sqrt(m[m > 0])[None, :]
+        k_oo = k_oo + config.attr_gamma * (a @ a.T)
+    best_name, best = "", _loo_mse(k_oo, y, config.noise_var) - config.attr_select_margin
+    for name in config.attr_kernels:
+        val = _loo_mse(k_oo + _attr_kernel(release, name, rows), y, config.noise_var)
+        if val < best:
+            best_name, best = name, val
+    return best_name
+
+
 def fit(release: Release, responses: list[Response], config: EngineConfig) -> GPResult:
     c, _ = reason_counts(release, responses)
     m = np.minimum(1.0, c / config.reason_saturation)
-    k = kernel(release, config, m)
     rows, y = observations(release, responses)
+    chosen = choose_attribute_kernel(release, config, m, rows, y)
+    k = kernel(release, config, m)
+    if chosen:
+        k = k + _attr_kernel(release, chosen)
     if len(rows) == 0:
         cov = k
         mu = np.zeros(k.shape[0])
@@ -92,4 +144,5 @@ def fit(release: Release, responses: list[Response], config: EngineConfig) -> GP
         total_var=float(var.sum()),
         attribute_weights=m,
         observed_rows=rows,
+        attribute_kernel=chosen,
     )
