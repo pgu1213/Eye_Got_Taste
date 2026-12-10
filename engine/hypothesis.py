@@ -183,8 +183,12 @@ def fit_hypotheses(
     use_pairs: bool = True,
     use_unsure: bool = True,
     prior_mean: NDArray[np.float64] | None = None,
+    image_kernel: NDArray[np.float64] | None = None,
 ) -> HypothesisResult:
-    """특징 가중치와 이미지 고유 항을 함께 푼 사후분포. image_var=0이면 특징 모델만."""
+    """특징 가중치와 이미지 고유 항을 함께 푼 사후분포. image_var=0이면 특징 모델만.
+
+    image_kernel을 주면 이미지 고유 항의 핵으로 스타일 핵 대신 쓴다 (실험 I: 특징 방향을 뺀 핵).
+    """
     p = space.phi.shape[1]
     n = len(release.references)
     m0 = np.zeros(p) if prior_mean is None else prior_mean
@@ -195,8 +199,9 @@ def fit_hypotheses(
         return HypothesisResult(mu, space.names, m0.copy(), np.sqrt(np.diag(sc)), 0.0)
     phi_u = space.phi[u]
     k_uu = phi_u @ sc @ phi_u.T
+    k_img = release.base_kernel(config.length_scale) if image_kernel is None else image_kernel
     if image_var > 0:
-        k_uu = k_uu + image_var * release.base_kernel(config.length_scale)[np.ix_(u, u)]
+        k_uu = k_uu + image_var * k_img[np.ix_(u, u)]
     c = h @ k_uu @ h.T + np.diag(noise)
     resid = y - h @ (phi_u @ m0)
     chol = np.linalg.cholesky(c + 1e-9 * np.eye(len(y)))
@@ -207,7 +212,7 @@ def fit_hypotheses(
     w_var = np.maximum(np.diag(sc) - np.sum(v * v, axis=0), 1e-12)
     cross = space.phi @ sc @ phi_u.T
     if image_var > 0:
-        cross = cross + image_var * release.base_kernel(config.length_scale)[:, u]
+        cross = cross + image_var * k_img[:, u]
     mu = space.phi @ m0 + cross @ (h.T @ alpha)
     log_ev = float(-0.5 * resid @ alpha - np.sum(np.log(np.diag(chol))) - 0.5 * len(y) * np.log(2 * np.pi))
     linv = np.linalg.solve(chol, np.eye(len(y)))
@@ -490,3 +495,54 @@ def fit_contexts(
             cross = cross + image_var * k0[:, ir] * in_c[None, :]
         mu[c] = cross @ beta
     return ContextResult(space.names, w_mean, w_sd, mu)
+
+
+def residual_kernel(
+    release: Release, space: FeatureSpace, config: EngineConfig, strength: float = 1.0
+) -> NDArray[np.float64]:
+    """이미지 고유 항의 핵에서 특징 방향을 뺀다: (I − λP) K (I − λP), P = 풀 위에서 특징 열공간으로의 사영.
+
+    λ=1이면 이미지 고유 항이 특징의 선형 결합으로 설명되는 변화를 더는 가져가지 못한다 (풀 기준 직교 GP).
+    """
+    key = f"reskern:{','.join(space.names)}:{strength}:{config.length_scale}"
+    cache = release._cache  # noqa: SLF001
+    if key in cache:
+        return cache[key]  # type: ignore[no-any-return]
+    phi = space.phi
+    gram = phi.T @ phi + 1e-6 * np.eye(phi.shape[1])
+    proj = phi @ np.linalg.solve(gram, phi.T)
+    m = np.eye(len(phi)) - strength * proj
+    k = m @ release.base_kernel(config.length_scale) @ m.T
+    k = 0.5 * (k + k.T)
+    cache[key] = k
+    return k
+
+
+def fit_hypotheses_ard(
+    release: Release,
+    responses: list[Response],
+    config: EngineConfig,
+    space: FeatureSpace,
+    *,
+    groups: bool = False,
+    iters: int = 15,
+    image_var: float = 0.5,
+    image_kernel: NDArray[np.float64] | None = None,
+) -> HypothesisResult:
+    """특징마다(또는 묶음마다) 사전분산을 EM으로 다시 정하는 자동 관련도 결정(ARD). 쓸모없는 특징은 0으로 줄어든다.
+
+    말굽(horseshoe)·스파이크-슬랩처럼 '대부분 0, 몇 개만 큼'을 가정하는 축소 사전의 닫힌 식 근사다.
+    """
+    tau = space.prior_var.copy()
+    lo, hi = 1e-4 * tau, 10.0 * tau
+    res = fit_hypotheses(release, responses, config, space, image_var=image_var, image_kernel=image_kernel)
+    for _ in range(iters):
+        e2 = res.w_mean**2 + res.w_sd**2
+        if groups:
+            for g in set(space.groups):
+                idx = [i for i, gg in enumerate(space.groups) if gg == g]
+                e2[idx] = float(np.mean(e2[idx]))
+        tau = np.clip(e2, lo, hi)
+        sp = FeatureSpace(space.names, space.groups, space.phi, tau)
+        res = fit_hypotheses(release, responses, config, sp, image_var=image_var, image_kernel=image_kernel)
+    return res

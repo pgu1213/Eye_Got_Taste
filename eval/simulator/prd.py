@@ -2187,6 +2187,152 @@ def summarize_h2(rows: list[dict[str, Any]]) -> dict[str, Any]:
     return out
 
 
+# ---- 실험 I: 특징 모델과 이미지 GP의 겹침 ---------------------------------------------------
+KINDS_I: tuple[str, ...] = ("feat", "combo", "concept", "region", "hidden", "confound")
+I_CHECKS: tuple[int, ...] = (30, 60)
+I_METHODS: tuple[str, ...] = ("feat0", "base", "iv1", "res50", "res100", "ard", "gard")
+
+
+def confound_user(release: Release, seed: int, idio: float = 0.3, min_corr: float = 0.5) -> PrdUser:
+    """서로 강하게 상관된 두 계측 속성 중 하나만 좋아하는 사용자. 다른 하나를 확정하면 잘못된 이유다."""
+    rng = np.random.default_rng(seed)
+    ids = _measured_ids(release)
+    z = np.stack([_zcol(release, a) for a in ids], axis=1)
+    c = np.corrcoef(z.T)
+    pairs = [(i, j) for i in range(len(ids)) for j in range(i + 1, len(ids)) if abs(c[i, j]) >= min_corr]
+    i, j = pairs[int(rng.integers(len(pairs)))]
+    if rng.random() < 0.5:
+        i, j = j, i
+    s = float(rng.choice([-1.0, 1.0]))
+    u = np.sqrt(1 - idio) * _std(s * z[:, i]) + np.sqrt(idio) * _idio(release, rng)
+    pu = PrdUser(_from_utility(release, u, seed), [(ids[i], "high" if s > 0 else "low")])
+    pu.meta["partner"] = ids[j]
+    pu.meta["corr"] = round(float(c[i, j]), 2)
+    return pu
+
+
+def _rank_auc(z: NDArray[np.float64], names: tuple[str, ...], truth: list[tuple[str, str]]) -> float:
+    cols = {names.index(n): (1.0 if p == "high" else -1.0) for n, p in truth if n in names}
+    if not cols:
+        return float("nan")
+    others = np.abs(np.delete(z, list(cols)))
+    return float(np.mean([np.mean(others < s * z[j]) for j, s in cols.items()]))
+
+
+def run_i(path: str, kind: str, seed: int) -> dict[str, Any] | None:
+    from engine.hypothesis import fit_hypotheses_ard, residual_kernel
+
+    release = _release(path)
+    config = DEFAULT_CONFIG
+    pu = confound_user(release, seed) if kind == "confound" else make_prd_user(release, config, kind, seed)
+    user = pu.user
+    if not user.regions or not any(user.regions):
+        return None
+    hold = holdout_rows(release)
+    truth = np.zeros(len(release.references), dtype=bool)
+    for r in user.regions:
+        truth[list(r)] = True
+    if truth[hold].sum() == 0:
+        return None
+    exclude = tuple(release.references[i].id for i in hold.tolist())
+    res = run_session(
+        release,
+        user,
+        config,
+        policy="engine",
+        max_ratings=max(I_CHECKS),
+        seed=seed,
+        track_found=False,
+        exclude=exclude,
+    )
+    space = feature_space(release, exclude=pu.exclude)
+    k50 = residual_kernel(release, space, config, 0.5)
+    k100 = residual_kernel(release, space, config, 1.0)
+    out: dict[str, Any] = {"kind": kind, "seed": seed, "truth": pu.truth, **pu.meta}
+    for t in I_CHECKS:
+        pre = prefix(res.responses, t)
+        fits = {
+            "feat0": fit_hypotheses(release, pre, config, space, image_var=0.0),
+            "base": fit_hypotheses(release, pre, config, space, image_var=0.5),
+            "iv1": fit_hypotheses(release, pre, config, space, image_var=1.0),
+            "res50": fit_hypotheses(release, pre, config, space, image_var=0.5, image_kernel=k50),
+            "res100": fit_hypotheses(release, pre, config, space, image_var=0.5, image_kernel=k100),
+            "ard": fit_hypotheses_ard(release, pre, config, space),
+            "gard": fit_hypotheses_ard(release, pre, config, space, groups=True),
+        }
+        out[f"gp.auc@{t}"] = auc(fit(release, pre, config).mu[hold], truth[hold])
+        for name, h in fits.items():
+            ranked = h.ranked()
+            for k, v in hypothesis_stats(ranked, pu.truth).items():
+                out[f"{name}.{k}@{t}"] = v
+            out[f"{name}.rank_auc@{t}"] = _rank_auc(h.z, space.names, pu.truth)
+            out[f"{name}.auc@{t}"] = auc(h.mu[hold], truth[hold])
+            if "partner" in pu.meta:
+                zp = abs(float(h.z[space.names.index(pu.meta["partner"])]))
+                for thr in THRESHOLDS:
+                    out[f"{name}.partner@{thr}@{t}"] = float(zp >= thr)
+    return out
+
+
+def summarize_i(rows: list[dict[str, Any]]) -> dict[str, Any]:
+    rng = np.random.default_rng(0)
+    out: dict[str, Any] = {}
+    for kind in sorted({r["kind"] for r in rows}):
+        rs = [r for r in rows if r["kind"] == kind]
+        e: dict[str, Any] = {"n": len(rs)}
+        for t in I_CHECKS:
+            et: dict[str, Any] = {"gp.auc": round(float(np.nanmean([r[f"gp.auc@{t}"] for r in rs])), 3)}
+            for m in I_METHODS:
+                em: dict[str, Any] = {
+                    "auc": round(float(np.nanmean([r[f"{m}.auc@{t}"] for r in rs])), 3),
+                    "rank_auc": round(float(np.nanmean([r[f"{m}.rank_auc@{t}"] for r in rs])), 3)
+                    if rs[0]["truth"]
+                    else None,
+                    "recall_at_k": round(float(np.mean([r[f"{m}.recall_at_k@{t}"] for r in rs])), 3)
+                    if rs[0]["truth"]
+                    else None,
+                }
+                for thr in THRESHOLDS:
+                    n = sum(r[f"{m}.n@{thr}@{t}"] for r in rs)
+                    tp = sum(r[f"{m}.tp@{thr}@{t}"] for r in rs)
+                    tr = sum(r[f"{m}.truth@{t}"] for r in rs)
+                    em[f"@{thr}"] = {
+                        "per_user": round(n / len(rs), 2),
+                        "false_per_user": round((n - tp) / len(rs), 2),
+                        "precision": round(tp / n, 3) if n else None,
+                        "recall": round(tp / tr, 3) if tr else None,
+                    }
+                    if kind == "confound":
+                        em[f"@{thr}"]["partner_rate"] = round(
+                            float(np.mean([r[f"{m}.partner@{thr}@{t}"] for r in rs])), 3
+                        )
+                et[m] = em
+            e[f"@{t}"] = et
+        t = max(I_CHECKS)
+        e[f"paired@{t}"] = {}
+        for m in I_METHODS:
+            if m == "base":
+                continue
+            d: dict[str, Any] = {
+                "auc": paired_ci([r[f"{m}.auc@{t}"] for r in rs], [r[f"base.auc@{t}"] for r in rs], rng),
+                "false@1.5": paired_ci(
+                    [r[f"{m}.n@1.5@{t}"] - r[f"{m}.tp@1.5@{t}"] for r in rs],
+                    [r[f"base.n@1.5@{t}"] - r[f"base.tp@1.5@{t}"] for r in rs],
+                    rng,
+                ),
+            }
+            if rs[0]["truth"]:
+                d["rank_auc"] = paired_ci(
+                    [r[f"{m}.rank_auc@{t}"] for r in rs], [r[f"base.rank_auc@{t}"] for r in rs], rng
+                )
+                d["tp@1.5"] = paired_ci(
+                    [r[f"{m}.tp@1.5@{t}"] for r in rs], [r[f"base.tp@1.5@{t}"] for r in rs], rng
+                )
+            e[f"paired@{t}"][f"{m} - base"] = d
+        out[kind] = e
+    return out
+
+
 EXPERIMENTS = {
     "A": (run_a, summarize_a, KINDS_A),
     "B": (run_b, summarize_b, KINDS_A),
@@ -2197,6 +2343,7 @@ EXPERIMENTS = {
     "G": (run_g, summarize_g, KINDS_G),
     "H": (run_h, summarize_h, KINDS_H),
     "H2": (run_h2, summarize_h2, KINDS_H),
+    "I": (run_i, summarize_i, KINDS_I),
 }
 
 

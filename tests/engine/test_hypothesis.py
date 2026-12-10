@@ -112,3 +112,17 @@ def test_fit_contexts_matches_single_and_separates_opposite_tastes(fixture_relea
     assert two.z[0, j] > 0 > two.z[1, j]
     merged = fit_contexts(fixture_release, space, [ContextObs(o.coef, o.y, o.noise, 0) for o in obs2], 1, CFG)
     assert abs(merged.z[0, j]) < min(abs(two.z[0, j]), abs(two.z[1, j]))
+
+
+def test_residual_kernel_and_ard(fixture_release: Release) -> None:
+    from engine.hypothesis import fit_hypotheses_ard, residual_kernel
+
+    space = feature_space(fixture_release, ("attribute",))
+    k = residual_kernel(fixture_release, space, CFG, 1.0)
+    # 특징 열공간 방향은 핵에서 빠진다
+    assert np.allclose(space.phi.T @ k @ space.phi, 0.0, atol=1e-6)
+    z = space.phi[:, 0]
+    rows = list(range(min(30, len(z))))
+    vals = {r: int(np.clip(np.round(1.5 * z[r]), -2, 2)) for r in rows}
+    h = fit_hypotheses_ard(fixture_release, _ratings(fixture_release, vals), CFG, space, iters=5)
+    assert h.ranked()[0][0] == space.names[0]
