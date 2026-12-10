@@ -34,6 +34,7 @@ from engine.release import Release, load_release
 from engine.types import Response
 from eval.simulator.core import VirtualUser, run_session
 from eval.simulator.kinds import EXTRA_KINDS, KINDS, auc, make_kind, prefix
+from eval.simulator.models import MODEL_SCORERS
 
 CHECKPOINTS: tuple[int, ...] = (10, 20, 30)
 HOLDOUT_SHARE = 0.2
@@ -61,6 +62,7 @@ def gp_scorer(release: Release, responses: list[Response], config: EngineConfig)
 
 
 SCORERS: dict[str, Scorer] = {"gp": gp_scorer}
+SCORERS.update(MODEL_SCORERS)
 
 
 def holdout_rows(release: Release, share: float = HOLDOUT_SHARE, seed: int = 0) -> NDArray[np.int64]:
@@ -140,8 +142,14 @@ def run_one(path: str, kind: str, method: str, seed: int, scorers: tuple[str, ..
     value = user_value(release, user)
     exclude = tuple(release.references[i].id for i in hold.tolist())
     res = run_session(
-        release, user, config, policy=policy, max_ratings=max(CHECKPOINTS), seed=seed,  # type: ignore[arg-type]
-        track_found=False, exclude=exclude,
+        release,
+        user,
+        config,
+        policy=policy,
+        max_ratings=max(CHECKPOINTS),
+        seed=seed,  # type: ignore[arg-type]
+        track_found=False,
+        exclude=exclude,
     )
     out: dict[str, Any] = {"kind": kind, "method": method, "seed": seed, "responses": res.responses}
     for t in CHECKPOINTS:
@@ -177,7 +185,14 @@ def swap_control(path: str, rows: list[dict[str, Any]], scorer: str = "gp") -> l
                 truth[list(reg)] = True
             mu = SCORERS[scorer](release, prefix(other["responses"], t), config)
             m = score_metrics(mu, truth, user_value(release, user), hold)
-            out.append({"kind": kind, "method": method, "seed": r["seed"], **{f"swap.{k}@{t}": v for k, v in m.items()}})
+            out.append(
+                {
+                    "kind": kind,
+                    "method": method,
+                    "seed": r["seed"],
+                    **{f"swap.{k}@{t}": v for k, v in m.items()},
+                }
+            )
     return out
 
 
@@ -216,7 +231,7 @@ def summarize(rows: list[dict[str, Any]], baseline: str) -> dict[str, Any]:
                 continue
             seeds = [(k, s) for (k, mm, s) in idx if k in ks and mm == m and (k, baseline, s) in idx]
             for met in metrics:
-                if not met.startswith(("gp.auc", "gp.ap", "gp.rho")) or not met.endswith("@30"):
+                if met.split(".")[-1].split("@")[0] not in ("auc", "ap", "rho") or not met.endswith("@30"):
                     continue
                 a = [idx[(k, m, s)].get(met, np.nan) for k, s in seeds]
                 b = [idx[(k, baseline, s)].get(met, np.nan) for k, s in seeds]
@@ -251,7 +266,9 @@ def main(argv: list[str] | None = None) -> int:
         rows = [r for r in ex.map(run_one, *zip(*jobs, strict=True), chunksize=2) if r is not None]
     swap = swap_control(args.release, rows) if args.swap else []
     for s in swap:
-        idx = next(r for r in rows if (r["kind"], r["method"], r["seed"]) == (s["kind"], s["method"], s["seed"]))
+        idx = next(
+            r for r in rows if (r["kind"], r["method"], r["seed"]) == (s["kind"], s["method"], s["seed"])
+        )
         idx.update({k: v for k, v in s.items() if k.startswith("swap.")})
     clean = [{k: v for k, v in r.items() if k != "responses"} for r in rows]
     report = {

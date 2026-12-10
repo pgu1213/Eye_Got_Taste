@@ -82,7 +82,9 @@ def attribute_user(release: Release, seed: int, noise: float = 0.5, skip: float 
     free = [c for c in measured if c not in used]
     nd = int(rng.integers(0, 3))
     dislikes = [int(x) for x in rng.choice(free, size=min(nd, len(free)), replace=False)] if free else []
-    return VirtualUser(centers=[], regions=regions, dislike_attrs=dislikes, noise=noise, skip_prob=skip, seed=seed)
+    return VirtualUser(
+        centers=[], regions=regions, dislike_attrs=dislikes, noise=noise, skip_prob=skip, seed=seed
+    )
 
 
 def _z(v: NDArray[np.float64]) -> NDArray[np.float64]:
@@ -97,7 +99,11 @@ def graded_user(release: Release, seed: int, noise: float = 0.5, skip: float = 0
     n = len(release.references)
     u = np.zeros(n)
     for c in rng.choice(measured, size=min(3, len(measured)), replace=False):
-        u += float(rng.choice([-1.0, 1.0])) * float(rng.uniform(0.5, 1.0)) * _z(release.attributes[:, int(c)].astype(np.float64))
+        u += (
+            float(rng.choice([-1.0, 1.0]))
+            * float(rng.uniform(0.5, 1.0))
+            * _z(release.attributes[:, int(c)].astype(np.float64))
+        )
     center = int(rng.integers(n))
     u += 0.7 * _z(release.sim64()[center].astype(np.float64))
     u = _z(u)
@@ -105,7 +111,13 @@ def graded_user(release: Release, seed: int, noise: float = 0.5, skip: float = 0
     cut = np.quantile(utility[release.displayable], 1 - TOP_SHARE)
     top = set(np.nonzero((utility >= cut) & release.displayable)[0].tolist())
     return VirtualUser(
-        centers=[center], regions=[top], dislike_attrs=[], noise=noise, skip_prob=skip, seed=seed, utility=utility
+        centers=[center],
+        regions=[top],
+        dislike_attrs=[],
+        noise=noise,
+        skip_prob=skip,
+        seed=seed,
+        utility=utility,
     )
 
 
@@ -150,11 +162,13 @@ def conditional_user(release: Release, seed: int, noise: float = 0.5, skip: floa
         a = int(rng.choice(measured))
         group = set(str(x) for x in rng.choice(strata, size=max(1, len(strata) // 2), replace=False))
         in_group = np.array([s in group for s in release.strata.tolist()])
-        m = ((in_group & _extreme(release, a, True, 0.25)) | (~in_group & _extreme(release, a, False, 0.25)))
+        m = (in_group & _extreme(release, a, True, 0.25)) | (~in_group & _extreme(release, a, False, 0.25))
         m &= release.displayable
         region = set(np.nonzero(m)[0].tolist())
         if len(region) >= 20:
-            return VirtualUser(centers=[], regions=[region], dislike_attrs=[], noise=noise, skip_prob=skip, seed=seed)
+            return VirtualUser(
+                centers=[], regions=[region], dislike_attrs=[], noise=noise, skip_prob=skip, seed=seed
+            )
     return VirtualUser(centers=[], regions=[], dislike_attrs=[], noise=noise, skip_prob=skip, seed=seed)
 
 
@@ -173,7 +187,9 @@ def ideal_user(release: Release, seed: int, noise: float = 0.5, skip: float = 0.
     utility = np.clip(u, -2.0, 2.0)
     cut = np.quantile(utility[release.displayable], 1 - TOP_SHARE)
     top = set(np.nonzero((utility >= cut) & release.displayable)[0].tolist())
-    return VirtualUser(centers=[], regions=[top], dislike_attrs=[], noise=noise, skip_prob=skip, seed=seed, utility=utility)
+    return VirtualUser(
+        centers=[], regions=[top], dislike_attrs=[], noise=noise, skip_prob=skip, seed=seed, utility=utility
+    )
 
 
 def veto_user(release: Release, config: EngineConfig, seed: int) -> VirtualUser:
@@ -446,7 +462,9 @@ def main(argv: list[str] | None = None) -> int:
         "summary": res["summary"],
         "seconds": round(time.time() - t0, 1),
     }
-    out = Path(args.out or f"eval/reports/kinds-{report['date']}{'-' + args.label if args.label else ''}.json")
+    out = Path(
+        args.out or f"eval/reports/kinds-{report['date']}{'-' + args.label if args.label else ''}.json"
+    )
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(report, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"{report['seconds']}초 → {out}")
@@ -455,7 +473,9 @@ def main(argv: list[str] | None = None) -> int:
         for pol in args.policies.split(","):
             if pol in entry:
                 e = entry[pol]
-                print(f"{kind:<10}  {pol:<10}  {e['auc']:.3f}  {e['p20']:.3f}  {e['hits']:.1f}  {e.get('mixing', 0):.3f}")
+                print(
+                    f"{kind:<10}  {pol:<10}  {e['auc']:.3f}  {e['p20']:.3f}  {e['hits']:.1f}  {e.get('mixing', 0):.3f}"
+                )
         if "engine_minus_random_auc" in entry:
             d = entry["engine_minus_random_auc"]
             print(f"{'':<10}  엔진−무작위 AUC {d['mean']} {d['ci95']}")

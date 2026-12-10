@@ -64,7 +64,9 @@ class VirtualUser:
             base = -2.0
         else:
             base = 0.0
-        noisy = self.shift + self.squeeze * base + (self.rng.normal(0.0, self.noise) if self.noise > 0 else 0.0)
+        noisy = (
+            self.shift + self.squeeze * base + (self.rng.normal(0.0, self.noise) if self.noise > 0 else 0.0)
+        )
         return int(np.clip(np.round(noisy), -2, 2))
 
     def _value(self, release: Release, row: int) -> float:
@@ -196,7 +198,9 @@ def run_session(
     from engine.session import guidance
 
     ctx = SessionContext(
-        session_id=f"sim-{seed}", seed_set=seed % max(1, len(release.seeds)), excluded_reference_ids=frozenset(exclude)
+        session_id=f"sim-{seed}",
+        seed_set=seed % max(1, len(release.seeds)),
+        excluded_reference_ids=frozenset(exclude),
     )
     rng = np.random.default_rng(seed + 104729)
     responses: list[Response] = []
