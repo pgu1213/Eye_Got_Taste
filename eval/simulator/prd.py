@@ -2333,6 +2333,184 @@ def summarize_i(rows: list[dict[str, Any]]) -> dict[str, Any]:
     return out
 
 
+# ---- 실험 T: 확정 기준과 설명 정확도 ------------------------------------------------------
+KINDS_T: tuple[str, ...] = ("feat", "combo", "concept", "region", "hidden", "confound")
+T_THRESHOLDS: tuple[float, ...] = (0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 3.2)
+T_METHODS: tuple[str, ...] = ("base_r", "base_rp", "ard_r", "ard_rp", "ard_and_base_rp", "verified_rp")
+UNDECIDED_SD = 0.8  # 사후 표준편차가 사전의 80% 이상이면 '판단 못 함'
+
+
+def run_t(path: str, kind: str, seed: int) -> dict[str, Any] | None:
+    """평가 30장 + 가설 검증 비교 12쌍 세션 하나에서, 여러 설명 방식의 근거 z를 모두 남긴다 (분석은 요약에서)."""
+    from engine.hypothesis import fit_hypotheses_ard
+
+    release = _release(path)
+    config = DEFAULT_CONFIG
+    pu = confound_user(release, seed) if kind == "confound" else make_prd_user(release, config, kind, seed)
+    if not pu.user.regions or not any(pu.user.regions):
+        return None
+    hold = holdout_rows(release)
+    space = feature_space(release, exclude=pu.exclude)
+    responses = session_with_pairs(release, pu, config, hold, seed, "hyp12", space)
+    rat = [r for r in responses if r.kind != "pair"]
+    pairs = [r for r in responses if r.kind == "pair"]
+    fits = {
+        "base_r": fit_hypotheses(release, rat, config, space),
+        "base_rp": fit_hypotheses(release, responses, config, space),
+        "ard_r": fit_hypotheses_ard(release, rat, config, space),
+        "ard_rp": fit_hypotheses_ard(release, responses, config, space),
+        "pairs_only": fit_hypotheses(release, pairs, config, space),
+    }
+    prior_sd = np.sqrt(space.prior_var)
+    out: dict[str, Any] = {"kind": kind, "seed": seed, "truth": pu.truth, **pu.meta}
+    for name, h in fits.items():
+        out[f"{name}.z"] = {n: round(float(v), 3) for n, v in zip(space.names, h.z, strict=True)}
+    for name in ("base_r", "base_rp"):
+        h = fits[name]
+        out[f"{name}.sdr"] = {
+            n: round(float(v), 3) for n, v in zip(space.names, h.w_sd / prior_sd, strict=True)
+        }
+    out["describe"] = describe_claims(release, rat, config)
+    out["answers"] = {
+        c: sum(1 for r in pairs if r.choice == c) for c in ("a", "b", "both", "neither", "unsure")
+    }
+    return out
+
+
+def _claims_at(r: dict[str, Any], method: str, thr: float) -> list[tuple[str, str, float]]:
+    """방식별 (특징, 극, 근거) 목록, 근거 큰 순."""
+    if method in ("base_r", "base_rp", "ard_r", "ard_rp"):
+        z = r[f"{method}.z"]
+        c = [(n, "high" if v > 0 else "low", abs(v)) for n, v in z.items() if abs(v) >= thr]
+    elif method == "ard_and_base_rp":
+        za, zb = r["ard_rp.z"], r["base_rp.z"]
+        c = [
+            (n, "high" if v > 0 else "low", abs(v))
+            for n, v in za.items()
+            if abs(v) >= thr and np.sign(zb[n]) == np.sign(v) and abs(zb[n]) >= 1.0
+        ]
+    elif method == "verified_rp":  # 비교만으로 푼 근거가 같은 방향으로 |z|≥1일 때만
+        zb, zp = r["base_rp.z"], r["pairs_only.z"]
+        c = [
+            (n, "high" if v > 0 else "low", abs(v))
+            for n, v in zb.items()
+            if abs(v) >= thr and np.sign(zp[n]) == np.sign(v) and abs(zp[n]) >= 1.0
+        ]
+    else:
+        raise ValueError(method)
+    return sorted(c, key=lambda x: -x[2])
+
+
+def summarize_t(rows: list[dict[str, Any]]) -> dict[str, Any]:
+    out: dict[str, Any] = {"sweep": {}, "equal_count": {}, "undecided": {}, "agreement": {}, "answers": {}}
+    kinds = sorted({r["kind"] for r in rows})
+    for kind in kinds:
+        rs = [r for r in rows if r["kind"] == kind]
+        tr_n = sum(len(r["truth"]) for r in rs)
+        sw: dict[str, Any] = {"n": len(rs)}
+        for m in T_METHODS:
+            for thr in T_THRESHOLDS:
+                tp = fp = silent = 0
+                for r in rs:
+                    t = {tuple(x) for x in r["truth"]}
+                    c = {(n, p) for n, p, _ in _claims_at(r, m, thr)}
+                    tp += len(c & t)
+                    fp += len(c - t)
+                    silent += int(not c)
+                sw[f"{m}@{thr}"] = {
+                    "true_per_user": round(tp / len(rs), 3),
+                    "false_per_user": round(fp / len(rs), 3),
+                    "recall": round(tp / tr_n, 3) if tr_n else None,
+                    "precision": round(tp / (tp + fp), 3) if tp + fp else None,
+                    "abstain_rate": round(silent / len(rs), 3),
+                }
+        out["sweep"][kind] = sw
+        # 같은 개수의 설명(상위 k개)에서 정확도
+        eq: dict[str, Any] = {}
+        for m in ("base_r", "base_rp", "ard_r", "ard_rp", "describe"):
+            for k in (1, 2, 3):
+                tp = n = 0
+                for r in rs:
+                    t = {tuple(x) for x in r["truth"]}
+                    if m == "describe":
+                        c = [tuple(x) for x in r["describe"]][:k]
+                    else:
+                        c = [(nn, p) for nn, p, _ in _claims_at(r, m, 0.0)][:k]
+                    n += len(c)
+                    tp += len(set(c) & t)
+                eq[f"{m}@top{k}"] = round(tp / n, 3) if n else None
+        eq["describe.claims_per_user"] = round(float(np.mean([len(r["describe"]) for r in rs])), 2)
+        out["equal_count"][kind] = eq
+        # 판단 못 함 / 상관없다고 판단 / 확정 (base, |z|≥1.5)
+        und: dict[str, Any] = {}
+        for m in ("base_r", "base_rp"):
+            cnt = {
+                "truth": {"confirmed": 0, "undecided": 0, "decided_none": 0, "weak": 0},
+                "other": {"confirmed": 0, "undecided": 0, "decided_none": 0, "weak": 0},
+            }
+            for r in rs:
+                tnames = {n for n, _ in r["truth"]}
+                for n, z in r[f"{m}.z"].items():
+                    sdr = r[f"{m}.sdr"][n]
+                    if abs(z) >= 1.5:
+                        cat = "confirmed"
+                    elif sdr >= UNDECIDED_SD:
+                        cat = "undecided"
+                    elif abs(z) < 1.0:
+                        cat = "decided_none"
+                    else:
+                        cat = "weak"
+                    cnt["truth" if n in tnames else "other"][cat] += 1
+            und[m] = {
+                g: {k: round(v / max(1, sum(d.values())), 3) for k, v in d.items()} for g, d in cnt.items()
+            }
+        out["undecided"][kind] = und
+        # 사용자 동의 시나리오: 상위 3개(|z|≥1)를 보여주고 동의를 받는다
+        ag: dict[str, Any] = {}
+        rng = np.random.default_rng(0)
+        for label, p_true, p_false in (("honest", 0.85, 0.15), ("acquiescent", 0.85, 0.5)):
+            shown = agreed = agreed_true = 0
+            for r in rs:
+                t = {tuple(x) for x in r["truth"]}
+                for nn, p, _ in _claims_at(r, "base_rp", 1.0)[:3]:
+                    shown += 1
+                    ok = (nn, p) in t
+                    if rng.random() < (p_true if ok else p_false):
+                        agreed += 1
+                        agreed_true += int(ok)
+            ag[label] = {
+                "shown_per_user": round(shown / len(rs), 2),
+                "agree_rate": round(agreed / shown, 3) if shown else None,
+                "agreed_precision": round(agreed_true / agreed, 3) if agreed else None,
+            }
+        out["agreement"][kind] = ag
+        out["answers"][kind] = {
+            c: round(float(np.mean([r["answers"][c] for r in rs])), 2)
+            for c in ("a", "b", "both", "neither", "unsure")
+        }
+    # 전체: 정답이 있는 사용자의 진짜 확정 대 정답 없는 사용자(region, hidden)의 잘못된 확정
+    curve: dict[str, Any] = {}
+    with_t = [r for r in rows if r["truth"] and r["kind"] != "concept"]
+    no_t = [r for r in rows if not r["truth"]]
+    for m in T_METHODS:
+        for thr in T_THRESHOLDS:
+            tp = fp_t = fp_n = 0
+            for r in with_t:
+                t = {tuple(x) for x in r["truth"]}
+                c = {(n, p) for n, p, _ in _claims_at(r, m, thr)}
+                tp += len(c & t)
+                fp_t += len(c - t)
+            for r in no_t:
+                fp_n += len(_claims_at(r, m, thr))
+            curve[f"{m}@{thr}"] = {
+                "true_per_user": round(tp / max(1, len(with_t)), 3),
+                "false_per_user_truth_users": round(fp_t / max(1, len(with_t)), 3),
+                "false_per_user_no_truth_users": round(fp_n / max(1, len(no_t)), 3),
+            }
+    out["curve"] = curve
+    return out
+
+
 EXPERIMENTS = {
     "A": (run_a, summarize_a, KINDS_A),
     "B": (run_b, summarize_b, KINDS_A),
@@ -2344,6 +2522,7 @@ EXPERIMENTS = {
     "H": (run_h, summarize_h, KINDS_H),
     "H2": (run_h2, summarize_h2, KINDS_H),
     "I": (run_i, summarize_i, KINDS_I),
+    "T": (run_t, summarize_t, KINDS_T),
 }
 
 
