@@ -126,3 +126,17 @@ def test_residual_kernel_and_ard(fixture_release: Release) -> None:
     vals = {r: int(np.clip(np.round(1.5 * z[r]), -2, 2)) for r in rows}
     h = fit_hypotheses_ard(fixture_release, _ratings(fixture_release, vals), CFG, space, iters=5)
     assert h.ranked()[0][0] == space.names[0]
+
+
+def test_laplace_gauss_matches_closed_form(fixture_release: Release) -> None:
+    from engine.hypothesis import fit_hypotheses_laplace
+
+    space = feature_space(fixture_release, ("attribute",))
+    z = space.phi[:, 0]
+    rows = list(range(min(20, len(z))))
+    vals = {r: int(np.clip(np.round(1.5 * z[r]), -2, 2)) for r in rows}
+    resp = _ratings(fixture_release, vals)
+    a = fit_hypotheses(fixture_release, resp, CFG, space)
+    b = fit_hypotheses_laplace(fixture_release, resp, CFG, space, pair_model="gauss", unsure="zero")
+    assert np.allclose(a.w_mean, b.w_mean, atol=1e-5)
+    assert np.allclose(a.w_sd, b.w_sd, atol=1e-5)

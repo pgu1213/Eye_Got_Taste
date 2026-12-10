@@ -546,3 +546,143 @@ def fit_hypotheses_ard(
         sp = FeatureSpace(space.names, space.groups, space.phi, tau)
         res = fit_hypotheses(release, responses, config, sp, image_var=image_var, image_kernel=image_kernel)
     return res
+
+
+# ---- 응답 해석: 동률·기권을 다루는 비교 가능도 (라플라스 근사) ------------------------------
+def _norm_cdf(x: NDArray[np.float64]) -> NDArray[np.float64]:
+    from scipy.special import ndtr
+
+    return np.asarray(ndtr(x), dtype=np.float64)
+
+
+def _norm_pdf(x: NDArray[np.float64]) -> NDArray[np.float64]:
+    return np.exp(-0.5 * x * x) / np.sqrt(2 * np.pi)
+
+
+def fit_hypotheses_laplace(
+    release: Release,
+    responses: list[Response],
+    config: EngineConfig,
+    space: FeatureSpace,
+    *,
+    pair_model: str = "probit",
+    unsure: str = "tie",
+    delta: float = 0.25,
+    sigma: float = 0.5,
+    mix: float = 0.5,
+    image_var: float = 0.5,
+    iters: int = 30,
+) -> HypothesisResult:
+    """비교 답을 순서형 프로빗(동률 구간이 있는 Davidson형)으로 읽는 특징 가설. 라플라스 근사.
+
+    d = f(a) − f(b). P(a) = Φ((d−δ)/σ), P(b) = Φ((−d−δ)/σ), P(동률) = 나머지.
+    - unsure="tie": 잘 모르겠음 = 동률 구간
+    - unsure="mix": mix 확률로 동률, 나머지는 정보 없음 (기권)
+    - unsure="drop": 버림
+    - pair_model="gauss": 지금 방식(고른 쪽 − 다른 쪽 = pair_diff, 모르겠음 = 0)과 같은 가우스 가능도 (검증용)
+    평가와 둘 다 좋음/별로는 지금과 같은 가우스 관측이다.
+    """
+    from engine.preference import observations, pair_observations
+
+    rows, yr = observations(release, responses, config)
+    rated = set(rows.tolist())
+    _, points = pair_observations(release, responses, rated, config)
+    latest: dict[str, str] = {}
+    for r in responses:
+        if r.kind == "pair" and r.pair_id is not None and r.choice is not None:
+            latest[r.pair_id] = r.choice
+    pairs: list[tuple[int, int, str]] = []
+    for pid, ch in sorted(latest.items()):
+        p = release.pair_index.get(pid)
+        if p is None or ch not in ("a", "b", "unsure"):
+            continue
+        ra, rb = release.ref_index.get(p.a), release.ref_index.get(p.b)
+        if ra is None or rb is None:
+            continue
+        if ch == "unsure" and unsure == "drop":
+            continue
+        pairs.append((ra, rb, ch))
+    gauss = [(int(r), float(v), config.noise_var) for r, v in zip(rows.tolist(), yr.tolist(), strict=True)]
+    gauss += [(r, v, config.pair_noise) for r, v in points]
+    u = sorted({r for r, _, _ in gauss} | {a for a, _, _ in pairs} | {b for _, b, _ in pairs})
+    sc = space.cov()
+    p = space.phi.shape[1]
+    if not u:
+        return HypothesisResult(
+            np.zeros(len(release.references)), space.names, np.zeros(p), np.sqrt(np.diag(sc)), 0.0
+        )
+    col = {r: j for j, r in enumerate(u)}
+    ua = np.array(u, dtype=np.int64)
+    k0 = release.base_kernel(config.length_scale)
+    phi_u = space.phi[ua]
+    k = phi_u @ sc @ phi_u.T + image_var * k0[np.ix_(ua, ua)] + 1e-6 * np.eye(len(u))
+    kinv = np.linalg.inv(k)
+    n = len(u)
+    gi = np.array([col[r] for r, _, _ in gauss], dtype=np.int64)
+    gy = np.array([v for _, v, _ in gauss])
+    gn = np.array([s for _, _, s in gauss])
+    pa = np.array([col[a] for a, _, _ in pairs], dtype=np.int64)
+    pb = np.array([col[b] for _, b, _ in pairs], dtype=np.int64)
+    pc = [c for _, _, c in pairs]
+
+    def grad_hess(f: NDArray[np.float64]) -> tuple[NDArray[np.float64], NDArray[np.float64]]:
+        g = np.zeros(n)
+        w = np.zeros((n, n))
+        np.add.at(g, gi, (gy - f[gi]) / gn)
+        np.add.at(w, (gi, gi), 1.0 / gn)
+        if len(pairs):
+            d = f[pa] - f[pb]
+            dl = np.zeros(len(pairs))  # d log p / d d
+            dd = np.zeros(len(pairs))  # −d² log p / d d² (0 이상으로 자름)
+            for i, c in enumerate(pc):
+                if pair_model == "gauss":
+                    target = 0.0 if c == "unsure" else (config.pair_diff if c == "a" else -config.pair_diff)
+                    s2 = 0.5 if c == "unsure" else config.pair_noise
+                    dl[i] = (target - d[i]) / s2
+                    dd[i] = 1.0 / s2
+                    continue
+                if c in ("a", "b"):
+                    sgn = 1.0 if c == "a" else -1.0
+                    t = (sgn * d[i] - delta) / sigma
+                    lam = _norm_pdf(np.array([t]))[0] / max(_norm_cdf(np.array([t]))[0], 1e-12)
+                    dl[i] = sgn * lam / sigma
+                    dd[i] = lam * (t + lam) / sigma**2
+                else:
+                    hi, lo = (delta - d[i]) / sigma, (-delta - d[i]) / sigma
+                    pt = max(float(_norm_cdf(np.array([hi]))[0] - _norm_cdf(np.array([lo]))[0]), 1e-12)
+                    ph, pl = float(_norm_pdf(np.array([hi]))[0]), float(_norm_pdf(np.array([lo]))[0])
+                    dpt = -(ph - pl) / sigma  # d P(tie) / d d
+                    d2pt = -(hi * ph - lo * pl) / sigma**2  # d² P(tie) / d d²
+                    if unsure == "mix":
+                        lik = mix * pt + (1 - mix) * (1.0 / 3.0)
+                        dpt, d2pt = mix * dpt, mix * d2pt
+                    else:
+                        lik = pt
+                    dl[i] = dpt / lik
+                    dd[i] = max(0.0, -(d2pt / lik - (dpt / lik) ** 2))
+            np.add.at(g, pa, dl)
+            np.add.at(g, pb, -dl)
+            np.add.at(w, (pa, pa), dd)
+            np.add.at(w, (pb, pb), dd)
+            np.add.at(w, (pa, pb), -dd)
+            np.add.at(w, (pb, pa), -dd)
+        return g, w
+
+    f = np.zeros(n)
+    for _ in range(iters):
+        g, w = grad_hess(f)
+        a_mat = kinv + w
+        step = np.linalg.solve(a_mat, g - kinv @ f)
+        f = f + step
+        if float(np.max(np.abs(step))) < 1e-6:
+            break
+    _, w = grad_hess(f)
+    a_inv = np.linalg.inv(kinv + w)
+    alpha = kinv @ f
+    cwf = sc @ phi_u.T  # Cov(w, f_U)
+    w_mean = cwf @ alpha
+    m = cwf @ kinv
+    w_cov_diag = np.diag(sc) - np.sum(m * cwf, axis=1) + np.sum((m @ a_inv) * m, axis=1)
+    cross = space.phi @ sc @ phi_u.T + image_var * k0[:, ua]
+    mu = cross @ alpha
+    return HypothesisResult(mu, space.names, w_mean, np.sqrt(np.maximum(w_cov_diag, 1e-12)), 0.0)

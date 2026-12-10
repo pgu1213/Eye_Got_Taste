@@ -2511,6 +2511,190 @@ def summarize_t(rows: list[dict[str, Any]]) -> dict[str, Any]:
     return out
 
 
+# ---- 실험 J: 응답 해석 ---------------------------------------------------------------------
+KINDS_J: tuple[str, ...] = ("feat", "combo", "confound", "hidden")
+J_MECHS: tuple[str, ...] = ("small", "far", "fatigue", "random")
+J_METHODS: tuple[str, ...] = ("lg_zero", "lg_drop", "pr_tie", "pr_mix", "pr_drop")
+J_THRESHOLDS: tuple[float, ...] = (1.0, 1.2, 1.5)
+
+
+def _answer_mech(pu: PrdUser, mech: str, n_pairs: int = 12) -> Any:
+    """'잘 모르겠음'이 생기는 원인을 바꾼 비교 응답. small = 지금(두 쪽 차이가 작을 때, 모델 해석과 순환).
+    far = 두 이미지가 너무 달라서(스타일 코사인 < 0이면 60%), fatigue = 지쳐서(진행에 따라 5%→55%),
+    random = 기준을 몰라서(무작위 30%). small이 아니면 차이가 작아도 a/b 중 하나를 고른다."""
+    user = pu.user
+    base = user.choose_pair
+    state = {"k": 0}
+
+    def choose(release: Release, item: Any) -> str:
+        if mech == "small":
+            return str(base(release, item))
+        p = item.pair
+        ra, rb = release.ref_index[p.a], release.ref_index[p.b]
+        state["k"] += 1
+        prog = min(1.0, state["k"] / n_pairs)
+        if mech == "far":
+            p_u = 0.6 if release.cosine()[ra, rb] < 0.0 else 0.0
+        elif mech == "fatigue":
+            p_u = 0.05 + 0.5 * prog
+        else:
+            p_u = 0.3
+        va = user._value(release, ra) + user.rng.normal(0.0, user.noise)  # noqa: SLF001
+        vb = user._value(release, rb) + user.rng.normal(0.0, user.noise)  # noqa: SLF001
+        if user.rng.random() < p_u:
+            return "unsure"
+        if min(va, vb) >= 1.0:
+            return "both"
+        if max(va, vb) <= -1.0:
+            return "neither"
+        return "a" if va >= vb else "b"
+
+    return choose
+
+
+def _response_info(
+    release: Release,
+    responses: list[Response],
+    config: EngineConfig,
+    space: Any,
+    truth: list[tuple[str, str]],
+) -> list[tuple[str, float, float]]:
+    """응답 하나를 뺐을 때 특징 사후 표준편차(로그 합)가 얼마나 커지는지 = 그 응답의 모델 기준 정보량.
+    정답 기준 값 = 그 응답이 정답 특징 근거(맞는 방향 z의 합)를 얼마나 올렸는지."""
+    full = fit_hypotheses(release, responses, config, space)
+    cols = {space.names.index(n): (1.0 if p == "high" else -1.0) for n, p in truth if n in space.names}
+
+    def tz(h: Any) -> float:
+        return float(sum(s * h.z[j] for j, s in cols.items()))
+
+    out = []
+    for i, r in enumerate(responses):
+        if r.kind == "rating" and r.rating is not None:
+            typ = f"rating{int(r.rating):+d}"
+        elif r.kind == "pair" and r.choice is not None:
+            typ = "pair_ab" if r.choice in ("a", "b") else f"pair_{r.choice}"
+        else:
+            typ = r.kind
+        rest = responses[:i] + responses[i + 1 :]
+        h = fit_hypotheses(release, rest, config, space)
+        info = float(np.sum(np.log(h.w_sd)) - np.sum(np.log(full.w_sd)))
+        out.append((typ, round(info, 4), round(tz(full) - tz(h), 4)))
+    return out
+
+
+def run_j(path: str, kind: str, seed: int) -> list[dict[str, Any]] | None:
+    from engine.hypothesis import fit_hypotheses_laplace
+
+    release = _release(path)
+    config = DEFAULT_CONFIG
+    hold = holdout_rows(release)
+    rows_out = []
+    for mech in J_MECHS:
+        pu = (
+            confound_user(release, seed) if kind == "confound" else make_prd_user(release, config, kind, seed)
+        )
+        if not pu.user.regions or not any(pu.user.regions):
+            return None
+        truth_l = np.zeros(len(release.references), dtype=bool)
+        truth_l[list(pu.user.regions[0])] = True
+        space = feature_space(release, exclude=pu.exclude)
+        pu.user.choose_pair = _answer_mech(pu, mech)  # type: ignore[method-assign]
+        responses = session_with_pairs(release, pu, config, hold, seed, "hyp12", space)
+        fits = {
+            "lg_zero": fit_hypotheses(release, responses, config, space),
+            "lg_drop": fit_hypotheses(release, responses, config, space, use_unsure=False),
+            "pr_tie": fit_hypotheses_laplace(release, responses, config, space, unsure="tie"),
+            "pr_mix": fit_hypotheses_laplace(release, responses, config, space, unsure="mix"),
+            "pr_drop": fit_hypotheses_laplace(release, responses, config, space, unsure="drop"),
+        }
+        out: dict[str, Any] = {"kind": kind, "seed": seed, "mech": mech, "truth": pu.truth}
+        answers = [r.choice for r in responses if r.kind == "pair"]
+        out["answers"] = {c: answers.count(c) for c in ("a", "b", "both", "neither", "unsure")}
+        t = {tuple(x) for x in pu.truth}
+        for name, h in fits.items():
+            out[f"{name}.auc"] = auc(h.mu[hold], truth_l[hold])
+            out[f"{name}.rank_auc"] = _rank_auc(h.z, space.names, pu.truth) if pu.truth else float("nan")
+            ranked = h.ranked()
+            for thr in J_THRESHOLDS:
+                c = {(n, p) for n, p, z in ranked if abs(z) >= thr}
+                out[f"{name}.tp@{thr}"] = float(len(c & t))
+                out[f"{name}.fp@{thr}"] = float(len(c - t))
+        if mech in ("small", "far") and seed % 2 == 0:
+            out["info"] = _response_info(release, responses, config, space, pu.truth)
+        rows_out.append(out)
+    return rows_out
+
+
+def summarize_j(rows: list[dict[str, Any]]) -> dict[str, Any]:
+    rng = np.random.default_rng(0)
+    out: dict[str, Any] = {}
+    for kind in sorted({r["kind"] for r in rows}):
+        ek: dict[str, Any] = {}
+        for mech in J_MECHS:
+            rs = [r for r in rows if r["kind"] == kind and r["mech"] == mech]
+            if not rs:
+                continue
+            em: dict[str, Any] = {
+                "n": len(rs),
+                "answers": {
+                    c: round(float(np.mean([r["answers"][c] for r in rs])), 2)
+                    for c in ("a", "b", "both", "neither", "unsure")
+                },
+            }
+            for m in J_METHODS:
+                e: dict[str, Any] = {
+                    "auc": round(float(np.nanmean([r[f"{m}.auc"] for r in rs])), 4),
+                    "rank_auc": round(float(np.nanmean([r[f"{m}.rank_auc"] for r in rs])), 4)
+                    if rs[0]["truth"]
+                    else None,
+                }
+                for thr in J_THRESHOLDS:
+                    e[f"tp@{thr}"] = round(float(np.mean([r[f"{m}.tp@{thr}"] for r in rs])), 3)
+                    e[f"fp@{thr}"] = round(float(np.mean([r[f"{m}.fp@{thr}"] for r in rs])), 3)
+                em[m] = e
+            pc: dict[str, Any] = {}
+            for a, b in (
+                ("lg_drop", "lg_zero"),
+                ("pr_tie", "lg_zero"),
+                ("pr_mix", "lg_zero"),
+                ("pr_drop", "lg_drop"),
+                ("pr_mix", "pr_tie"),
+            ):
+                d = {
+                    "auc": paired_ci([r[f"{a}.auc"] for r in rs], [r[f"{b}.auc"] for r in rs], rng),
+                    "fp@1.2": paired_ci([r[f"{a}.fp@1.2"] for r in rs], [r[f"{b}.fp@1.2"] for r in rs], rng),
+                }
+                if rs[0]["truth"]:
+                    d["rank_auc"] = paired_ci(
+                        [r[f"{a}.rank_auc"] for r in rs], [r[f"{b}.rank_auc"] for r in rs], rng
+                    )
+                    d["tp@1.2"] = paired_ci(
+                        [r[f"{a}.tp@1.2"] for r in rs], [r[f"{b}.tp@1.2"] for r in rs], rng
+                    )
+                pc[f"{a} - {b}"] = d
+            em["paired"] = pc
+            ek[mech] = em
+        out[kind] = ek
+    info: dict[str, Any] = {}
+    for mech in ("small", "far"):
+        acc: dict[str, list[tuple[float, float]]] = {}
+        for r in rows:
+            if r["mech"] != mech or "info" not in r or not r["truth"]:
+                continue
+            for typ, a, b in r["info"]:
+                acc.setdefault(typ, []).append((a, b))
+        info[mech] = {
+            typ: {
+                "n": len(v),
+                "model_info": round(float(np.mean([a for a, _ in v])), 4),
+                "truth_gain": round(float(np.mean([b for _, b in v])), 4),
+            }
+            for typ, v in sorted(acc.items())
+        }
+    out["info_per_response"] = info
+    return out
+
+
 EXPERIMENTS = {
     "A": (run_a, summarize_a, KINDS_A),
     "B": (run_b, summarize_b, KINDS_A),
@@ -2523,6 +2707,7 @@ EXPERIMENTS = {
     "H2": (run_h2, summarize_h2, KINDS_H),
     "I": (run_i, summarize_i, KINDS_I),
     "T": (run_t, summarize_t, KINDS_T),
+    "J": (run_j, summarize_j, KINDS_J),
 }
 
 
