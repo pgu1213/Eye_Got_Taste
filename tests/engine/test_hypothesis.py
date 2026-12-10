@@ -85,3 +85,30 @@ def test_ontology_tools(fixture_release: Release) -> None:
     pairs = ontology_pairs(fixture_release, space, h)
     for p in pairs:
         assert p.a in fixture_release.ref_index and p.b in fixture_release.ref_index and p.a != p.b
+
+
+def test_fit_contexts_matches_single_and_separates_opposite_tastes(fixture_release: Release) -> None:
+    from engine.hypothesis import ContextObs, fit_contexts
+    from engine.preference import observations
+
+    space = feature_space(fixture_release, ("attribute",))
+    j = 0
+    col = space.phi[:, j]
+    rows = list(range(min(30, len(col))))
+    vals = {r: int(np.clip(np.round(1.5 * col[r]), -2, 2)) for r in rows}
+    responses = _ratings(fixture_release, vals)
+    single = fit_hypotheses(fixture_release, responses, CFG, space, use_pairs=False)
+    rr, yy = observations(fixture_release, responses, CFG)
+    obs = [ContextObs({int(r): 1.0}, float(y), CFG.noise_var, 0) for r, y in zip(rr, yy, strict=True)]
+    one = fit_contexts(fixture_release, space, obs, 1, CFG)
+    assert np.allclose(one.w_mean[0], single.w_mean)
+    assert np.allclose(one.w_sd[0], single.w_sd)
+    assert np.allclose(one.mu[0], single.mu)
+    # 맥락 0은 높은 쪽, 맥락 1은 낮은 쪽을 좋아함: 따로 풀면 부호가 반대, 하나로 풀면 상쇄
+    obs2 = [ContextObs({r: 1.0}, float(col[r]), 0.1, 0) for r in rows] + [
+        ContextObs({r: 1.0}, float(-col[r]), 0.1, 1) for r in rows
+    ]
+    two = fit_contexts(fixture_release, space, obs2, 2, CFG, shared=0.0)
+    assert two.z[0, j] > 0 > two.z[1, j]
+    merged = fit_contexts(fixture_release, space, [ContextObs(o.coef, o.y, o.noise, 0) for o in obs2], 1, CFG)
+    assert abs(merged.z[0, j]) < min(abs(two.z[0, j]), abs(two.z[1, j]))

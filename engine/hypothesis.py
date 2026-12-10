@@ -400,3 +400,93 @@ def ontology_pairs(
                     )
                 )
     return tuple(out)
+
+
+# ---- 취향(맥락)별 특징 가설 ------------------------------------------------------------
+@dataclass(frozen=True)
+class ContextObs:
+    """맥락(취향 군집) c에서 본 선형 관측: Σ coef[r]·f_c(r) = y + 잡음."""
+
+    coef: dict[int, float]
+    y: float
+    noise: float
+    ctx: int
+
+
+@dataclass(frozen=True)
+class ContextResult:
+    names: tuple[str, ...]
+    w_mean: NDArray[np.float64]  # (맥락 수, 특징 수): w0 + δ_c
+    w_sd: NDArray[np.float64]
+    mu: NDArray[np.float64]  # (맥락 수, 참조 수): 맥락별 예상 선호
+
+    @property
+    def z(self) -> NDArray[np.float64]:
+        return self.w_mean / np.maximum(self.w_sd, 1e-12)
+
+    def ranked(self, c: int) -> list[tuple[str, str, float]]:
+        z = self.z[c]
+        order = np.argsort(-np.abs(z), kind="stable")
+        return [(self.names[i], "high" if z[i] > 0 else "low", float(z[i])) for i in order]
+
+
+def fit_contexts(
+    release: Release,
+    space: FeatureSpace,
+    obs: list[ContextObs],
+    n_ctx: int,
+    config: EngineConfig,
+    *,
+    shared: float = 0.0,
+    image_var: float = 0.5,
+) -> ContextResult:
+    """취향마다 따로 선 특징 가설.
+
+        f_c(x) = φ(x)ᵀ(w0 + δ_c) + g_c(x),  Var w0 = shared·Σ_w,  Var δ_c = (1 − shared)·Σ_w
+
+    shared=0이면 맥락마다 완전히 독립, n_ctx=1이면 fit_hypotheses와 같다. 맥락마다 사전분산의 합이 Σ_w라서
+    공유 비율만 바꾼 비교가 된다. 이미지 고유 항 g_c도 맥락마다 따로 둔다.
+    """
+    sc = space.cov()
+    p = space.phi.shape[1]
+    n = len(release.references)
+    if not obs:
+        z = np.zeros((n_ctx, p))
+        return ContextResult(space.names, z, np.tile(np.sqrt(np.diag(sc)), (n_ctx, 1)), np.zeros((n_ctx, n)))
+    items = sorted({(r, o.ctx) for o in obs for r in o.coef})
+    col = {v: j for j, v in enumerate(items)}
+    h = np.zeros((len(obs), len(items)))
+    for i, o in enumerate(obs):
+        for r, cf in o.coef.items():
+            h[i, col[(r, o.ctx)]] = cf
+    ir = np.array([r for r, _ in items], dtype=np.int64)
+    ic = np.array([c for _, c in items], dtype=np.int64)
+    same = (ic[:, None] == ic[None, :]).astype(np.float64)
+    phi_v = space.phi[ir]
+    lin = phi_v @ sc @ phi_v.T
+    k0 = release.base_kernel(config.length_scale) if image_var > 0 else None
+    k_vv = shared * lin + same * ((1.0 - shared) * lin)
+    if k0 is not None:
+        k_vv = k_vv + same * image_var * k0[np.ix_(ir, ir)]
+    y = np.array([o.y for o in obs])
+    c_mat = h @ k_vv @ h.T + np.diag([o.noise for o in obs])
+    chol = np.linalg.cholesky(c_mat + 1e-9 * np.eye(len(y)))
+    alpha = np.linalg.solve(chol.T, np.linalg.solve(chol, y))
+    beta = h.T @ alpha  # 항목별 가중
+    w_mean = np.zeros((n_ctx, p))
+    w_sd = np.zeros((n_ctx, p))
+    mu = np.zeros((n_ctx, n))
+    cross_lin = space.phi @ sc @ phi_v.T  # (참조, 항목)
+    for c in range(n_ctx):
+        in_c = (ic == c).astype(np.float64)
+        scale = shared + (1.0 - shared) * in_c  # 항목별 Cov(w_c, f(v)) 배율
+        cov_wv = sc @ phi_v.T * scale[None, :]  # (특징, 항목)
+        g = h @ cov_wv.T  # (관측, 특징)
+        w_mean[c] = g.T @ alpha
+        v = np.linalg.solve(chol, g)
+        w_sd[c] = np.sqrt(np.maximum(np.diag(sc) - np.sum(v * v, axis=0), 1e-12))
+        cross = cross_lin * scale[None, :]
+        if k0 is not None:
+            cross = cross + image_var * k0[:, ir] * in_c[None, :]
+        mu[c] = cross @ beta
+    return ContextResult(space.names, w_mean, w_sd, mu)

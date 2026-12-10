@@ -1273,6 +1273,920 @@ def summarize_g(rows: list[dict[str, Any]]) -> dict[str, Any]:
     return out
 
 
+# ---- 실험 H: 취향(군집)별 특징 가설 ------------------------------------------------------
+KINDS_H: tuple[str, ...] = ("memphis", "opp", "partial", "disjoint", "single")
+H_CHECKS: tuple[int, ...] = (20, 40, 60)
+H_METHODS: tuple[str, ...] = (
+    "global",
+    "indep_all",
+    "indep_near",
+    "indep_soft",
+    "hier",
+    "soft_pos",
+    "em",
+    "oracle",
+    "indep_split",
+    "hier_split",
+    "merge0",
+    "merge5",
+    "mergex6",
+    "mergex7",
+)
+MERGE_TAU = {"merge0": 0.0, "merge5": 0.5}
+MERGE_X = {"mergex6": 0.6, "mergex7": 0.7}
+SOFT_T = 0.05  # 군집 평균 코사인에 쓰는 소프트맥스 온도
+MEMPHIS = (
+    [("attr.color.chroma", -1.0), ("attr.composition.symmetry", 1.0), ("attr.form.density", -1.0)],
+    [("attr.color.chroma", 1.0), ("attr.composition.symmetry", -1.0), ("attr.form.density", 1.0)],
+)
+
+
+def taste_specs(release: Release, kind: str, seed: int) -> list[list[tuple[str, float]]]:
+    rng = np.random.default_rng(seed)
+    ids = _measured_ids(release)
+    if kind == "memphis":
+        return [list(t) for t in MEMPHIS]
+    a, b, c, d = (str(x) for x in rng.choice(ids, size=4, replace=False))
+    sa, sb, sc, sd = (float(x) for x in rng.choice([-1.0, 1.0], size=4))
+    if kind == "opp":
+        return [[(a, sa), (b, sb)], [(a, -sa), (b, -sb)]]
+    if kind == "partial":
+        return [[(a, sa), (b, sb)], [(a, sa), (b, -sb)]]
+    if kind == "disjoint":
+        return [[(a, sa), (b, sb)], [(c, sc), (d, sd)]]
+    if kind == "single":
+        return [[(a, sa), (b, sb)]]
+    raise ValueError(kind)
+
+
+def taste_user(
+    release: Release, kind: str, seed: int, idio: float = 0.3
+) -> tuple[PrdUser, list[list[tuple[str, str]]], NDArray[np.int64]]:
+    """여러 취향 = 취향마다 선형 효용의 최댓값. 반대 극 취향이면 한 모델에서 가중치가 상쇄된다."""
+    specs = taste_specs(release, kind, seed)
+    rng = np.random.default_rng(seed + 1)
+    us = np.stack([_std(sum(s * _zcol(release, a) for a, s in sp)) for sp in specs])
+    u = np.sqrt(1 - idio) * us.max(axis=0) + np.sqrt(idio) * _idio(release, rng)
+    truths = [[(a, "high" if s > 0 else "low") for a, s in sp] for sp in specs]
+    flat = sorted({t for tr in truths for t in tr})
+    return PrdUser(_from_utility(release, u, seed), flat), truths, us.argmax(axis=0)
+
+
+def _rating_obs(release: Release, responses: list[Response], config: EngineConfig) -> list[tuple[int, float]]:
+    from engine.preference import observations
+
+    rows, y = observations(release, responses, config)
+    return list(zip(rows.tolist(), y.tolist(), strict=True))
+
+
+def _ctx_affinity(cos: NDArray[np.float64], row: int, groups: list[list[int]]) -> NDArray[np.float64]:
+    """row와 각 군집의 평균 코사인 (자기 자신 제외)."""
+    out = np.zeros(len(groups))
+    for c, g in enumerate(groups):
+        others = [r for r in g if r != row]
+        out[c] = float(cos[row, others].mean()) if others else -1.0
+    return out
+
+
+def _softmax(x: NDArray[np.float64], t: float) -> NDArray[np.float64]:
+    e = np.exp((x - x.max()) / t)
+    return e / e.sum()
+
+
+def context_obs(
+    obs: list[tuple[int, float]],
+    pos_ctx: dict[int, NDArray[np.float64]],
+    neg_ctx: dict[int, NDArray[np.float64]],
+    noise: float,
+    min_w: float = 0.05,
+) -> list[Any]:
+    """관측을 맥락 가중치대로 복사. 가중치 π인 복사본은 잡음 분산 noise/π (π가 작으면 뺀다)."""
+    from engine.hypothesis import ContextObs
+
+    out = []
+    for r, y in obs:
+        wts = pos_ctx.get(r, neg_ctx.get(r))
+        if wts is None:
+            continue
+        for c, w in enumerate(wts.tolist()):
+            if w > 0 and w >= min_w:
+                out.append(ContextObs({r: 1.0}, y, noise / w, c))
+    return out
+
+
+def _judge(claims: list[tuple[str, str]], truths: list[list[tuple[str, str]]], k: int) -> dict[str, float]:
+    """맥락의 주 취향 k 기준으로 주장 판정. cross=다른 취향의 정답, opposite=같은 특징 반대 극."""
+    mine = set(truths[k])
+    others = {t for j, tr in enumerate(truths) if j != k for t in tr} - mine
+    tp = sum(1 for c in claims if c in mine)
+    cross = sum(1 for c in claims if c in others)
+    flip = {(n, "low" if p == "high" else "high") for n, p in mine}
+    opp = sum(1 for c in claims if c in flip and c not in others)
+    anyt = sum(1 for c in claims if c in mine | others)
+    return {
+        "n": float(len(claims)),
+        "tp": float(tp),
+        "cross": float(cross),
+        "opposite": float(opp),
+        "wrong": float(len(claims) - tp),
+        "any": float(anyt),
+    }
+
+
+def merge_contexts(
+    release: Release,
+    space: Any,
+    obs: list[tuple[int, float]],
+    assign0: dict[int, int],
+    negs: list[int],
+    config: EngineConfig,
+    tau: float,
+) -> tuple[Any, dict[int, int]]:
+    """군집마다 독립 모델을 맞추고, 특징 근거 벡터 z의 코사인이 tau보다 큰 두 군집을 합치기를 반복."""
+    from engine.hypothesis import fit_contexts
+
+    assign = dict(assign0)
+    while True:
+        used = sorted(set(assign.values()))
+        remap = {c: i for i, c in enumerate(used)}
+        assign = {r: remap[c] for r, c in assign.items()}
+        k = len(used)
+        eye = np.eye(k)
+        fr = fit_contexts(
+            release,
+            space,
+            context_obs(
+                obs, {r: eye[c] for r, c in assign.items()}, {r: np.ones(k) for r in negs}, config.noise_var
+            ),
+            k,
+            config,
+        )
+        if k < 2:
+            return fr, assign
+        z = fr.z / (np.linalg.norm(fr.z, axis=1, keepdims=True) + 1e-12)
+        cs = z @ z.T
+        np.fill_diagonal(cs, -np.inf)
+        i, j = np.unravel_index(int(np.argmax(cs)), cs.shape)
+        if cs[i, j] <= tau:
+            return fr, assign
+        assign = {r: (int(min(i, j)) if c in (i, j) else c) for r, c in assign.items()}
+
+
+def merge_cross(
+    release: Release,
+    space: Any,
+    obs: list[tuple[int, float]],
+    assign0: dict[int, int],
+    negs: list[int],
+    config: EngineConfig,
+    thr: float,
+) -> tuple[Any, dict[int, int]]:
+    """교차 설명 검사: 군집 i의 특징 모델(φ·w_i)이 군집 j의 좋아요를 싫어요보다 높게 보고(AUC),
+    j의 모델도 i에 대해 그렇다면(둘 다 thr 이상) 같은 취향으로 합친다. 가장 높은 쌍부터 하나씩."""
+    from engine.hypothesis import fit_contexts
+
+    assign = dict(assign0)
+    while True:
+        used = sorted(set(assign.values()))
+        remap = {c: i for i, c in enumerate(used)}
+        assign = {r: remap[c] for r, c in assign.items()}
+        k = len(used)
+        eye = np.eye(k)
+        fr = fit_contexts(
+            release,
+            space,
+            context_obs(
+                obs, {r: eye[c] for r, c in assign.items()}, {r: np.ones(k) for r in negs}, config.noise_var
+            ),
+            k,
+            config,
+        )
+        if k < 2 or not negs:
+            return fr, assign
+        score = space.phi @ fr.w_mean.T  # (참조, 맥락)
+        best, pair = thr, None
+        for i in range(k):
+            for j in range(i + 1, k):
+                pi = [r for r, c in assign.items() if c == i]
+                pj = [r for r, c in assign.items() if c == j]
+                lab_j = np.r_[np.ones(len(pj)), np.zeros(len(negs))]
+                lab_i = np.r_[np.ones(len(pi)), np.zeros(len(negs))]
+                a_ij = auc(np.r_[score[pj, i], score[negs, i]], lab_j.astype(bool))
+                a_ji = auc(np.r_[score[pi, j], score[negs, j]], lab_i.astype(bool))
+                m = min(a_ij, a_ji)
+                if m >= best:
+                    best, pair = m, (i, j)
+        if pair is None:
+            return fr, assign
+        i, j = pair
+        assign = {r: (i if c == j else c) for r, c in assign.items()}
+
+
+def run_h(path: str, kind: str, seed: int) -> dict[str, Any] | None:
+    from engine.hypothesis import fit_contexts
+
+    release = _release(path)
+    config = DEFAULT_CONFIG
+    pu, truths, label = taste_user(release, kind, seed)
+    user = pu.user
+    hold = holdout_rows(release)
+    truth_liked = np.zeros(len(release.references), dtype=bool)
+    truth_liked[list(user.regions[0])] = True
+    if truth_liked[hold].sum() == 0:
+        return None
+    excl = tuple(release.references[i].id for i in hold.tolist())
+    res = run_session(
+        release,
+        user,
+        config,
+        policy="engine",
+        max_ratings=max(H_CHECKS),
+        seed=seed,
+        track_found=False,
+        exclude=excl,
+    )
+    space = feature_space(release)
+    cos = release.cosine()
+    ms = config.cluster_min_size
+    out: dict[str, Any] = {"kind": kind, "seed": seed, "truths": truths}
+    for t in H_CHECKS:
+        pre = prefix(res.responses, t)
+        a = analyze(release, pre, config)
+        obs = _rating_obs(release, pre, config)
+        rated = [r for r, _ in obs]
+        liked = [r for r in a.liked if r in set(rated)]
+        groups = [list(g.rows) for g in a.like_groups if len(g.rows) >= ms]
+        if not groups and liked:
+            groups = [liked]
+        k_ctx = max(1, len(groups))
+        style_of: dict[int, int] = {}
+        for c, g in enumerate(groups):
+            for r in g:
+                style_of[r] = c
+        for r in liked:
+            if r not in style_of:
+                style_of[r] = int(np.argmax(_ctx_affinity(cos, r, groups))) if groups else 0
+        negs = [r for r in rated if r not in style_of]
+        one = lambda c, k: np.eye(k)[c]  # noqa: E731
+        neg_all = {r: np.ones(k_ctx) for r in negs}
+        neg_near = (
+            {r: one(int(np.argmax(_ctx_affinity(cos, r, groups))), k_ctx) for r in negs}
+            if groups
+            else neg_all
+        )
+        neg_soft = {r: _softmax(_ctx_affinity(cos, r, groups), SOFT_T) for r in negs} if groups else neg_all
+        pos_hard = {r: one(c, k_ctx) for r, c in style_of.items()}
+        pos_soft = (
+            {r: _softmax(_ctx_affinity(cos, r, groups), SOFT_T) for r in style_of} if groups else pos_hard
+        )
+        # 정답 취향 배정 (상한)
+        olabels = sorted({int(label[r]) for r in style_of})
+        omap = {lab: i for i, lab in enumerate(olabels)}
+        pos_oracle = {r: one(omap[int(label[r])], len(olabels)) for r in style_of}
+        nv = config.noise_var
+        fits: dict[str, Any] = {}
+        member: dict[str, dict[int, int]] = {}
+        fits["global"] = fit_contexts(
+            release, space, context_obs(obs, {}, {r: np.ones(1) for r in rated}, nv), 1, config
+        )
+        member["global"] = {r: 0 for r in style_of}
+        for name, pos, neg, sh in (
+            ("indep_all", pos_hard, neg_all, 0.0),
+            ("indep_near", pos_hard, neg_near, 0.0),
+            ("indep_soft", pos_hard, neg_soft, 0.0),
+            ("hier", pos_hard, neg_all, 0.5),
+            ("soft_pos", pos_soft, neg_all, 0.0),
+            ("indep_split", pos_hard, {r: w / k_ctx for r, w in neg_all.items()}, 0.0),
+            ("hier_split", pos_hard, {r: w / k_ctx for r, w in neg_all.items()}, 0.5),
+        ):
+            fits[name] = fit_contexts(
+                release, space, context_obs(obs, pos, neg, nv, min_w=0.0), k_ctx, config, shared=sh
+            )
+            member[name] = {r: int(np.argmax(w)) for r, w in pos.items()}
+        # em: 특징 모델의 맞음으로 다시 배정 (φ·w_c가 가장 큰 맥락), 3번
+        assign = dict(style_of)
+        for _ in range(3):
+            used = sorted(set(assign.values()))
+            remap = {c: i for i, c in enumerate(used)}
+            assign = {r: remap[c] for r, c in assign.items()}
+            k_em = len(used)
+            fr = fit_contexts(
+                release,
+                space,
+                context_obs(
+                    obs, {r: one(c, k_em) for r, c in assign.items()}, {r: np.ones(k_em) for r in negs}, nv
+                ),
+                k_em,
+                config,
+            )
+            new = {r: int(np.argmax(space.phi[r] @ fr.w_mean.T)) for r in assign}
+            if new == assign:
+                break
+            assign = new
+        used = sorted(set(assign.values()))
+        remap = {c: i for i, c in enumerate(used)}
+        assign = {r: remap[c] for r, c in assign.items()}
+        k_em = len(used)
+        fits["em"] = fit_contexts(
+            release,
+            space,
+            context_obs(
+                obs, {r: one(c, k_em) for r, c in assign.items()}, {r: np.ones(k_em) for r in negs}, nv
+            ),
+            k_em,
+            config,
+        )
+        member["em"] = assign
+        # merge: 설명(특징 z)이 같은 방향인 군집끼리 합친다 (반대 방향은 남긴다)
+        for name, tau in MERGE_TAU.items():
+            fr, assign = merge_contexts(release, space, obs, style_of, negs, config, tau)
+            fits[name] = fr
+            member[name] = assign
+        for name, thr_x in MERGE_X.items():
+            fr, assign = merge_cross(release, space, obs, style_of, negs, config, thr_x)
+            fits[name] = fr
+            member[name] = assign
+        fits["oracle"] = fit_contexts(
+            release,
+            space,
+            context_obs(obs, pos_oracle, {r: np.ones(len(olabels)) for r in negs}, nv),
+            len(olabels),
+            config,
+        )
+        member["oracle"] = {r: int(np.argmax(w)) for r, w in pos_oracle.items()}
+        out[f"n_ctx@{t}"] = k_ctx
+        out[f"liked@{t}"] = len(style_of)
+        n_taste = len(truths)
+        counts = (
+            np.bincount([int(label[r]) for r in style_of], minlength=n_taste)
+            if style_of
+            else np.zeros(n_taste)
+        )
+        eligible = [k for k in range(n_taste) if counts[k] >= ms]
+        out[f"eligible@{t}"] = len(eligible)
+        out[f"gp.auc@{t}"] = auc(fit(release, pre, config).mu[hold], truth_liked[hold])
+        for name, fr in fits.items():
+            mem = member[name]
+            n_c = fr.z.shape[0]
+            ctx_rows = [[r for r, c in mem.items() if c == cc] for cc in range(n_c)]
+            out[f"{name}.auc@{t}"] = auc(fr.mu.max(axis=0)[hold], truth_liked[hold])
+            maj = [
+                int(np.bincount([int(label[r]) for r in rows_c], minlength=n_taste).argmax())
+                if rows_c
+                else -1
+                for rows_c in ctx_rows
+            ]
+            purity = [
+                float(np.bincount([int(label[r]) for r in rows_c], minlength=n_taste).max() / len(rows_c))
+                for rows_c in ctx_rows
+                if rows_c
+            ]
+            out[f"{name}.purity@{t}"] = float(np.mean(purity)) if purity else float("nan")
+            # 취향별: 그 취향 이미지를 가장 많이 담은 맥락의 설명
+            rec, sep, rauc = [], set(), []
+            for thr in THRESHOLDS:
+                out[f"{name}.taste_tp@{thr}@{t}"] = 0.0
+            for k in eligible:
+                best = max(range(n_c), key=lambda cc: sum(1 for r in ctx_rows[cc] if label[r] == k))
+                sep.add(best)
+                ranked = fr.ranked(best)
+                top = {(nm, p) for nm, p, _ in ranked[: len(truths[k])]}
+                rec.append(len(top & set(truths[k])) / len(truths[k]))
+                zc = fr.z[best]
+                tcols = {space.names.index(nm): (1.0 if p == "high" else -1.0) for nm, p in truths[k]}
+                others = np.abs(np.delete(zc, list(tcols)))
+                rauc.append(float(np.mean([np.mean(others < s * zc[j]) for j, s in tcols.items()])))
+                for thr in THRESHOLDS:
+                    conf = {(nm, p) for nm, p, z in ranked if abs(z) >= thr}
+                    out[f"{name}.taste_tp@{thr}@{t}"] += len(conf & set(truths[k]))
+            out[f"{name}.recall@{t}"] = float(np.mean(rec)) if rec else float("nan")
+            out[f"{name}.rank_auc@{t}"] = float(np.mean(rauc)) if rauc else float("nan")
+            out[f"{name}.separated@{t}"] = (
+                float(len(sep) == len(eligible)) if len(eligible) >= 2 else float("nan")
+            )
+            for thr in THRESHOLDS:
+                agg = {"n": 0.0, "tp": 0.0, "cross": 0.0, "opposite": 0.0, "wrong": 0.0, "any": 0.0}
+                silent = 0
+                sizes = []
+                for cc in range(n_c):
+                    if maj[cc] < 0:
+                        continue
+                    claims = [(nm, p) for nm, p, z in fr.ranked(cc) if abs(z) >= thr]
+                    j = _judge(claims, truths, maj[cc])
+                    for kk in agg:
+                        agg[kk] += j[kk]
+                    silent += int(not claims)
+                    sizes.append((len(ctx_rows[cc]), j["n"], j["wrong"]))
+                for kk, v in agg.items():
+                    out[f"{name}.{kk}@{thr}@{t}"] = v
+                out[f"{name}.silent@{thr}@{t}"] = silent
+                out[f"{name}.ctx@{thr}@{t}"] = sizes
+        out[f"truth_n@{t}"] = float(sum(len(truths[k]) for k in eligible))
+    return out
+
+
+def summarize_h(rows: list[dict[str, Any]]) -> dict[str, Any]:
+    rng = np.random.default_rng(0)
+    out: dict[str, Any] = {}
+    for kind in sorted({r["kind"] for r in rows}):
+        rs = [r for r in rows if r["kind"] == kind]
+        e: dict[str, Any] = {"n": len(rs)}
+        for t in H_CHECKS:
+            et: dict[str, Any] = {
+                "n_ctx": round(float(np.mean([r[f"n_ctx@{t}"] for r in rs])), 2),
+                "eligible_tastes": round(float(np.mean([r[f"eligible@{t}"] for r in rs])), 2),
+                "gp.auc": round(float(np.nanmean([r[f"gp.auc@{t}"] for r in rs])), 3),
+            }
+            for m in H_METHODS:
+                em: dict[str, Any] = {
+                    k: round(float(np.nanmean([r[f"{m}.{k}@{t}"] for r in rs])), 3)
+                    for k in ("auc", "recall", "rank_auc", "purity", "separated")
+                }
+                for thr in THRESHOLDS:
+                    n = sum(r[f"{m}.n@{thr}@{t}"] for r in rs)
+                    s = {
+                        k: sum(r[f"{m}.{k}@{thr}@{t}"] for r in rs)
+                        for k in ("tp", "cross", "opposite", "wrong", "any")
+                    }
+                    tr = sum(r[f"truth_n@{t}"] for r in rs)
+                    em[f"@{thr}"] = {
+                        "claims_per_user": round(n / len(rs), 2),
+                        "precision": round(s["tp"] / n, 3) if n else None,
+                        "any_taste_precision": round(s["any"] / n, 3) if n else None,
+                        "wrong_per_user": round(s["wrong"] / len(rs), 2),
+                        "cross_per_user": round(s["cross"] / len(rs), 2),
+                        "opposite_per_user": round(s["opposite"] / len(rs), 2),
+                        "taste_recall": round(sum(r[f"{m}.taste_tp@{thr}@{t}"] for r in rs) / tr, 3)
+                        if tr
+                        else None,
+                        "silent_ctx_per_user": round(
+                            float(np.mean([r[f"{m}.silent@{thr}@{t}"] for r in rs])), 2
+                        ),
+                    }
+                et[m] = em
+            e[f"@{t}"] = et
+        t = max(H_CHECKS)
+        e[f"paired@{t}"] = {}
+        for m in H_METHODS[1:]:
+            for base in ("global", "indep_all"):
+                if m == base:
+                    continue
+                e[f"paired@{t}"][f"{m} - {base}"] = {
+                    "recall": paired_ci(
+                        [r[f"{m}.recall@{t}"] for r in rs], [r[f"{base}.recall@{t}"] for r in rs], rng
+                    ),
+                    "rank_auc": paired_ci(
+                        [r[f"{m}.rank_auc@{t}"] for r in rs], [r[f"{base}.rank_auc@{t}"] for r in rs], rng
+                    ),
+                    "tp@1.5": paired_ci(
+                        [r[f"{m}.taste_tp@1.5@{t}"] for r in rs],
+                        [r[f"{base}.taste_tp@1.5@{t}"] for r in rs],
+                        rng,
+                    ),
+                    "wrong@1.5": paired_ci(
+                        [r[f"{m}.wrong@1.5@{t}"] for r in rs], [r[f"{base}.wrong@1.5@{t}"] for r in rs], rng
+                    ),
+                    "auc": paired_ci(
+                        [r[f"{m}.auc@{t}"] for r in rs], [r[f"{base}.auc@{t}"] for r in rs], rng
+                    ),
+                }
+        # 과적합: 맥락 크기별 주장 수와 잘못된 주장 비율 (1.5, 마지막 지점)
+        buckets: dict[str, list[tuple[float, float]]] = {}
+        for m in ("indep_all", "hier", "indep_split", "hier_split", "oracle"):
+            for r in rs:
+                for size, n, wrong in r[f"{m}.ctx@1.5@{t}"]:
+                    b = "1-3" if size <= 3 else ("4-6" if size <= 6 else "7+")
+                    buckets.setdefault(f"{m}:{b}", []).append((n, wrong))
+        e["by_ctx_size@1.5"] = {
+            k: {
+                "ctx": len(v),
+                "claims_per_ctx": round(float(np.mean([a for a, _ in v])), 2),
+                "wrong_per_ctx": round(float(np.mean([b for _, b in v])), 2),
+            }
+            for k, v in sorted(buckets.items())
+        }
+        out[kind] = e
+    return out
+
+
+# ---- 실험 H2: 취향별 비교 질문과 그 답의 연결 ------------------------------------------------
+H2_PAIR_AT: tuple[int, ...] = (16, 18, 20, 22, 24, 26, 28, 30, 32, 34, 36, 38)
+H2_POLICIES: tuple[str, ...] = ("none", "gB", "g", "c")
+H2_MODELS: tuple[str, ...] = ("global", "ctx_near", "ctx_all", "ctx_drop", "oracle_near")
+NEAR_N = 40
+
+
+def _single_obs(
+    obs: list[tuple[dict[int, float], float, float]],
+) -> tuple[NDArray[np.int64], NDArray[np.float64], NDArray[np.float64], NDArray[np.float64]]:
+    u = sorted({r for c, _, _ in obs for r in c})
+    col = {r: j for j, r in enumerate(u)}
+    h = np.zeros((len(obs), len(u)))
+    for i, (c, _, _) in enumerate(obs):
+        for r, v in c.items():
+            h[i, col[r]] = v
+    return (
+        np.array(u, dtype=np.int64),
+        h,
+        np.array([y for _, y, _ in obs]),
+        np.array([n for _, _, n in obs]),
+    )
+
+
+def pair_gain(
+    release: Release,
+    space: Any,
+    obs: list[tuple[dict[int, float], float, float]],
+    a_rows: NDArray[np.int64],
+    b_rows: NDArray[np.int64],
+    config: EngineConfig,
+    image_var: float = 0.5,
+    top: int = 5,
+) -> NDArray[np.float64]:
+    """한 맥락의 관측으로 본 후보 쌍 점수: 근거 상위 top 특징 가중치의 사후분산이 줄어드는 비율의 합."""
+    sc = space.cov()
+    d_phi = space.phi[a_rows] - space.phi[b_rows]
+    k0 = release.base_kernel(config.length_scale)
+    cov_wd = sc @ d_phi.T
+    var_d = np.sum((d_phi @ sc) * d_phi, axis=1) + image_var * (
+        k0[a_rows, a_rows] + k0[b_rows, b_rows] - 2 * k0[a_rows, b_rows]
+    )
+    w_mean = np.zeros(len(sc))
+    w_var = np.diag(sc).copy()
+    if obs:
+        u, h, y, noise = _single_obs(obs)
+        phi_u = space.phi[u]
+        k_uu = phi_u @ sc @ phi_u.T + image_var * k0[np.ix_(u, u)]
+        k_ud = phi_u @ sc @ d_phi.T + image_var * (k0[np.ix_(u, a_rows)] - k0[np.ix_(u, b_rows)])
+        c = h @ k_uu @ h.T + np.diag(noise)
+        chol = np.linalg.cholesky(c + 1e-9 * np.eye(len(y)))
+        q = np.linalg.solve(chol, h @ k_ud)
+        g = np.linalg.solve(chol, h @ phi_u @ sc)
+        cov_wd = cov_wd - g.T @ q
+        var_d = var_d - np.sum(q * q, axis=0)
+        w_mean = g.T @ np.linalg.solve(chol, y)
+        w_var = np.maximum(w_var - np.sum(g * g, axis=0), 1e-12)
+    order = np.argsort(-np.abs(w_mean / np.sqrt(w_var)), kind="stable")[:top]
+    gain = (cov_wd[order] ** 2) / (
+        (np.maximum(var_d, 1e-9) + config.pair_noise)[None, :] * w_var[order][:, None]
+    )
+    return gain.sum(axis=0)
+
+
+def _pair_obs(
+    release: Release, responses: list[Response], rated: set[int], config: EngineConfig
+) -> list[tuple[str, dict[int, float], float, float]]:
+    """비교 응답 → (쌍 id, 계수, 값, 잡음). 모르겠음은 차이 0, 잡음 0.5 (실험 A~G와 같다)."""
+    latest: dict[str, str] = {}
+    for r in responses:
+        if r.kind == "pair" and r.pair_id is not None and r.choice is not None:
+            latest[r.pair_id] = r.choice
+    out: list[tuple[str, dict[int, float], float, float]] = []
+    for pid, ch in sorted(latest.items()):
+        p = release.pair_index.get(pid)
+        if p is None:
+            continue
+        ra, rb = release.ref_index[p.a], release.ref_index[p.b]
+        if ch in ("a", "b"):
+            w, lose = (ra, rb) if ch == "a" else (rb, ra)
+            out.append((pid, {w: 1.0, lose: -1.0}, config.pair_diff, config.pair_noise))
+        elif ch in ("both", "neither"):
+            v = config.pair_point if ch == "both" else -config.pair_point
+            for row in (ra, rb):
+                if row not in rated:
+                    out.append((pid, {row: 1.0}, v, config.pair_noise))
+        elif ch == "unsure":
+            out.append((pid, {ra: 1.0, rb: -1.0}, 0.0, 0.5))
+    return out
+
+
+def _contexts(
+    release: Release, responses: list[Response], config: EngineConfig, cos: NDArray[np.float64]
+) -> tuple[list[tuple[int, float]], dict[int, int], list[list[int]], list[int]]:
+    a = analyze(release, responses, config)
+    obs = _rating_obs(release, responses, config)
+    rated = {r for r, _ in obs}
+    liked = [r for r in a.liked if r in rated]
+    groups = [list(g.rows) for g in a.like_groups if len(g.rows) >= config.cluster_min_size]
+    if not groups and liked:
+        groups = [liked]
+    style_of: dict[int, int] = {}
+    for c, g in enumerate(groups):
+        for r in g:
+            style_of[r] = c
+    for r in liked:
+        if r not in style_of:
+            style_of[r] = int(np.argmax(_ctx_affinity(cos, r, groups))) if groups else 0
+    negs = [r for r in rated if r not in style_of]
+    return obs, style_of, groups, negs
+
+
+def _nearest_ctx(cos: NDArray[np.float64], rows: list[int], groups: list[list[int]]) -> int:
+    if not groups:
+        return 0
+    return int(np.argmax(sum(_ctx_affinity(cos, r, groups) for r in rows)))
+
+
+def _gen_pair(
+    release: Release,
+    space: Any,
+    obs: list[tuple[dict[int, float], float, float]],
+    members: list[int],
+    ok: NDArray[np.bool_],
+    shown: set[tuple[int, int]],
+    config: EngineConfig,
+    cos: NDArray[np.float64],
+) -> Any:
+    from engine.types import Pair
+
+    aff = cos[:, members].mean(axis=1)
+    aff[~ok] = -np.inf
+    near = np.argsort(-aff)[:NEAR_N]
+    near = near[np.isfinite(aff[near])]
+    if len(near) < 2:
+        return None
+    ia, ib = np.triu_indices(len(near), 1)
+    a_rows, b_rows = near[ia], near[ib]
+    keep = np.array([(int(x), int(y)) not in shown for x, y in zip(a_rows, b_rows, strict=True)])
+    a_rows, b_rows = a_rows[keep], b_rows[keep]
+    if len(a_rows) == 0:
+        return None
+    j = int(np.argmax(pair_gain(release, space, obs, a_rows, b_rows, config)))
+    a, b = int(a_rows[j]), int(b_rows[j])
+    shown.add((a, b))
+    pid = f"gen:{a}:{b}"
+    p = Pair(pid, release.references[a].id, release.references[b].id, "gen", 1.0, float(1 - cos[a, b]), "gen")
+    release.pair_index.setdefault(pid, p)
+    return p
+
+
+def session_h2(
+    release: Release,
+    pu: PrdUser,
+    config: EngineConfig,
+    hold: NDArray[np.int64],
+    seed: int,
+    policy: str,
+    space: Any,
+) -> list[Response]:
+    import dataclasses
+
+    from engine.hypothesis import choose_hypothesis_pair
+    from engine.session import compute_next
+    from engine.types import NextItem, SessionContext
+
+    cfg = dataclasses.replace(config, pair_max=0)
+    excl = frozenset(release.references[i].id for i in hold.tolist())
+    ctx = SessionContext(
+        session_id=f"h{seed}", seed_set=seed % max(1, len(release.seeds)), excluded_reference_ids=excl
+    )
+    cos = release.cosine()
+    base_ok = release.displayable.copy()
+    base_ok[hold] = False
+    user = pu.user
+    responses: list[Response] = []
+    ratings, step, asked = 0, 0, set()
+    shown: set[tuple[int, int]] = set()
+    n_pairs = 0
+    while ratings < 40 and step < 300:
+        step += 1
+        if policy != "none" and ratings in H2_PAIR_AT and ratings not in asked:
+            asked.add(ratings)
+            pair = None
+            obs, style_of, groups, negs = _contexts(release, responses, config, cos)
+            rated = {r for r, _ in obs}
+            ok = base_ok.copy()
+            ok[list(rated)] = False
+            pobs = _pair_obs(release, responses, rated, config)
+            if policy == "gB":
+                pid = choose_hypothesis_pair(release, responses, config, space, excluded=excl)
+                pair = release.pair_index[pid] if pid else None
+            elif policy == "g" and style_of:
+                o3 = [({r: 1.0}, y, config.noise_var) for r, y in obs] + [(c, y, n) for _, c, y, n in pobs]
+                pair = _gen_pair(release, space, o3, sorted(style_of), ok, shown, config, cos)
+            elif policy == "c" and groups:
+                k = n_pairs % len(groups)  # 군집을 돌아가며 (큰 군집 먼저)
+                order = sorted(range(len(groups)), key=lambda i: -len(groups[i]))
+                c = order[k]
+                mem = [r for r, cc in style_of.items() if cc == c]
+                o3 = [({r: 1.0}, y, config.noise_var) for r, y in obs if r in mem or r in negs]
+                for _, cf, y, n in pobs:
+                    if _nearest_ctx(cos, list(cf), groups) == c:
+                        o3.append((cf, y, n))
+                pair = _gen_pair(release, space, o3, mem, ok, shown, config, cos)
+            if pair is not None:
+                n_pairs += 1
+                choice = user.choose_pair(release, NextItem(kind="pair", slot="pair", pair=pair))
+                responses.append(
+                    Response(id=f"p{step}", kind="pair", pair_id=pair.id, choice=choice, slot="pair")  # type: ignore[arg-type]
+                )
+            continue
+        item = compute_next(release, responses, cfg, ctx, analyze(release, responses, cfg))
+        if item.kind != "reference" or item.reference_id is None:
+            break
+        row = release.ref_index[item.reference_id]
+        rating = user.rate(release, row)
+        if rating is None:
+            responses.append(
+                Response(id=f"r{step}", kind="skip", reference_id=item.reference_id, slot=item.slot)
+            )  # type: ignore[arg-type]
+            continue
+        responses.append(
+            Response(
+                id=f"r{step}", kind="rating", reference_id=item.reference_id, rating=rating, slot=item.slot
+            )  # type: ignore[arg-type]
+        )
+        ratings += 1
+    return responses
+
+
+def run_h2(path: str, kind: str, seed: int) -> list[dict[str, Any]] | None:
+    from engine.hypothesis import ContextObs, fit_contexts
+
+    release = _release(path)
+    config = DEFAULT_CONFIG
+    pu, truths, label = taste_user(release, kind, seed)
+    hold = holdout_rows(release)
+    truth_liked = np.zeros(len(release.references), dtype=bool)
+    truth_liked[list(pu.user.regions[0])] = True
+    if truth_liked[hold].sum() == 0:
+        return None
+    space = feature_space(release)
+    cos = release.cosine()
+    ms = config.cluster_min_size
+    rows_out = []
+    for policy in H2_POLICIES:
+        pu.user.rng = np.random.default_rng(seed + 7919)
+        responses = session_h2(release, pu, config, hold, seed, policy, space)
+        obs, style_of, groups, negs = _contexts(release, responses, config, cos)
+        rated = {r for r, _ in obs}
+        pobs = _pair_obs(release, responses, rated, config)
+        answers = [r.choice for r in responses if r.kind == "pair"]
+        out: dict[str, Any] = {
+            "kind": kind,
+            "seed": seed,
+            "policy": policy,
+            "answers": {c: answers.count(c) for c in ("a", "b", "both", "neither", "unsure")},
+        }
+        k_ctx = max(1, len(groups))
+        olabels = sorted({int(label[r]) for r in style_of})
+        omap = {lab: i for i, lab in enumerate(olabels)}
+        ogroups = [[r for r in style_of if omap[int(label[r])] == i] for i in range(len(olabels))]
+        nv = config.noise_var
+
+        def build(
+            assign: dict[int, int],
+            k: int,
+            link: str,
+            grp: list[list[int]],
+            obs: list[tuple[int, float]] = obs,
+            pobs: list[tuple[str, dict[int, float], float, float]] = pobs,
+            nv: float = nv,
+        ) -> list[Any]:
+            o = [ContextObs({r: 1.0}, y, nv, assign[r]) for r, y in obs if r in assign]
+            o += [ContextObs({r: 1.0}, y, nv, c) for r, y in obs if r not in assign for c in range(k)]
+            for _, cf, y, n in pobs:
+                if link == "drop":
+                    continue
+                if link == "all" or k == 1:
+                    o += [ContextObs(cf, y, n, c) for c in range(k)]
+                else:
+                    o.append(ContextObs(cf, y, n, _nearest_ctx(cos, list(cf), grp)))
+            return o
+
+        fits = {
+            "global": (
+                fit_contexts(release, space, build({r: 0 for r in style_of}, 1, "all", []), 1, config),
+                {r: 0 for r in style_of},
+            ),
+            "ctx_near": (
+                fit_contexts(release, space, build(style_of, k_ctx, "near", groups), k_ctx, config),
+                style_of,
+            ),
+            "ctx_all": (
+                fit_contexts(release, space, build(style_of, k_ctx, "all", groups), k_ctx, config),
+                style_of,
+            ),
+            "ctx_drop": (
+                fit_contexts(release, space, build(style_of, k_ctx, "drop", groups), k_ctx, config),
+                style_of,
+            ),
+        }
+        oassign = {r: omap[int(label[r])] for r in style_of}
+        ko = max(1, len(olabels))
+        fits["oracle_near"] = (
+            fit_contexts(release, space, build(oassign, ko, "near", ogroups), ko, config),
+            oassign,
+        )
+        n_taste = len(truths)
+        counts = (
+            np.bincount([int(label[r]) for r in style_of], minlength=n_taste)
+            if style_of
+            else np.zeros(n_taste)
+        )
+        eligible = [k for k in range(n_taste) if counts[k] >= ms]
+        out["eligible"] = len(eligible)
+        out["truth_n"] = float(sum(len(truths[k]) for k in eligible))
+        out["gp.auc"] = auc(fit(release, responses, config).mu[hold], truth_liked[hold])
+        for name, (fr, mem) in fits.items():
+            n_c = fr.z.shape[0]
+            ctx_rows = [[r for r, c in mem.items() if c == cc] for cc in range(n_c)]
+            out[f"{name}.auc"] = auc(fr.mu.max(axis=0)[hold], truth_liked[hold])
+            maj = [
+                int(np.bincount([int(label[r]) for r in rc], minlength=n_taste).argmax()) if rc else -1
+                for rc in ctx_rows
+            ]
+            rauc = []
+            for thr in THRESHOLDS:
+                out[f"{name}.taste_tp@{thr}"] = 0.0
+            for k in eligible:
+                best = max(range(n_c), key=lambda cc: sum(1 for r in ctx_rows[cc] if label[r] == k))
+                zc = fr.z[best]
+                tcols = {space.names.index(nm): (1.0 if p == "high" else -1.0) for nm, p in truths[k]}
+                others = np.abs(np.delete(zc, list(tcols)))
+                rauc.append(float(np.mean([np.mean(others < s * zc[j]) for j, s in tcols.items()])))
+                for thr in THRESHOLDS:
+                    conf = {(nm, p) for nm, p, z in fr.ranked(best) if abs(z) >= thr}
+                    out[f"{name}.taste_tp@{thr}"] += len(conf & set(truths[k]))
+            out[f"{name}.rank_auc"] = float(np.mean(rauc)) if rauc else float("nan")
+            for thr in THRESHOLDS:
+                agg = {"n": 0.0, "tp": 0.0, "cross": 0.0, "opposite": 0.0, "wrong": 0.0}
+                for cc in range(n_c):
+                    if maj[cc] < 0:
+                        continue
+                    j = _judge([(nm, p) for nm, p, z in fr.ranked(cc) if abs(z) >= thr], truths, maj[cc])
+                    for kk in agg:
+                        agg[kk] += j[kk]
+                for kk, v in agg.items():
+                    out[f"{name}.{kk}@{thr}"] = v
+        rows_out.append(out)
+    return rows_out
+
+
+def summarize_h2(rows: list[dict[str, Any]]) -> dict[str, Any]:
+    rng = np.random.default_rng(0)
+    out: dict[str, Any] = {}
+    for kind in sorted({r["kind"] for r in rows}):
+        e: dict[str, Any] = {}
+        by = {p: {r["seed"]: r for r in rows if r["kind"] == kind and r["policy"] == p} for p in H2_POLICIES}
+        seeds = sorted(set.intersection(*(set(v) for v in by.values())))
+        e["n"] = len(seeds)
+        for p in H2_POLICIES:
+            rs = [by[p][s] for s in seeds]
+            ep: dict[str, Any] = {
+                "gp.auc": round(float(np.nanmean([r["gp.auc"] for r in rs])), 3),
+                "answers": {
+                    c: round(float(np.mean([r["answers"][c] for r in rs])), 2)
+                    for c in ("a", "b", "both", "neither", "unsure")
+                },
+            }
+            for m in H2_MODELS:
+                em: dict[str, Any] = {
+                    "auc": round(float(np.nanmean([r[f"{m}.auc"] for r in rs])), 3),
+                    "rank_auc": round(float(np.nanmean([r[f"{m}.rank_auc"] for r in rs])), 3),
+                }
+                tr = sum(r["truth_n"] for r in rs)
+                for thr in (1.5, 2.0):
+                    n = sum(r[f"{m}.n@{thr}"] for r in rs)
+                    em[f"@{thr}"] = {
+                        "claims_per_user": round(n / len(rs), 2),
+                        "precision": round(sum(r[f"{m}.tp@{thr}"] for r in rs) / n, 3) if n else None,
+                        "wrong_per_user": round(sum(r[f"{m}.wrong@{thr}"] for r in rs) / len(rs), 2),
+                        "cross_per_user": round(sum(r[f"{m}.cross@{thr}"] for r in rs) / len(rs), 2),
+                        "opposite_per_user": round(sum(r[f"{m}.opposite@{thr}"] for r in rs) / len(rs), 2),
+                        "taste_recall": round(sum(r[f"{m}.taste_tp@{thr}"] for r in rs) / tr, 3)
+                        if tr
+                        else None,
+                    }
+                ep[m] = em
+            e[p] = ep
+        pc: dict[str, Any] = {}
+        for p, m, bp, bm in (
+            ("c", "ctx_near", "gB", "global"),
+            ("c", "ctx_near", "g", "global"),
+            ("c", "ctx_near", "c", "global"),
+            ("c", "ctx_near", "c", "ctx_all"),
+            ("c", "ctx_near", "c", "ctx_drop"),
+            ("c", "ctx_near", "none", "ctx_near"),
+            ("gB", "global", "none", "global"),
+            ("g", "ctx_near", "g", "global"),
+        ):
+            a = [by[p][s] for s in seeds]
+            b = [by[bp][s] for s in seeds]
+            pc[f"{p}.{m} - {bp}.{bm}"] = {
+                "rank_auc": paired_ci([r[f"{m}.rank_auc"] for r in a], [r[f"{bm}.rank_auc"] for r in b], rng),
+                "tp@1.5": paired_ci(
+                    [r[f"{m}.taste_tp@1.5"] for r in a], [r[f"{bm}.taste_tp@1.5"] for r in b], rng
+                ),
+                "wrong@1.5": paired_ci(
+                    [r[f"{m}.wrong@1.5"] for r in a], [r[f"{bm}.wrong@1.5"] for r in b], rng
+                ),
+            }
+        e["paired"] = pc
+        out[kind] = e
+    return out
+
+
 EXPERIMENTS = {
     "A": (run_a, summarize_a, KINDS_A),
     "B": (run_b, summarize_b, KINDS_A),
@@ -1281,6 +2195,8 @@ EXPERIMENTS = {
     "E": (run_e, summarize_e, KINDS_E),
     "F": (run_f, summarize_f, KINDS_F),
     "G": (run_g, summarize_g, KINDS_G),
+    "H": (run_h, summarize_h, KINDS_H),
+    "H2": (run_h2, summarize_h2, KINDS_H),
 }
 
 
