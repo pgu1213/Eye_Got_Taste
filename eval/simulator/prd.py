@@ -1130,6 +1130,149 @@ def summarize_f(rows: list[dict[str, Any]]) -> dict[str, Any]:
     return out
 
 
+# ---- 실험 G: 복수 취향 보존 (섞지 않기) ---------------------------------------------------
+KINDS_G: tuple[str, ...] = ("mix_kinds", "two_regions")
+G_ALPHAS: tuple[float, ...] = (1.0, 0.5, 0.0)  # 1.0 = 스타일 공간만(지금), 0.0 = 배운 특징만
+
+
+def multi_taste_user(
+    release: Release, config: EngineConfig, kind: str, seed: int
+) -> tuple[VirtualUser, list[set[int]]]:
+    rng = np.random.default_rng(seed)
+    sim = release.sim64()
+    thr = release.cluster_threshold(config.cluster_percentile)
+    disp = np.nonzero(release.displayable)[0]
+    tastes: list[set[int]] = []
+
+    def region() -> set[int]:
+        for _ in range(200):
+            c = int(rng.choice(disp))
+            r = set(np.nonzero(sim[c] >= thr)[0].tolist()) | {c}
+            if 15 <= len(r) <= 250 and not any(r & t for t in tastes):
+                return r
+        return set()
+
+    tastes.append(region())
+    if kind == "two_regions":
+        tastes.append(region())
+    else:
+        a = str(rng.choice(_measured_ids(release)))
+        sgn = float(rng.choice([-1.0, 1.0]))
+        z = sgn * _zcol(release, a)
+        cut = np.quantile(z[disp], 0.9)
+        tastes.append({int(i) for i in disp if z[i] >= cut} - tastes[0])
+    tastes = [t for t in tastes if t]
+    util = np.zeros(len(release.references))
+    for t in tastes:
+        util[list(t)] = 2.0
+    return VirtualUser(centers=[], regions=tastes, dislike_attrs=[], seed=seed, utility=util), tastes
+
+
+def personal_similarity(
+    release: Release, space: Any, w: NDArray[np.float64], alpha: float
+) -> tuple[NDArray[np.float64], float]:
+    """스타일 공간과 '이 사람에게 중요한 특징' 공간을 alpha 대 1−alpha로 합친 코사인, 풀 85백분위 임계값."""
+    style = release.style.astype(np.float64)
+    style = style / (np.linalg.norm(style, axis=1, keepdims=True) + 1e-12)
+    f = space.phi * np.sqrt(np.abs(w) / (np.abs(w).sum() + 1e-12))[None, :]
+    f = f / (np.linalg.norm(f, axis=1, keepdims=True) + 1e-12)
+    x = np.concatenate([np.sqrt(alpha) * style, np.sqrt(1 - alpha) * f], axis=1)
+    sim = x @ x.T
+    iu = np.triu_indices(len(sim), 1)
+    return sim, float(np.percentile(sim[iu], 85.0))
+
+
+def run_g(path: str, kind: str, seed: int) -> dict[str, Any] | None:
+    from engine.cluster import _groups_from_items
+    from engine.session import like_thresholds
+    from eval.simulator.core import adjusted_rand
+
+    release = _release(path)
+    config = DEFAULT_CONFIG
+    user, tastes = multi_taste_user(release, config, kind, seed)
+    if len(tastes) < 2:
+        return None
+    hold = holdout_rows(release)
+    excl = tuple(release.references[i].id for i in hold.tolist())
+    res = run_session(
+        release, user, config, policy="engine", max_ratings=40, seed=seed, track_found=False, exclude=excl
+    )
+    ratings = {
+        release.ref_index[r.reference_id]: r.rating
+        for r in res.responses
+        if r.kind == "rating" and r.reference_id and r.rating is not None
+    }
+    up, _ = like_thresholds({k: (int(v), "") for k, v in ratings.items()}, config)
+    liked = sorted(r for r, v in ratings.items() if v >= up)
+    label = {}
+    for r in liked:
+        owners = [i for i, t in enumerate(tastes) if r in t]
+        if len(owners) == 1:
+            label[r] = owners[0]
+    rows = [r for r in liked if r in label]
+    if len(rows) < 4:
+        return None
+    space = feature_space(release)
+    h = fit_hypotheses(release, res.responses, config, space, image_var=0.5)
+    out: dict[str, Any] = {
+        "kind": kind,
+        "seed": seed,
+        "liked": len(rows),
+        "tastes_liked": int(len({label[r] for r in rows})),
+    }
+    for alpha in G_ALPHAS:
+        if alpha == 1.0:
+            sim, thr = release.sim64(), release.cluster_threshold(config.cluster_percentile)
+        else:
+            sim, thr = personal_similarity(release, space, h.w_mean, alpha)
+        groups = _groups_from_items(sim, rows, [1] * len(rows), thr)
+        lab_c = np.zeros(len(rows), dtype=np.int64)
+        for gi, g in enumerate(groups):
+            for r in g:
+                lab_c[rows.index(r)] = gi
+        lab_t = np.array([label[r] for r in rows])
+        big = [g for g in groups if len(g) >= config.cluster_min_size]
+        mixed = 0
+        majority: set[int] = set()
+        for g in big:
+            cnt = np.bincount([label[r] for r in g], minlength=len(tastes))
+            share = cnt.max() / cnt.sum()
+            mixed += int(share < 0.75)
+            if share >= 0.75:
+                majority.add(int(cnt.argmax()))
+        eligible = {
+            t for t in range(len(tastes)) if sum(1 for r in rows if label[r] == t) >= config.cluster_min_size
+        }
+        key = f"a{alpha}"
+        out[f"{key}.ari"] = adjusted_rand(lab_c, lab_t)
+        out[f"{key}.clusters"] = float(len(big))
+        out[f"{key}.mixed_share"] = mixed / len(big) if big else float("nan")
+        out[f"{key}.recovered"] = len(majority & eligible) / len(eligible) if eligible else float("nan")
+    return out
+
+
+def summarize_g(rows: list[dict[str, Any]]) -> dict[str, Any]:
+    rng = np.random.default_rng(0)
+    out: dict[str, Any] = {}
+    for kind in sorted({r["kind"] for r in rows}):
+        rs = [r for r in rows if r["kind"] == kind]
+        e: dict[str, Any] = {"n": len(rs), "liked": round(float(np.mean([r["liked"] for r in rs])), 1)}
+        for alpha in G_ALPHAS:
+            k = f"a{alpha}"
+            e[k] = {
+                m: round(float(np.nanmean([r[f"{k}.{m}"] for r in rs])), 3)
+                for m in ("ari", "clusters", "mixed_share", "recovered")
+            }
+        for alpha in G_ALPHAS[1:]:
+            k = f"a{alpha}"
+            e[f"{k} - a1.0"] = {
+                m: paired_ci([r[f"{k}.{m}"] for r in rs], [r[f"a1.0.{m}"] for r in rs], rng)
+                for m in ("ari", "recovered", "mixed_share")
+            }
+        out[kind] = e
+    return out
+
+
 EXPERIMENTS = {
     "A": (run_a, summarize_a, KINDS_A),
     "B": (run_b, summarize_b, KINDS_A),
@@ -1137,6 +1280,7 @@ EXPERIMENTS = {
     "D": (run_d, summarize_d, KINDS_D),
     "E": (run_e, summarize_e, KINDS_E),
     "F": (run_f, summarize_f, KINDS_F),
+    "G": (run_g, summarize_g, KINDS_G),
 }
 
 
