@@ -4635,6 +4635,199 @@ def summarize_m(rows: list[dict[str, Any]]) -> dict[str, Any]:
     return out
 
 
+# ---- 실험 F2: 분야별 취향 다시 보기 (부분 공유 방식과 새 사용자 유형) ------------------------
+# 같은 세션(평가 40장)을 모델만 바꿔 읽는다. 모델 차이는 분야별 편차의 사전분포 하나씩.
+KINDS_F2: tuple[str, ...] = ("shared", "flip_half", "exception", "importance", "indifferent")
+F2_MODELS: tuple[str, ...] = (
+    "gp",
+    "shared",
+    "hier",
+    "hier_big",
+    "zerosum",
+    "simkernel",
+    "sparse",
+    "shared_ard",
+    "sel",
+)
+F2_TAU = 0.02
+F2_CLAIM = 1.5
+
+
+def f2_user(release: Release, kind: str, seed: int, idio: float = 0.3) -> PrdUser:
+    """속성 a의 분야별 가중치가 사용자 유형마다 다르고, 속성 b는 모든 분야 공통."""
+    rng = np.random.default_rng(seed)
+    a, b = (str(x) for x in rng.choice(_measured_ids(release), size=2, replace=False))
+    strata = sorted(set(release.strata.tolist()))
+    sa = float(rng.choice([-1.0, 1.0]))
+    w = {st: sa for st in strata}
+    if kind == "flip_half":
+        for st in rng.choice(strata, size=len(strata) // 2, replace=False).tolist():
+            w[str(st)] = -sa
+    elif kind == "exception":
+        w[str(rng.choice(strata))] = -sa
+    elif kind == "importance":
+        strong = set(str(x) for x in rng.choice(strata, size=len(strata) // 2, replace=False))
+        w = {st: sa * (1.0 if st in strong else 0.25) for st in strata}
+    elif kind == "indifferent":
+        w[str(rng.choice(strata))] = 0.0
+    wd = np.array([w[st] for st in release.strata])
+    sb = float(rng.choice([-1.0, 1.0]))
+    lin = _std(0.8 * wd * _zcol(release, a) + 0.5 * sb * _zcol(release, b))
+    u = np.sqrt(1 - idio) * lin + np.sqrt(idio) * _idio(release, rng)
+    pu = PrdUser(_from_utility(release, u, seed), [(b, "high" if sb > 0 else "low")])
+    pu.meta.update({"a": a, "b": b, "w": w})
+    return pu
+
+
+def _domain_sim(release: Release, length: float = 0.5) -> NDArray[np.float64]:
+    strata = sorted(set(release.strata.tolist()))
+    m = np.stack([release.style[release.strata == st].mean(0) for st in strata]).astype(np.float64)
+    m = m / np.linalg.norm(m, axis=1, keepdims=True)
+    return np.asarray(np.exp(-(1.0 - m @ m.T) / length), dtype=np.float64)
+
+
+def f2_space(release: Release, mode: str) -> Any:
+    """공통 특징 + (계측 속성 × 분야) 편차. mode에 따라 편차의 사전 공분산만 바꾼다."""
+    from engine.hypothesis import FeatureSpace
+
+    key = f"f2_space:{mode}"
+    cache = release._cache  # noqa: SLF001
+    if key in cache:
+        return cache[key]
+    base = domain_space(release, F2_TAU)
+    nb = len(feature_space(release).names)
+    strata = sorted(set(release.strata.tolist()))
+    k = len(strata)
+    tau = {"hier": F2_TAU, "hier_big": 0.1}.get(mode, F2_TAU)
+    p = len(base.names)
+    cov = np.zeros((p, p))
+    cov[:nb, :nb] = np.diag(base.prior_var[:nb])
+    if mode == "zerosum":
+        blk = tau * (np.eye(k) - np.ones((k, k)) / k) * k / (k - 1)
+    elif mode == "simkernel":
+        blk = tau * _domain_sim(release)
+    else:
+        blk = tau * np.eye(k)
+    for j in range(len(_measured_ids(release))):
+        s = nb + j * k
+        cov[s : s + k, s : s + k] = blk
+    fs = FeatureSpace(base.names, base.groups, base.phi, np.diag(cov).copy(), prior_cov=cov)
+    cache[key] = fs
+    return fs
+
+
+def run_f2(path: str, kind: str, seed: int) -> dict[str, Any] | None:
+    from engine.hypothesis import fit_hypotheses_ard
+    from eval.simulator.fair import spearman
+
+    release = _release(path)
+    config = DEFAULT_CONFIG
+    pu = f2_user(release, kind, seed)
+    hold = holdout_rows(release)
+    truth = np.zeros(len(release.references), dtype=bool)
+    for r in pu.user.regions:
+        truth[list(r)] = True
+    excl = tuple(release.references[i].id for i in hold.tolist())
+    res = run_session(
+        release, pu.user, config, policy="engine", max_ratings=40, seed=seed, track_found=False, exclude=excl
+    )
+    pre = res.responses
+    shown = {release.ref_index[r.reference_id] for r in pre if r.reference_id}
+    eval_rows = np.array(
+        [i for i in range(len(release.references)) if i not in shown and release.displayable[i]]
+    )
+    w = pu.meta["w"]
+    out: dict[str, Any] = {"kind": kind, "seed": seed, "a": pu.meta["a"]}
+    hs = fit_hypotheses(release, pre, config, feature_space(release), image_var=0.5)
+    mus: dict[str, NDArray[np.float64]] = {"gp": fit(release, pre, config).mu, "shared": hs.mu}
+    loo = {"shared": hs.loo_mse}
+    claims: dict[str, list[tuple[str, float]]] = {}
+    for mode in ("hier", "hier_big", "zerosum", "simkernel"):
+        h = fit_hypotheses(release, pre, config, f2_space(release, mode), image_var=0.5)
+        mus[mode] = h.mu
+        loo[mode] = h.loo_mse
+        claims[mode] = [(n, z) for n, z in zip(h.names, h.z, strict=True) if "@" in n and abs(z) >= F2_CLAIM]
+    # 사용자마다 LOO로 공유 정도를 고름 (공통만 / 작은 편차 / 큰 편차)
+    pick = min(("shared", "hier", "hier_big"), key=lambda m: loo[m])
+    mus["sel"] = mus[pick]
+    out["sel_pick"] = pick
+    # 편차 없이 특징 사전분산만 ARD로 다시 정함 (sparse와 한 변수만 다르게)
+    mus["shared_ard"] = fit_hypotheses_ard(release, pre, config, feature_space(release), image_var=0.5).mu
+    ha = fit_hypotheses_ard(release, pre, config, domain_space(release, F2_TAU), image_var=0.5)
+    mus["sparse"] = ha.mu
+    claims["sparse"] = [
+        (n, z) for n, z in zip(ha.names, ha.z, strict=True) if "@" in n and abs(z) >= F2_CLAIM
+    ]
+    za = _zcol(release, pu.meta["a"])
+    for name, mu in mus.items():
+        out[f"{name}.auc"] = auc(mu[hold], truth[hold])
+        slopes: dict[str, float] = {}
+        for st in w:
+            r = eval_rows[release.strata[eval_rows] == st]
+            if len(r) >= 10:
+                slopes[st] = spearman(mu[r], za[r])
+        sign_ok = [np.sign(v) == np.sign(w[st]) and abs(v) >= 0.1 for st, v in slopes.items() if w[st] != 0]
+        out[f"{name}.domain_sign"] = float(np.mean(sign_ok)) if sign_ok else float("nan")
+        zero = [abs(v) < 0.1 for st, v in slopes.items() if w[st] == 0]
+        out[f"{name}.indiff"] = float(np.mean(zero)) if zero else float("nan")
+        mins = [st for st in slopes if np.sign(w[st]) != np.sign(np.median(list(w.values())))]
+        exc = [np.sign(slopes[st]) == np.sign(w[st]) and abs(slopes[st]) >= 0.1 for st in mins if w[st] != 0]
+        out[f"{name}.minority_sign"] = float(np.mean(exc)) if exc else float("nan")
+        st_list = [st for st in slopes]
+        out[f"{name}.slope_rank"] = (
+            spearman(np.array([abs(slopes[s]) for s in st_list]), np.array([abs(w[s]) for s in st_list]))
+            if len({abs(w[s]) for s in st_list}) > 1
+            else float("nan")
+        )
+    for mode, cl in claims.items():
+        good = 0
+        for n, z in cl:
+            aid, st = n.split("@")
+            dev = w.get(st, 0.0) - float(np.mean(list(w.values())))
+            if aid == pu.meta["a"] and abs(dev) > 1e-9 and np.sign(z) == np.sign(dev):
+                good += 1
+        out[f"{mode}.claims"] = float(len(cl))
+        out[f"{mode}.good_claims"] = float(good)
+    return out
+
+
+def summarize_f2(rows: list[dict[str, Any]]) -> dict[str, Any]:
+    rng = np.random.default_rng(0)
+    out: dict[str, Any] = {}
+    mets = ("auc", "domain_sign", "indiff", "minority_sign", "slope_rank")
+    for kind in sorted({r["kind"] for r in rows}):
+        rs = [r for r in rows if r["kind"] == kind]
+        e: dict[str, Any] = {"n": len(rs)}
+        for m in F2_MODELS:
+            e[m] = {k: round(float(np.nanmean([r[f"{m}.{k}"] for r in rs])), 3) for k in mets}
+            if f"{m}.claims" in rs[0]:
+                e[m]["claims"] = round(float(np.mean([r[f"{m}.claims"] for r in rs])), 2)
+                e[m]["good_claims"] = round(float(np.mean([r[f"{m}.good_claims"] for r in rs])), 2)
+        e["paired_vs_shared"] = {
+            m: {
+                k: paired_ci([r[f"{m}.{k}"] for r in rs], [r[f"shared.{k}"] for r in rs], rng)
+                for k in ("auc", "domain_sign", "minority_sign")
+            }
+            for m in F2_MODELS
+            if m != "shared"
+        }
+        e["paired_vs_hier"] = {
+            m: {
+                k: paired_ci([r[f"{m}.{k}"] for r in rs], [r[f"hier.{k}"] for r in rs], rng)
+                for k in ("auc", "domain_sign", "minority_sign")
+            }
+            for m in ("hier_big", "zerosum", "simkernel", "sparse", "sel")
+        }
+        e["sparse_vs_shared_ard"] = {
+            k: paired_ci([r[f"sparse.{k}"] for r in rs], [r[f"shared_ard.{k}"] for r in rs], rng)
+            for k in ("auc", "domain_sign", "minority_sign")
+        }
+        picks = [r["sel_pick"] for r in rs]
+        e["sel_picks"] = {p: picks.count(p) for p in sorted(set(picks))}
+        out[kind] = e
+    return out
+
+
 EXPERIMENTS = {
     "A": (run_a, summarize_a, KINDS_A),
     "B": (run_b, summarize_b, KINDS_A),
@@ -4657,6 +4850,7 @@ EXPERIMENTS = {
     "N": (run_n, summarize_n, KINDS_N),
     "Q": (run_q, summarize_q, KINDS_Q),
     "M": (run_m, summarize_m, KINDS_M),
+    "F2": (run_f2, summarize_f2, KINDS_F2),
 }
 
 
