@@ -662,7 +662,7 @@ body:has(.eval-zone) {
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .compare__src:hover {
+  a.compare__src:hover {
     color: var(--n-ink);
     text-decoration: underline;
   }

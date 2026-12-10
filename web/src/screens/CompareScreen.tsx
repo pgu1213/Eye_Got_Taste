@@ -171,6 +171,14 @@ export function CompareScreen({ sessionId }: { sessionId: string }) {
                     <Icon name="external" />
                   </a>
                 </div>
+              ) : img.source ? (
+                // 원본 링크가 없는 이미지(AI 생성 이미지 등)도 출처 이름은 보여 준다
+                <div className="compare__row">
+                  <span className="compare__src">
+                    {t("compare.sourceName", { name: img.source })}
+                    {img.attribution ? <span className="compare__by">{img.attribution}</span> : null}
+                  </span>
+                </div>
               ) : null}
             </div>
           ))}

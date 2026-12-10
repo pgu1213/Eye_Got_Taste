@@ -211,6 +211,7 @@
     "pickA": "왼쪽 이미지 고르기",
     "pickB": "오른쪽 이미지 고르기",
     "source": "출처 보기",
+    "sourceName": "출처 {name}",
     "both": "둘 다 좋아요",
     "unsure": "잘 모르겠어요"
   },
