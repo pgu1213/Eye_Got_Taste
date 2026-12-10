@@ -1,0 +1,100 @@
+{
+ "date": "2026-12-10",
+ "release": "data/release/0.3.0",
+ "users": 80,
+ "seeds": [
+  1,
+  2
+ ],
+ "grid": "targeted",
+ "note": "릴리스 0.3.0(양식 19개, 시카고 미술관 CC0 144장 추가)에서 다시 잼. 0.3.1은 양식 한국어 이름만 바뀌고 임베딩이 같아서 이 결과를 그대로 쓴다. 씨앗 1과 2에 40명씩, 구간은 부트스트랩 2,000번. 엔진 설정 0.3.0(fit, 0.35)을 그대로 둔다.",
+ "criteria": {
+  "gain_vs_random": ">= 0.20",
+  "mixing_rate": "<= 0.05",
+  "two_regions_found_within_40": ">= 0.80"
+ },
+ "baselines": [
+  {
+   "policy": "random",
+   "cluster_percentile": 85.0,
+   "users": 80,
+   "ratings_to_find_all_median": 46
+  }
+ ],
+ "engine": [
+  {
+   "policy": "engine",
+   "cluster_percentile": 85.0,
+   "slot_cycle": "fit",
+   "length_scale": 0.35,
+   "users": 80,
+   "ratings_to_find_all_median": 22,
+   "gain_vs_random": 0.5217,
+   "gain_vs_random_ci95": [
+    0.3433,
+    0.62
+   ],
+   "mixing_rate": 0.0279,
+   "ari_mean": 0.533,
+   "two_regions_found_within_40": 0.8704,
+   "two_regions_users": 54,
+   "two_regions_ci95": [
+    0.7778,
+    0.9444
+   ],
+   "finish_recommended_median": 30,
+   "passes": true
+  },
+  {
+   "policy": "engine",
+   "cluster_percentile": 85.0,
+   "slot_cycle": "fit",
+   "length_scale": 0.25,
+   "users": 80,
+   "ratings_to_find_all_median": 22,
+   "gain_vs_random": 0.5217,
+   "gain_vs_random_ci95": [
+    0.3087,
+    0.6182
+   ],
+   "mixing_rate": 0.0304,
+   "ari_mean": 0.517,
+   "two_regions_found_within_40": 0.7778,
+   "two_regions_users": 54,
+   "two_regions_ci95": [
+    0.6667,
+    0.8889
+   ],
+   "finish_recommended_median": 30,
+   "passes": false
+  }
+ ],
+ "best": {
+  "policy": "engine",
+  "cluster_percentile": 85.0,
+  "slot_cycle": "fit",
+  "length_scale": 0.35,
+  "users": 80,
+  "ratings_to_find_all_median": 22,
+  "gain_vs_random": 0.5217,
+  "gain_vs_random_ci95": [
+   0.3433,
+   0.62
+  ],
+  "mixing_rate": 0.0279,
+  "ari_mean": 0.533,
+  "two_regions_found_within_40": 0.8704,
+  "two_regions_users": 54,
+  "two_regions_ci95": [
+   0.7778,
+   0.9444
+  ],
+  "finish_recommended_median": 30,
+  "passes": true
+ },
+ "chosen": {
+  "slot_cycle": "fit",
+  "length_scale": 0.35,
+  "cluster_percentile": 85.0
+ }
+}

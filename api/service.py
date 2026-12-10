@@ -37,13 +37,15 @@ TIER_LABEL = {"M": "계측", "C": "기관 기록", "A": "AI 추정", "H": "전�
 NO_ATTRIBUTION = {"cc0", "pd", "public domain", "public-domain", "pdm", "cc-pd", "cc-pdm"}
 
 
-def attribution(creator: str, license_name: str) -> str | None:
-    """CC BY 같은 라이선스면 '작가 · 라이선스'를 돌려준다. 퍼블릭 도메인이면 None."""
+def attribution(creator: str, license_name: str, changed: bool = False) -> str | None:
+    """CC BY, MIT, Apache 같은 라이선스면 '작가 · 라이선스'를 돌려준다. 퍼블릭 도메인이면 None.
+    changed: 원본 코드를 우리가 화면으로 그린 참조(KB 0.4.0 화면 갈래). CC BY 4.0은 변경 표시가 필요하다."""
     lic = (license_name or "").strip()
     if not lic or lic.lower() in NO_ATTRIBUTION:
         return None
     who = (creator or "").strip()
-    return f"{who} · {lic}" if who else lic
+    text = f"{who} · {lic}" if who else lic
+    return f"{text} · 다시 그림" if changed else text
 
 
 def _era(year: int | None) -> int:
@@ -64,8 +66,22 @@ SOURCE_NAMES = {
     "wikimedia": "Wikimedia Commons",
     "commons": "Wikimedia Commons",
     "unsplash": "Unsplash",
+    "websight": "WebSight",
     "fixture": "견본",
 }
+# 출처 이름을 참조마다 만드는 경우: 디자인 시스템은 시스템 이름(예: Carbon Design System (IBM))을 쓴다
+SOURCE_FROM_CREATOR = {"design_system"}
+
+
+def source_name(ref: Any) -> str:
+    if ref.source in SOURCE_FROM_CREATOR and ref.creator:
+        return str(ref.creator)
+    return SOURCE_NAMES.get(ref.source) or str(ref.source)
+
+
+def rendered(ref: Any) -> bool:
+    """원본 코드를 우리가 화면으로 그린 참조인지 (권리 표기에 'rendered by'가 들어 있다)."""
+    return "rendered by" in (ref.rights.attribution or "").lower()
 
 
 @dataclass
@@ -93,9 +109,11 @@ class AppState:
             "url_960": f"/api/v1/media/{reference_id}?w=960",
             "width": img.get("width"),
             "height": img.get("height"),
-            "source": SOURCE_NAMES.get(ref.source, ref.source) if ref else None,
+            "source": source_name(ref) if ref else None,
             "source_url": (ref.source_url or None) if ref else None,
-            "attribution": attribution(ref.rights.author or ref.creator, ref.rights.license) if ref else None,
+            "attribution": attribution(ref.rights.author or ref.creator, ref.rights.license, rendered(ref))
+            if ref
+            else None,
         }
 
     def media_path(self, reference_id: str, width: int) -> Any:

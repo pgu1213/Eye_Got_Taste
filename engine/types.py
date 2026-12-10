@@ -31,6 +31,7 @@ STRATA: tuple[str, ...] = (
     "architecture",
     "photograph",
     "poster_book",
+    "interface",  # KB 0.4.0: 웹과 앱 화면 (디자인 시스템 캡처, WebSight)
 )
 
 
