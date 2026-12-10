@@ -7,9 +7,10 @@ import { t } from "@/lib/i18n";
 import { useAppData } from "./AppData";
 import { Wordmark } from "./Wordmark";
 
-function NavLink({ href, children }: { href: string; children: ReactNode }) {
+function NavLink({ href, also = [], children }: { href: string; also?: string[]; children: ReactNode }) {
   const path = usePathname();
-  const current = href === "/" ? path === "/" : path === href || path.startsWith(`${href}/`);
+  const under = (h: string) => path === h || path.startsWith(`${h}/`);
+  const current = href === "/" ? path === "/" : under(href) || also.some(under);
   return (
     <Link href={href} aria-current={current ? "page" : undefined}>
       {children}
@@ -35,7 +36,10 @@ export function SiteHeader() {
               <NavLink href="/how-it-works">{t("nav.howto")}</NavLink>
             </li>
             <li>
-              <NavLink href="/me">{t("nav.mine")}</NavLink>
+              {/* 도감(/p/…)과 개념(/concept/…)도 '내 취향' 아래에 있는 화면이다 */}
+              <NavLink href="/me" also={["/p", "/concept"]}>
+                {t("nav.mine")}
+              </NavLink>
             </li>
             {user?.role === "admin" ? (
               <li>

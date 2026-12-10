@@ -134,6 +134,8 @@ table {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
   letter-spacing: 0;
+  /* Mono의 빈칸은 한글 사이에서 너무 넓다 ('이미지  18장'). 빈칸만 좁힌다 */
+  word-spacing: -0.25em;
 }
 
 .muted {

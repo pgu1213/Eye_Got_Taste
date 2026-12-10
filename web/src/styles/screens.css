@@ -66,12 +66,6 @@ body:has(.eval-zone) {
   gap: var(--s-2);
 }
 
-.eval-count {
-  font-size: var(--t-small);
-  color: var(--n-muted);
-  font-variant-numeric: tabular-nums;
-}
-
 /* ---- 평가 구역의 둥근 버튼 (베르니 시안): 이유 칩, 이전·다음, 비교 선택 ---- */
 .pill,
 .eval-pill {
@@ -194,9 +188,12 @@ body:has(.eval-zone) {
 
 .progress__fill {
   position: absolute;
-  inset: 0 auto 0 0;
+  inset: 0;
   background: var(--n-ink);
-  transition: width var(--dur) var(--ease-out);
+  /* 폭 대신 transform으로 늘린다: 평가마다 바뀌는 막대가 레이아웃을 다시 계산하지 않게 */
+  transform: scaleX(var(--p, 0));
+  transform-origin: left center;
+  transition: transform var(--dur) var(--ease-out);
 }
 
 .progress__quit {
@@ -210,8 +207,9 @@ body:has(.eval-zone) {
     grid-template-columns: auto 1fr;
   }
 
+  /* '언제든 그만둘 수 있어요'는 좁은 화면에서도 숨기지 않고 둘째 줄로 내린다 */
   .progress__quit {
-    display: none;
+    grid-column: 1 / -1;
   }
 }
 
@@ -224,7 +222,8 @@ body:has(.eval-zone) {
 
 .rate__frame {
   position: relative;
-  height: clamp(280px, calc(100dvh - 400px), 640px);
+  /* 1440×900 같은 보통 노트북 화면에서 5단계, 이유, 다음 버튼까지 스크롤 없이 보이게 이미지 높이를 정한다 */
+  height: clamp(260px, calc(100dvh - 470px), 640px);
   background: var(--n-surface);
   border: 1px solid var(--n-rule);
 }
@@ -468,11 +467,18 @@ body:has(.eval-zone) {
 }
 
 .rate__nav {
+  /* 이유 칩이 길어 화면 아래로 밀려도 '다음'은 늘 손이 닿는 아래쪽에 붙어 있다 */
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
   gap: var(--s-3);
+  margin-block: calc(var(--s-3) * -1);
+  padding-block: var(--s-3);
+  background: var(--n-bg);
 }
 
 .rate__nav-back {
@@ -973,6 +979,42 @@ body:has(.eval-zone) {
   }
 }
 
+/* 떠 있는 이미지의 저작자 표시: 첫 화면 오른쪽 아래에 작게 모은다 */
+.eh__credits {
+  position: relative;
+  z-index: 1;
+  align-self: end;
+  justify-self: end;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0 1em;
+  max-width: 64ch;
+  margin: 0;
+  padding: 0 var(--s-5) var(--s-5);
+  color: var(--muted-text);
+  font-size: 0.75rem;
+  line-height: 1.45;
+}
+
+@media (max-width: 899px) {
+  .eh__credits {
+    justify-self: stretch;
+    justify-content: center;
+    max-width: none;
+    padding-bottom: calc(var(--s-5) + 52px);
+  }
+
+  /* 좁은 화면에 보이는 것은 위쪽 두 장(0, 1번)뿐이다 */
+  .eh__credit:not([data-i="0"], [data-i="1"]) {
+    display: none;
+  }
+
+  .eh__credits:not(:has(.eh__credit[data-i="0"], .eh__credit[data-i="1"])) {
+    display: none;
+  }
+}
+
 /* 가장자리에 떠 있는 지식 베이스 이미지. 포인터 반대쪽으로 깊이만큼 살짝 움직인다 */
 .eh__field {
   --mx: 0;
@@ -1032,9 +1074,9 @@ body:has(.eval-zone) {
 }
 
 @media (max-width: 899px) {
-  /* 좁은 화면: 네 모서리에 한 장씩 */
-  .eh__tile:nth-child(4n + 2),
-  .eh__tile:nth-child(4n + 4) {
+  /* 좁은 화면: 위쪽 두 모서리에 한 장씩. 이미지는 왼쪽, 오른쪽을 번갈아 놓이므로 첫 줄(1, 2)만 남긴다.
+     아래쪽은 저작자 표시와 '세 장 골라 보기'가 쓰므로 비워 둔다 */
+  .eh__tile:nth-child(n + 3) {
     display: none;
   }
 
@@ -1043,14 +1085,8 @@ body:has(.eval-zone) {
   }
 
   .eh__tile:nth-child(1),
-  .eh__tile:nth-child(5) {
+  .eh__tile:nth-child(2) {
     top: 3%;
-  }
-
-  .eh__tile:nth-child(3),
-  .eh__tile:nth-child(7) {
-    top: auto;
-    bottom: 10%;
   }
 }
 
@@ -1105,8 +1141,13 @@ body:has(.eval-zone) {
 }
 
 .taste__wall li {
+  position: relative;
   break-inside: avoid;
   margin-bottom: var(--s-3);
+}
+
+.taste__wall .ref-img__by {
+  pointer-events: none;
 }
 
 .taste__item {
@@ -1136,13 +1177,15 @@ body:has(.eval-zone) {
   content: "";
   position: absolute;
   inset: 0;
-  box-shadow: inset 0 0 0 0 var(--marker);
-  transition: box-shadow var(--dur-fast) var(--ease-out);
+  /* 고른 표시는 테두리를 미리 그려 두고 투명도만 바꾼다 (transform, opacity만 움직인다) */
+  border: 6px solid var(--marker);
+  opacity: 0;
+  transition: opacity var(--dur-fast) var(--ease-out);
   pointer-events: none;
 }
 
 .taste__item[aria-pressed="true"]::after {
-  box-shadow: inset 0 0 0 6px var(--marker);
+  opacity: 1;
 }
 
 .taste__item[aria-disabled="true"] img {
@@ -1296,8 +1339,14 @@ body:has(.eval-zone) {
     display: none;
   }
 
+  /* 고른 뒤에도 패널이 화면의 반을 덮지 않게 겹치는 특징은 한 줄에 하나씩 작게 둔다 */
   .taste__shared li {
-    padding-block: var(--s-2);
+    flex-wrap: nowrap;
+    padding-block: var(--s-1);
+  }
+
+  .taste__shared .mark {
+    font-size: var(--t-body);
   }
 }
 
@@ -1733,6 +1782,10 @@ body:has(.eval-zone) {
 }
 
 .evidence-row__link {
+  /* 누르는 자리를 32px 높이로 넓힌다 (줄마다 링크가 두 개씩 붙어 있다) */
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
   font-size: var(--t-small);
   font-weight: 600;
 }
@@ -2116,7 +2169,8 @@ body:has(.eval-zone) {
 .checks {
   list-style: none;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  /* auto-fit: 검사 여섯 개가 한 줄을 다 채우고 빈 칸을 남기지 않는다 */
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
   gap: 0;
   border-top: 1px solid var(--rule);
   border-left: 1px solid var(--rule);
@@ -2165,6 +2219,52 @@ body:has(.eval-zone) {
 }
 
 /* 근거 표 */
+/* 휴대폰: 다섯 칸 표를 옆으로 밀지 않고 토큰마다 한 덩어리로 쌓는다 */
+@media (max-width: 560px) {
+  .evidence-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .evidence-table,
+  .evidence-table tbody,
+  .evidence-table tr,
+  .evidence-table th,
+  .evidence-table td {
+    display: block;
+  }
+
+  .evidence-table tr {
+    display: grid;
+    gap: var(--s-1);
+    padding-block: var(--s-3);
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .evidence-table th,
+  .evidence-table td {
+    padding: 0;
+    border: 0;
+  }
+
+  .evidence-table td[data-label]::before {
+    content: attr(data-label);
+    display: inline-block;
+    min-width: 4.5em;
+    margin-right: var(--s-2);
+    color: var(--muted-text);
+    font-size: var(--t-meta);
+  }
+
+  .evidence-table th[scope="row"] code {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+
 .evidence-table th[scope="row"] {
   font-weight: 400;
   white-space: nowrap;
@@ -2172,6 +2272,21 @@ body:has(.eval-zone) {
 
 .evidence-table__value {
   white-space: nowrap;
+}
+
+@media (max-width: 560px) {
+  .evidence-table__value {
+    white-space: normal;
+  }
+}
+
+.guide-view__jump {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: 44px;
+  font-weight: 650;
 }
 
 .evidence-table__value .swatch {

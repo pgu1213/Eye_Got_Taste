@@ -46,7 +46,8 @@ const dateFmt = new Intl.DateTimeFormat("ko-KR", {
 export function fmtDate(iso: string): string {
   const s = /[zZ]|[+-]\d\d:\d\d$/.test(iso) ? iso : `${iso}Z`;
   const d = new Date(s);
-  return Number.isNaN(d.getTime()) ? iso : dateFmt.format(d);
+  // '오전 10:02'가 두 줄로 갈라지지 않게 오전·오후 뒤의 빈칸은 줄바꿈 없는 빈칸으로 둔다
+  return Number.isNaN(d.getTime()) ? iso : dateFmt.format(d).replace(/(오전|오후) /, "$1\u00a0");
 }
 
 export function fmtNum(n: number, digits = 2): string {
@@ -55,4 +56,10 @@ export function fmtNum(n: number, digits = 2): string {
 
 export function fmtSigned(n: number): string {
   return n > 0 ? `+${n}` : n < 0 ? `−${Math.abs(n)}` : "0";
+}
+
+/** 평가 값(-2~+2)을 평가 화면의 버튼 글로 바꾼다. 화면에는 숫자 대신 이 말을 쓴다. */
+export function ratingWord(v: number): string {
+  const r = Math.max(-2, Math.min(2, Math.round(v)));
+  return t(`rate.s${r}` as MsgKey);
 }

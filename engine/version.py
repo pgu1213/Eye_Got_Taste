@@ -64,6 +64,11 @@ def match_clusters(
     return out
 
 
+def _shown(cluster: dict[str, Any]) -> str:
+    """사용자에게 보이는 강도. 예전 스냅숏에는 display_tier가 없을 수 있어 strength로 대신한다."""
+    return str(cluster.get("display_tier") or cluster["strength"])
+
+
 def diff(previous: Snapshot | None, draft: Snapshot) -> list[dict[str, Any]]:
     prev_by_key = {c["key"]: c for c in (previous or {}).get("clusters", [])}
     items: list[dict[str, Any]] = []
@@ -72,8 +77,9 @@ def diff(previous: Snapshot | None, draft: Snapshot) -> list[dict[str, Any]]:
         pk = c.get("previous_key")
         if pk and pk in prev_by_key:
             matched_prev.add(pk)
-            before = prev_by_key[pk]["strength"]
-            after = c["strength"]
+            # 화면에 보이는 강도(근거가 AI 추정뿐이면 한 단계 낮춘 값)로 비교한다. 도감과 검토 화면이 같은 말을 쓴다
+            before = _shown(prev_by_key[pk])
+            after = _shown(c)
             d = STRENGTH_ORDER[after] - STRENGTH_ORDER[before]
             kind = "stronger" if d > 0 else "weaker" if d < 0 else "same"
             items.append(
@@ -96,7 +102,7 @@ def diff(previous: Snapshot | None, draft: Snapshot) -> list[dict[str, Any]]:
                     "previous_key": None,
                     "title": c["title"],
                     "strength_before": None,
-                    "strength_after": c["strength"],
+                    "strength_after": _shown(c),
                 }
             )
     for pk, p in sorted(prev_by_key.items()):
@@ -108,7 +114,7 @@ def diff(previous: Snapshot | None, draft: Snapshot) -> list[dict[str, Any]]:
                     "cluster_key": None,
                     "previous_key": pk,
                     "title": p["title"],
-                    "strength_before": p["strength"],
+                    "strength_before": _shown(p),
                     "strength_after": None,
                 }
             )

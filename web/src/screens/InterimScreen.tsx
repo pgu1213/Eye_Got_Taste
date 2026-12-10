@@ -63,6 +63,7 @@ export function InterimScreen({ sessionId }: { sessionId: string }) {
     }
   };
 
+  const ready = g.finish_recommended || session.counts.ratings >= session.finish_min_ratings;
   const actions = (
     <div className="interim__actions">
       <div className="actions">
@@ -72,10 +73,16 @@ export function InterimScreen({ sessionId }: { sessionId: string }) {
           </Link>
         ) : (
           <>
-            <Link className="btn btn--ghost" href={`/s/${sessionId}/rate`}>
+            {/* 마무리를 권할 만큼 모이기 전에는 '계속 평가하기'가 주 버튼이다 */}
+            <Link className={`btn${ready ? " btn--ghost" : ""}`} href={`/s/${sessionId}/rate`}>
               {t("interim.continue")}
             </Link>
-            <button type="button" className="btn" onClick={finish} disabled={!g.finish_available || busy}>
+            <button
+              type="button"
+              className={`btn${ready ? "" : " btn--ghost"}`}
+              onClick={finish}
+              disabled={!g.finish_available || busy}
+            >
               {busy ? t("rate.finishing") : t("interim.finish")}
               <Icon name="arrowRight" />
             </button>
@@ -85,6 +92,10 @@ export function InterimScreen({ sessionId }: { sessionId: string }) {
       {session.state !== "finished" && !g.finish_available ? (
         <p className="muted interim__locked">
           {t("interim.finishLocked", { min: session.finish_min_ratings, n: session.counts.ratings })}
+        </p>
+      ) : session.state !== "finished" && !ready ? (
+        <p className="muted interim__locked">
+          {t("interim.finishEarly", { min: session.finish_min_ratings, n: session.counts.ratings })}
         </p>
       ) : null}
       <InlineError error={err} />

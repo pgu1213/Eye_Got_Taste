@@ -91,7 +91,7 @@ export function ReviewScreen({ versionId }: { versionId: string }) {
 
   return (
     <div className="wrap">
-      {head(t("review.lead", { n: version.version.number }))}
+      {head(isDraft ? t("review.lead", { n: version.version.number }) : t("review.leadDecided", { n: version.version.number }))}
 
       {isDraft ? (
         <div className="notice review__notice">

@@ -6,7 +6,7 @@ import { Icon } from "@/components/Icon";
 import { RefImage } from "@/components/RefImage";
 import { ErrorState, Loading } from "@/components/States";
 import { StatusTag, StrengthTag, TierTag } from "@/components/Tags";
-import { fmtNum, fmtSigned, t } from "@/lib/i18n";
+import { ratingWord, t } from "@/lib/i18n";
 import { useResource } from "@/lib/useResource";
 
 export function ClusterScreen({ versionId, clusterId }: { versionId: string; clusterId: string }) {
@@ -67,7 +67,7 @@ export function ClusterScreen({ versionId, clusterId }: { versionId: string; clu
           {c.ai_only ? <span className="tag tag--tier-A">{t("collection.aiOnly")}</span> : null}
         </div>
         <p className="page-head__meta mono">
-          {t("collection.size", { n: c.size })} · {t("collection.stability", { v: fmtNum(c.stability) })}
+          {t("collection.size", { n: c.size })}
         </p>
       </header>
 
@@ -82,20 +82,17 @@ export function ClusterScreen({ versionId, clusterId }: { versionId: string; clu
               <div className="evidence-row__main">
                 <span className="evidence-row__label">{a.label.ko}</span>
                 <span className="evidence-row__pole">
-                  {avoid ? (
+                  {/* 형광 표시는 가장 뚜렷한 첫 특징에만 */}
+                  {avoid || i > 0 ? (
                     a.pole_label.ko
                   ) : (
-                    <span className="mark mark--draw" style={{ ["--i" as string]: i }}>
-                      {a.pole_label.ko}
-                    </span>
+                    <span className="mark mark--draw">{a.pole_label.ko}</span>
                   )}{" "}
                   <span className="muted">{t("home.sampleSide")}</span>
                 </span>
               </div>
-              <div className="evidence-row__facts mono">
-                <span>{t("cluster.agree", { pct: Math.round(a.agree_share * 100) })}</span>
-                <span>{t("cluster.effect", { v: fmtNum(a.effect) })}</span>
-                <span>{t("cluster.basis", { n: a.n })}</span>
+              <div className="evidence-row__facts">
+                <span>{t("cluster.agree", { n: a.n, k: Math.round(a.agree_share * a.n) })}</span>
               </div>
               <div className="evidence-row__tier">
                 <TierTag tier={a.tier} label={a.tier_label} />
@@ -119,11 +116,8 @@ export function ClusterScreen({ versionId, clusterId }: { versionId: string; clu
         <ul className="evidence-grid">
           {d.members.map((m, j) => (
             <li key={m.image.id}>
-              <RefImage image={m.image} alt={t("cluster.imageAlt", { j: j + 1, v: fmtSigned(m.rating) })} />
-              <span className="evidence-grid__cap mono">
-                {t("cluster.rating", { v: fmtSigned(m.rating) })}
-                <span className="muted">{m.image.id}</span>
-              </span>
+              <RefImage image={m.image} alt={t("cluster.imageAlt", { j: j + 1, v: ratingWord(m.rating) })} />
+              <span className="evidence-grid__cap">{t("cluster.rating", { v: ratingWord(m.rating) })}</span>
             </li>
           ))}
         </ul>
