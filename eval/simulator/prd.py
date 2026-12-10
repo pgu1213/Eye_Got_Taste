@@ -576,10 +576,248 @@ def summarize_c(rows: list[dict[str, Any]]) -> dict[str, Any]:
     return out
 
 
+# ---- 실험 D: 신규 탐색의 발견 정책 ------------------------------------------------------
+KINDS_D: tuple[str, ...] = ("multi_region", "multi_concept")
+D_POLICIES: dict[str, tuple[str, ...]] = {
+    "current": ("fit", "fit", "info", "fit", "novel", "fit", "diverse", "fit"),
+    "exploit": ("fit",),
+    "prd4": ("fit", "novel", "diverse", "fit", "novel", "diverse", "fit", "info"),
+    "explore": ("fit", "novel", "diverse", "info", "novel", "diverse", "ucb", "fit"),
+    "ucb": ("ucb",),
+    "ucb_mix": ("fit", "ucb", "fit", "ucb", "novel", "ucb", "diverse", "ucb"),
+    "random": ("random",),
+    "prd4c": ("fit", "novel", "concept", "fit", "novel", "diverse", "fit", "concept"),
+    "explore_c": ("fit", "concept", "diverse", "novel", "concept", "diverse", "info", "fit"),
+    "prd4cf": ("fit", "novel", "concept", "follow", "novel", "diverse", "follow", "concept"),
+}
+D_CHECKS: tuple[int, ...] = (15, 30)
+UCB_BETA = 1.5
+
+
+@dataclass
+class DiscoveryUser:
+    user: VirtualUser
+    familiar: set[int]
+    latent: list[set[int]]
+
+
+def discovery_user(release: Release, config: EngineConfig, kind: str, seed: int) -> DiscoveryUser | None:
+    """익숙한 취향 하나(첫 12장 중 하나가 중심) + 몰랐던 취향 둘(다른 갈래, 첫 12장과 닮지 않음)."""
+    rng = np.random.default_rng(seed)
+    sim = release.sim64()
+    thr = release.cluster_threshold(config.cluster_percentile)
+    seeds = [release.ref_index[r] for r in release.seeds[seed % len(release.seeds)] if r in release.ref_index]
+    c0 = int(rng.choice(seeds))
+    familiar = set(np.nonzero(sim[c0] >= thr)[0].tolist()) | {c0}
+    near_seed = sim[:, seeds].max(axis=1) >= thr
+    st0 = release.strata[c0]
+    latent: list[set[int]] = []
+    used_strata = {st0}
+    if kind == "multi_region":
+        order = rng.permutation(len(release.references))
+        for c in order.tolist():
+            if len(latent) >= 2:
+                break
+            if near_seed[c] or release.strata[c] in used_strata or not release.displayable[c]:
+                continue
+            region = set(np.nonzero(sim[c] >= thr)[0].tolist()) | {c}
+            region = {r for r in region if not near_seed[r]}
+            if len(region) < 6 or region & familiar or any(region & x for x in latent):
+                continue
+            latent.append(region)
+            used_strata.add(release.strata[c])
+    else:
+        fs = feature_space(release)
+        styles = [i for i, g in enumerate(fs.groups) if g == "style"]
+        rng.shuffle(styles)
+        for i in styles:
+            if len(latent) >= 2:
+                break
+            members = {int(r) for r in np.nonzero(fs.phi[:, i] > 0)[0] if release.displayable[r]}
+            members = {r for r in members if not near_seed[r] and r not in familiar}
+            if len(members) < 6:
+                continue
+            main = max(
+                set(release.strata[list(members)].tolist()), key=list(release.strata[list(members)]).count
+            )
+            if main in used_strata or any(members & x for x in latent):
+                continue
+            latent.append(members)
+            used_strata.add(main)
+    if len(latent) < 2:
+        return None
+    util = np.zeros(len(release.references))
+    for r in [familiar, *latent]:
+        util[list(r)] = 2.0
+    user = VirtualUser(centers=[c0], regions=[familiar, *latent], dislike_attrs=[], seed=seed, utility=util)
+    return DiscoveryUser(user, familiar, latent)
+
+
+def discovery_session(
+    release: Release,
+    du: DiscoveryUser,
+    config: EngineConfig,
+    hold: NDArray[np.int64],
+    seed: int,
+    cycle: tuple[str, ...],
+) -> list[Response]:
+    import dataclasses
+
+    from engine.select import eligible_mask, next_item, seen_rows
+    from engine.types import SessionContext
+
+    cfg = dataclasses.replace(config, pair_max=0)
+    excl = frozenset(release.references[i].id for i in hold.tolist())
+    ctx = SessionContext(
+        session_id=f"d{seed}", seed_set=seed % max(1, len(release.seeds)), excluded_reference_ids=excl
+    )
+    rng = np.random.default_rng(seed + 4242)
+    responses: list[Response] = []
+    ratings, step, pos = 0, 0, 0
+    while ratings < max(D_CHECKS) and step < 120:
+        step += 1
+        a = analyze(release, responses, cfg)
+        items = sum(1 for r in responses if r.kind in ("rating", "skip"))
+        slot = cycle[pos % len(cycle)] if items >= cfg.seed_count else "seed"
+        row: int | None = None
+        if slot in ("ucb", "random", "concept", "follow"):
+            seen_now = seen_rows(release, responses)
+            mask = eligible_mask(release, ctx, seen_now)
+            if not mask.any():
+                break
+            if slot == "follow":
+                # 확인 이어가기: 좋아한 이미지와 같은 양식 개념에 속한 다른 이미지 (가설을 다른 이미지로 다시 확인)
+                fs = feature_space(release)
+                member = fs.phi[:, [i for i, g in enumerate(fs.groups) if g == "style"]] > 0
+                liked_rows = [x for x in a.liked]
+                if liked_rows:
+                    concepts = member[liked_rows].any(axis=0)
+                    cand = mask & member[:, concepts].any(axis=1)
+                else:
+                    cand = np.zeros_like(mask)
+                if cand.any():
+                    row = int(np.argmax(np.where(cand, a.gp.mu, -np.inf)))
+                else:
+                    row = int(np.argmax(np.where(mask, a.gp.mu, -np.inf)))
+            elif slot == "concept":
+                # 온톨로지 넓히기: 아직 한 장도 보지 않은 양식 개념의 이미지 중 예상 점수가 가장 높은 것
+                fs = feature_space(release)
+                member = fs.phi[:, [i for i, g in enumerate(fs.groups) if g == "style"]] > 0
+                seen_any = (
+                    member[sorted(seen_now)].any(axis=0) if seen_now else np.zeros(member.shape[1], bool)
+                )
+                cand = mask & member[:, ~seen_any].any(axis=1)
+                use = cand if cand.any() else mask
+                row = int(
+                    np.argmax(np.where(use, a.gp.mu + 0.5 * np.sqrt(np.maximum(a.gp.var, 0.0)), -np.inf))
+                )
+            elif slot == "ucb":
+                score = a.gp.mu + UCB_BETA * np.sqrt(np.maximum(a.gp.var, 0.0))
+                row = int(np.argmax(np.where(mask, score, -np.inf)))
+            else:
+                row = int(rng.choice(np.nonzero(mask)[0]))
+        else:
+            c2 = dataclasses.replace(cfg, slot_cycle=(slot,) if slot != "seed" else cfg.slot_cycle)
+            item = next_item(release, responses, c2, ctx, a.gp, a.like_groups, a.liked)
+            if item.kind != "reference" or item.reference_id is None:
+                break
+            row = release.ref_index[item.reference_id]
+        if items >= cfg.seed_count:
+            pos += 1
+        rid = release.references[row].id
+        r = du.user.rate(release, row)
+        if r is None:
+            responses.append(Response(id=f"r{step}", kind="skip", reference_id=rid, slot="fit"))  # type: ignore[arg-type]
+            continue
+        responses.append(Response(id=f"r{step}", kind="rating", reference_id=rid, rating=r, slot="fit"))  # type: ignore[arg-type]
+        ratings += 1
+    return responses
+
+
+def run_d(path: str, kind: str, seed: int) -> list[dict[str, Any]] | None:
+    release = _release(path)
+    config = DEFAULT_CONFIG
+    du = discovery_user(release, config, kind, seed)
+    if du is None:
+        return None
+    hold = holdout_rows(release)
+    truth = np.zeros(len(release.references), dtype=bool)
+    for r in du.user.regions:
+        truth[list(r)] = True
+    rows = []
+    for policy, cycle in D_POLICIES.items():
+        du.user.rng = np.random.default_rng(seed + 7919)
+        responses = discovery_session(release, du, config, hold, seed, cycle)
+        out: dict[str, Any] = {
+            "kind": kind,
+            "seed": seed,
+            "policy": policy,
+            "latent_sizes": [len(x) for x in du.latent],
+            "familiar_size": len(du.familiar),
+        }
+        for t in D_CHECKS:
+            pre = prefix(responses, t)
+            rated = [
+                (release.ref_index[r.reference_id], r.rating)
+                for r in pre
+                if r.kind == "rating" and r.reference_id and r.rating is not None
+            ]
+            liked = [row for row, v in rated if v >= 1]
+            after_seed = [row for row, _ in rated[DEFAULT_CONFIG.seed_count :]]
+            out[f"latent_touched@{t}"] = float(np.mean([any(x in lat for x in liked) for lat in du.latent]))
+            out[f"latent_found@{t}"] = float(
+                np.mean([sum(1 for x in liked if x in lat) >= 2 for lat in du.latent])
+            )
+            out[f"familiar_share@{t}"] = (
+                float(np.mean([x in du.familiar for x in after_seed])) if after_seed else 0.0
+            )
+            out[f"liked_strata@{t}"] = float(len({release.strata[x] for x in liked}))
+            out[f"hits@{t}"] = float(len(liked))
+            out[f"auc@{t}"] = (
+                auc(fit(release, pre, config).mu[hold], truth[hold]) if truth[hold].any() else float("nan")
+            )
+            # 몰랐던 취향만 따로 맞히나 (검증 이미지 중 몰랐던 취향 vs 취향 아님)
+            lat = np.zeros(len(release.references), dtype=bool)
+            for x in du.latent:
+                lat[list(x)] = True
+            keep = hold[~np.isin(hold, list(du.familiar))]
+            out[f"latent_auc@{t}"] = (
+                auc(fit(release, pre, config).mu[keep], lat[keep]) if lat[keep].any() else float("nan")
+            )
+        rows.append(out)
+    return rows
+
+
+def summarize_d(rows: list[dict[str, Any]]) -> dict[str, Any]:
+    rng = np.random.default_rng(0)
+    out: dict[str, Any] = {}
+    mets = ("latent_touched", "latent_found", "familiar_share", "liked_strata", "hits", "auc", "latent_auc")
+    for kind in sorted({r["kind"] for r in rows}):
+        idx = {(r["seed"], r["policy"]): r for r in rows if r["kind"] == kind}
+        seeds = sorted({s for s, _ in idx})
+        for policy in D_POLICIES:
+            rs = [idx[(s, policy)] for s in seeds if (s, policy) in idx]
+            e: dict[str, Any] = {"n": len(rs)}
+            for t in D_CHECKS:
+                e[f"@{t}"] = {m: round(float(np.nanmean([r[f"{m}@{t}"] for r in rs])), 3) for m in mets}
+            if policy != "current":
+                e["paired@30_vs_current"] = {
+                    m: paired_ci(
+                        [idx[(s, policy)][f"{m}@30"] for s in seeds],
+                        [idx[(s, "current")][f"{m}@30"] for s in seeds],
+                        rng,
+                    )
+                    for m in ("latent_found", "auc", "latent_auc", "hits")
+                }
+            out[f"{kind}|{policy}"] = e
+    return out
+
+
 EXPERIMENTS = {
     "A": (run_a, summarize_a, KINDS_A),
     "B": (run_b, summarize_b, KINDS_A),
     "C": (run_c, summarize_c, KINDS_C),
+    "D": (run_d, summarize_d, KINDS_D),
 }
 
 
